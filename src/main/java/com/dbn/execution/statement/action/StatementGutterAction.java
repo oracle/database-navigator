@@ -19,7 +19,6 @@ package com.dbn.execution.statement.action;
 import com.dbn.common.action.BasicAction;
 import com.dbn.common.icon.Icons;
 import com.dbn.common.thread.Read;
-import com.dbn.common.thread.ThreadMonitor;
 import com.dbn.execution.ExecutionStatus;
 import com.dbn.execution.statement.StatementExecutionContext;
 import com.dbn.execution.statement.StatementExecutionManager;
