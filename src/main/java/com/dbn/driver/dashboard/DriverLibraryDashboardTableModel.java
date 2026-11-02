@@ -37,9 +37,9 @@ class DriverLibraryDashboardTableModel extends StatefulDisposableBase implements
 
     private final Listeners<TableModelListener> listeners = Listeners.create(this);
     private final List<DashboardDriverPackage> driverPackages = new ArrayList<>();
-    private final Function<DashboardDriverPackage, @Nullable @Tooltip String> tooltipProvider;
+    private final Function<DashboardDriverPackage, @Tooltip String> tooltipProvider;
 
-    DriverLibraryDashboardTableModel(Function<DashboardDriverPackage, @Nullable @Tooltip String> tooltipProvider) {
+    DriverLibraryDashboardTableModel(Function<DashboardDriverPackage, @Tooltip String> tooltipProvider) {
         super();
         this.tooltipProvider = tooltipProvider;
     }

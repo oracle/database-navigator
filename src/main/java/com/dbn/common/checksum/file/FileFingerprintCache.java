@@ -67,7 +67,7 @@ public class FileFingerprintCache extends ApplicationComponentBase {
     @NotNull
     public Snapshot capture(
             @NotNull String fileIdentity,
-            @NotNull Supplier<@NotNull FileFingerprint> calculator,
+            @NotNull Supplier<FileFingerprint> calculator,
             boolean refresh) {
 
         Entry entry;
@@ -100,7 +100,7 @@ public class FileFingerprintCache extends ApplicationComponentBase {
     private void calculate(
             @NotNull String fileIdentity,
             @NotNull Entry capture,
-            @NotNull Supplier<@NotNull FileFingerprint> calculator) {
+            @NotNull Supplier<FileFingerprint> calculator) {
 
         @Nullable FileFingerprint fingerprint = null;
         FileFingerprintStatus status = FileFingerprintStatus.FAILED;
