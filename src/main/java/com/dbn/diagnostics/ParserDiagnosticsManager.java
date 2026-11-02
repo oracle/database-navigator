@@ -65,6 +65,7 @@ import org.jetbrains.annotations.Nullable;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.Charset;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -74,6 +75,7 @@ import static com.dbn.common.notification.NotificationCategory.DEVELOPER;
 import static com.dbn.common.options.setting.Settings.newElement;
 import static com.dbn.common.thread.Progress.progressOf;
 import static com.dbn.common.util.Dialogs.whenOk;
+import static com.dbn.common.util.LinkRejectingFiles.writeStringNoFollow;
 import static com.dbn.diagnostics.Diagnostics.conditionallyLog;
 import static com.dbn.nls.NlsResources.txt;
 
@@ -205,9 +207,7 @@ public class ParserDiagnosticsManager extends ProjectComponentBase implements Pe
                 String newFileName = obfuscator.obfuscateName(file);
                 File obfuscatedFile = new File(rootDir, newFileName);
                 try {
-                    Charset charset = file.getCharset();
-                    byte[] bytes = obfuscated.getBytes(charset);
-                    FileUtil.writeToFile(obfuscatedFile, bytes);
+                    writeObfuscatedFile(rootDir, newFileName, obfuscated, file.getCharset());
                 } catch (IOException e) {
                     conditionallyLog(e);
                     NotificationSupport.sendWarningNotification(getProject(), DEVELOPER,
@@ -215,6 +215,17 @@ public class ParserDiagnosticsManager extends ProjectComponentBase implements Pe
                 }
             }
         }
+    }
+
+    static void writeObfuscatedFile(File rootDir, String fileName, String content, Charset charset) throws IOException {
+        Path root = rootDir.toPath().toAbsolutePath().normalize();
+        Path relativePath = Path.of(fileName);
+        Path destination = root.resolve(relativePath).normalize();
+        if (relativePath.isAbsolute() || destination.equals(root) || !destination.startsWith(root)) {
+            throw new IOException(txt("msg.shared.exception.UnsafeFilePath", destination));
+        }
+        // The shared writer checks every ancestor and creates parents without accepting links.
+        writeStringNoFollow(destination, content, charset);
     }
 
     public static byte[] obfuscateFile(@NotNull DBLanguagePsiFile psiFile, @NotNull Charset charset) {
