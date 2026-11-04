@@ -59,6 +59,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -72,6 +73,7 @@ import static com.dbn.nls.NlsResources.txt;
 import static com.intellij.openapi.util.text.StringUtil.escapeXmlEntities;
 import static com.intellij.ui.ColorUtil.toHex;
 import static com.intellij.util.ui.UIUtil.getLabelFont;
+import static java.lang.System.currentTimeMillis;
 
 /**
  * Persists interaction-driven telemetry batches and submits closed windows in the background.
@@ -84,6 +86,7 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
     @NonNls private static final String ENDPOINT = "https://dwz5kzmzlwcwcxq7clhtrcxwkm.apigateway.eu-zurich-1.oci.customer-oci.com/telemetry/v1/batches";
     private static final int CONNECT_TIMEOUT_MILLIS = 10_000;
     private static final int READ_TIMEOUT_MILLIS = 20_000;
+    private static final long RETRY_INTERVAL_MILLIS = Duration.ofMinutes(5).toMillis();
     private static final int MAX_REPORT_BYTES = 1024 * 1024;
     private static final int MAX_ERROR_RESPONSE_BYTES = 4096;
     private static final String METRICS_VERSION = "1";
@@ -93,6 +96,7 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
     private final TelemetryBatchCache telemetryCache = new TelemetryBatchCache();
     private final AtomicBoolean sending = new AtomicBoolean();
     private final TelemetryConsent telemetryConsent = new TelemetryConsent();
+    private volatile long retryAfter;
 
     private TelemetryManager() {
         super(COMPONENT_NAME);
@@ -178,7 +182,7 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
     public void recordMetric(@NotNull Metric metric) {
         synchronized (telemetryConsent) {
             if (!isCollectionEnabled()) return;
-            long now = System.currentTimeMillis();
+            long now = currentTimeMillis();
             telemetryCache.record(metric, now, () -> createReport(now));
         }
         sendPendingBatches();
@@ -192,7 +196,7 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
     public void flushAndReport() {
         synchronized (telemetryConsent) {
             if (!isCollectionEnabled()) return;
-            telemetryCache.closeActiveBatch(System.currentTimeMillis());
+            telemetryCache.closeActiveBatch(currentTimeMillis());
         }
         sendPendingBatches();
     }
@@ -207,6 +211,11 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
             Project project = Projects.getDefaultProject();
             if (Checks.isNotValid(project)) return;
             if (!sending.compareAndSet(false, true)) return;
+
+            if (currentTimeMillis() < retryAfter) {
+                sending.set(false);
+                return;
+            }
 
             acquired = true;
             Progress.background(project, null, false,
@@ -223,6 +232,7 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
                     }
                     completed = true;
                 } catch (Throwable e) {
+                    retryAfter = currentTimeMillis() + RETRY_INTERVAL_MILLIS;
                     conditionallyLog(e);
                 } finally {
                     sending.set(false);
@@ -230,7 +240,10 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
                 }
             }, () -> sending.set(false));
         } catch (Throwable e) {
-            if (acquired) sending.set(false);
+            if (acquired) {
+                retryAfter = currentTimeMillis() + RETRY_INTERVAL_MILLIS;
+                sending.set(false);
+            }
             conditionallyLog(e);
         }
     }
