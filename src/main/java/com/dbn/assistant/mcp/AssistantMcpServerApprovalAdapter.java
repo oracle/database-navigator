@@ -104,7 +104,11 @@ public class AssistantMcpServerApprovalAdapter implements UserApprovalAdapter<As
     }
 
     private static String getEndpointWarning(AssistantMcpServer mcpServer) {
-        if (mcpServer.getType() != AssistantMcpServerType.HTTP) return "";
+        AssistantMcpServerType serverType = mcpServer.getType();
+        if (serverType == AssistantMcpServerType.STDIO) {
+            return txt("msg.assistant.warning.McpServerStdioTrust");
+        }
+        if (serverType != AssistantMcpServerType.HTTP) return "";
         if (isEmpty(mcpServer.getUrl())) return "";
 
         try {

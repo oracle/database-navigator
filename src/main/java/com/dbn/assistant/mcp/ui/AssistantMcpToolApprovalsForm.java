@@ -52,6 +52,7 @@ import javax.swing.JTextPane;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.dbn.assistant.mcp.model.AssistantMcpServerType.STDIO;
 import static com.dbn.assistant.tool.approval.AssistantToolApprovalStatus.APPROVED;
 import static com.dbn.common.approval.UserApprovalAction.MCP_SERVER_ACCESS;
 import static com.dbn.common.exception.Exceptions.getLocalizedMessages;
@@ -257,8 +258,10 @@ public class AssistantMcpToolApprovalsForm extends DBNFormBase {
     }
 
     public void reloadTools() {
-        UserApprovalManager approvalManager = UserApprovalManager.getInstance();
-        approvalManager.approveTemporarily(MCP_SERVER_ACCESS, mcpServer);
+        if (mcpServer.getType() != STDIO) {
+            UserApprovalManager approvalManager = UserApprovalManager.getInstance();
+            approvalManager.approveTemporarily(MCP_SERVER_ACCESS, mcpServer);
+        }
 
         Dispatch.async(mainPanel, () -> loadToolMetadata(),
                 metadata -> initToolForms(metadata));
