@@ -71,6 +71,26 @@ public class QuotePair {
         return string.startsWith(beginQuote) && string.endsWith(endQuote);
     }
 
+    public boolean isValidQuoted(CharSequence charSequence) {
+        if (beginQuote.isEmpty() || endQuote.isEmpty() || !isQuoted(charSequence)) return false;
+
+        String string = charSequence.toString();
+        int contentEnd = string.length() - endQuote.length();
+        int index = beginQuote.length();
+        while (index < contentEnd) {
+            int quoteIndex = string.indexOf(endQuote, index);
+            if (quoteIndex < 0 || quoteIndex >= contentEnd) return true;
+
+            int escapedQuoteIndex = quoteIndex + endQuote.length();
+            if (escapedQuoteIndex + endQuote.length() > contentEnd ||
+                    !string.startsWith(endQuote, escapedQuoteIndex)) {
+                return false;
+            }
+            index = escapedQuoteIndex + endQuote.length();
+        }
+        return true;
+    }
+
     public String quote(String identifier) {
         return quote(identifier, QuoteEscaping.NONE);
     }
