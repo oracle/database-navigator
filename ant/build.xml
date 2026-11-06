@@ -113,6 +113,10 @@
         <include name="langchain4j-ollama-1.16.2.jar"/>
         <include name="langchain4j-open-ai-1.16.2.jar"/>
         <include name="langchain4j-1.16.2.jar"/>
+        <include name="opentelemetry-api-1.67.0.jar"/>
+        <include name="opentelemetry-context-1.67.0.jar"/>
+        <include name="opentelemetry-sdk-common-1.67.0.jar"/>
+        <include name="opentelemetry-sdk-metrics-1.67.0.jar"/>
         <include name="resilience4j-circuitbreaker-1.7.1.jar"/>
         <include name="resilience4j-core-1.7.1.jar"/>
         <include name="vavr-0.10.2.jar"/>
