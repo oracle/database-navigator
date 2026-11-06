@@ -20,6 +20,7 @@ import com.dbn.assistant.mcp.model.AssistantMcpServer;
 import com.dbn.assistant.mcp.model.AssistantMcpServerData;
 import com.dbn.assistant.mcp.model.AssistantMcpServerType;
 import com.dbn.assistant.mcp.model.AssistantMcpToolMetadata;
+import com.dbn.common.approval.UserApprovalCancelledException;
 import com.dbn.common.approval.UserApprovalManager;
 import com.dbn.common.thread.Progress;
 import com.dbn.common.ui.form.DBNFormBase;
@@ -200,9 +201,10 @@ public class AssistantMcpServerEditForm extends DBNFormBase {
                     txt("prc.assistant.text.InvokingMcpCommand", mcpServer.getEndpoint());
             indicator.setText2(detail);
 
-            // approve this endpoint for the verify call; persistent approval happens on settings Apply
-            UserApprovalManager approvalManager = UserApprovalManager.getInstance();
-            approvalManager.approveTemporarily(MCP_SERVER_ACCESS, mcpServer);
+            if (mcpServer.getType() == HTTP) {
+                UserApprovalManager approvalManager = UserApprovalManager.getInstance();
+                approvalManager.approveTemporarily(MCP_SERVER_ACCESS, mcpServer);
+            }
 
             AssistantMcpToolMetadata metadata = AssistantMcpServerData.loadToolMetadata(mcpServer);
             if (indicator.isCanceled()) return;
@@ -214,6 +216,8 @@ public class AssistantMcpServerEditForm extends DBNFormBase {
             showSuccessDialog(getProject(),
                     txt("msg.assistant.title.McpServerConfig"),
                     txt(messageKey, mcpServer.getName(), count));
+        } catch (UserApprovalCancelledException e) {
+            conditionallyLog(e);
         } catch (Throwable e) {
             conditionallyLog(e);
 

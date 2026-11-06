@@ -176,7 +176,7 @@ public class StatementDefinition {
         DatabaseCompatibilityInterface compatibilityInterface = databaseInterfaces.getCompatibilityInterface();
         QuoteDefinition identifierQuotes = compatibilityInterface.getIdentifierQuotes();
 
-        if (identifierQuotes.isQuoted(identifier)) return identifier;
+        if (identifierQuotes.isValidQuoted(identifier)) return identifier;
 
         return connection.enquoteIdentifier(identifier);
     }
