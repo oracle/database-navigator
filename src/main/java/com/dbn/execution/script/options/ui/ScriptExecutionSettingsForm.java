@@ -141,7 +141,8 @@ public class ScriptExecutionSettingsForm extends ConfigurationEditorForm<ScriptE
                 oldExecutorBundle.getInterfaces(),
                 executorBundle.getInterfaces(),
                 executorBundle.getDefaultInterfaces(),
-                model.getApprovalSignatures());
+                model.getApprovalSignatures(),
+                executor -> true);
     }
 
     @Override

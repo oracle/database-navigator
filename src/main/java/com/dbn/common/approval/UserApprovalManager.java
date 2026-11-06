@@ -33,6 +33,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import static com.dbn.common.approval.UserApprovalLifetime.NONE;
@@ -249,11 +250,13 @@ public class UserApprovalManager extends ApplicationComponentBase implements Per
             List<T> oldApprovables,
             List<T> newApprovables,
             List<T> ackApprovables,
-            @NotNull Map<String, String> approvalSignatures) {
+            @NotNull Map<String, String> approvalSignatures,
+            Predicate<T> approveOnSave) {
 
         Set<String> oldKeys = oldApprovables.stream().filter(NOT_NULL).map(a -> getApprovalKey(action, a)).collect(Collectors.toSet());
         Set<String> newKeys = newApprovables.stream().filter(NOT_NULL).map(a -> getApprovalKey(action, a)).collect(Collectors.toSet());
         Set<String> acknowledgedKeys = ackApprovables.stream().filter(NOT_NULL).map(a -> getApprovalKey(action, a)).collect(Collectors.toSet());
+        Set<String> eligibleKeys = newApprovables.stream().filter(NOT_NULL).filter(approveOnSave).map(a -> getApprovalKey(action, a)).collect(Collectors.toSet());
         Set<String> invalidatedKeys = new HashSet<>();
         newApprovables.stream().filter(NOT_NULL).forEach(a -> {
             String approvalKey = getApprovalKey(action, a);
@@ -278,6 +281,8 @@ public class UserApprovalManager extends ApplicationComponentBase implements Per
         // A settings acknowledgement must not silently re-approve an existing command after its content changed.
         addedKeys.removeAll(invalidatedKeys);
         acknowledgedKeys.removeAll(invalidatedKeys);
+        addedKeys.retainAll(eligibleKeys);
+        acknowledgedKeys.retainAll(eligibleKeys);
         addedKeys.forEach(k -> getApprovalData(k).setApprovalLifetime(PERSISTENT));
         acknowledgedKeys.forEach(k -> getApprovalData(k).setApprovalLifetime(PERSISTENT));
     }

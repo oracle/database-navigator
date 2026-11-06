@@ -42,6 +42,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import static com.dbn.assistant.mcp.model.AssistantMcpServerType.STDIO;
 import static com.dbn.common.approval.UserApprovalAction.MCP_SERVER_ACCESS;
 import static com.dbn.common.ui.util.Decorators.createToolbarDecorator;
 import static com.dbn.common.ui.util.Decorators.createToolbarDecoratorComponent;
@@ -154,7 +155,8 @@ public class AssistantMcpServersSettingsForm extends ConfigurationEditorForm<Ass
         List<AssistantMcpServer> newMcpServers = model.getElements();
         configuration.setMcpServers(new AssistantMcpServerBundle(getProject(), newMcpServers));
 
-        approvalManager.updateApprovals(MCP_SERVER_ACCESS, oldMcpServers, newMcpServers, acknowledgedMcpServers, Map.of());
+        approvalManager.updateApprovals(MCP_SERVER_ACCESS, oldMcpServers, newMcpServers, acknowledgedMcpServers, Map.of(),
+                server -> server.getType() != STDIO);
         acknowledgedMcpServers.clear();
 
         if (configuration.isModified()) {
