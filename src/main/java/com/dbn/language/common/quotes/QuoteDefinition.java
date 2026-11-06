@@ -41,6 +41,15 @@ public class QuoteDefinition {
         return false;
     }
 
+    public boolean isValidQuoted(CharSequence charSequence) {
+        for (QuotePair quotePair : quotePairs) {
+            if (quotePair.isValidQuoted(charSequence)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @NonNls
     @Override
     public String toString() {
