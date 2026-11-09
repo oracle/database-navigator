@@ -101,6 +101,7 @@ public final class ActionTelemetryListener extends DurationTelemetryListener imp
             @NotNull AnActionEvent event,
             @NotNull AnActionResult result) {
 
+        if (!isTraceableAction(action)) return;
         recordInvocation(event);
     }
 
