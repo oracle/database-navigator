@@ -16,6 +16,7 @@
 
 package com.dbn.common.ui.list;
 
+import com.dbn.common.action.BasicAction;
 import com.dbn.common.color.Colors;
 import com.dbn.common.compatibility.Compatibility;
 import com.dbn.common.icon.Icons;
@@ -192,7 +193,7 @@ public class CheckBoxList<T extends Selectable> extends JBList<CheckBoxList.Entr
         actionListeners.notify(e -> e.actionPerformed(new ActionEvent(this, ActionEvent.ACTION_PERFORMED, "")));
     }
 
-    private class SelectAllAction extends AnAction {
+    private class SelectAllAction extends BasicAction {
         public SelectAllAction() {
             super(txt("app.shared.action.SelectAll"));
             //getTemplatePresentation().putClientProperty(ActionUtil.SHOW_TEXT_IN_TOOLBAR, true);

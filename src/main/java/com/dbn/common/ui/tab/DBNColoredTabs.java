@@ -16,6 +16,7 @@
 
 package com.dbn.common.ui.tab;
 
+import com.dbn.common.action.BasicAction;
 import com.dbn.common.compatibility.Workaround;
 import com.dbn.common.dispose.Disposer;
 import com.dbn.common.ui.form.DBNForm;
@@ -28,7 +29,6 @@ import com.intellij.openapi.actionSystem.ActionUpdateThread;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.DefaultActionGroup;
 import com.intellij.openapi.actionSystem.Presentation;
-import com.intellij.openapi.project.DumbAwareAction;
 import com.intellij.openapi.util.SystemInfo;
 import com.intellij.openapi.wm.IdeFocusManager;
 import com.intellij.ui.tabs.JBTabsPosition;
@@ -303,7 +303,7 @@ public class DBNColoredTabs<T extends DBNForm> extends JBEditorTabs {
         invokeMethod(this, "setPopupGroup", actionGroup, actionPlace, addNavigationActions);
     }
 
-    private class CloseTabAction extends DumbAwareAction {
+    private class CloseTabAction extends BasicAction {
         private final TabInfo tabInfo;
 
         private CloseTabAction(TabInfo tabInfo) {

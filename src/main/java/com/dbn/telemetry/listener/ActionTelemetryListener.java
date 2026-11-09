@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 import static com.dbn.common.action.DataKeys.CONNECTION_HANDLER;
+import static com.dbn.telemetry.ActionTelemetry.isTraceableAction;
 import static com.dbn.telemetry.ActionTelemetry.isTelemetryEnabled;
 import static com.dbn.telemetry.ActionTelemetry.resolveActionId;
 
@@ -62,6 +63,7 @@ public final class ActionTelemetryListener extends DurationTelemetryListener imp
 
     @Override
     public void beforeActionPerformed(@NotNull AnAction action, @NotNull AnActionEvent event) {
+        if (!isTraceableAction(action)) return;
         if (!isCollectionEnabled()) return;
         if (!isTelemetryEnabled(action, event)) return;
 

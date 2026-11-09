@@ -18,6 +18,7 @@ package com.dbn.navigation.action;
 
 import com.dbn.common.action.ActionFeature;
 import com.dbn.common.action.BasicActionGroup;
+import com.dbn.common.action.BasicGotoAction;
 import com.dbn.common.clipboard.Clipboard;
 import com.dbn.common.dispose.Disposer;
 import com.dbn.common.ui.util.TextFields;
@@ -36,7 +37,6 @@ import com.dbn.object.action.AnObjectAction;
 import com.dbn.object.common.DBObject;
 import com.dbn.object.common.property.DBObjectProperty;
 import com.dbn.options.ProjectSettings;
-import com.intellij.ide.actions.GotoActionBase;
 import com.intellij.ide.util.gotoByName.ChooseByNamePopup;
 import com.intellij.ide.util.gotoByName.ChooseByNamePopupComponent;
 import com.intellij.openapi.actionSystem.AnAction;
@@ -48,7 +48,6 @@ import com.intellij.openapi.application.ModalityState;
 import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.fileEditor.FileEditor;
 import com.intellij.openapi.fileEditor.FileEditorManager;
-import com.intellij.openapi.project.DumbAware;
 import com.intellij.openapi.project.Project;
 import org.jetbrains.annotations.NotNull;
 
@@ -65,7 +64,7 @@ import static com.dbn.nls.NlsResources.txt;
 import static com.dbn.options.general.WorkspaceFeature.DATABASE_BROWSER;
 
 @ActionFeature(DATABASE_BROWSER)
-public class GoToDatabaseObjectAction extends GotoActionBase implements DumbAware {
+public class GoToDatabaseObjectAction extends BasicGotoAction {
     private ConnectionId latestConnectionId;
     private String latestSchemaName = "";
     private String latestUsedText;

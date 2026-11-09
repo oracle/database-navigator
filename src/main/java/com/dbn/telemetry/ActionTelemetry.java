@@ -16,7 +16,11 @@
 
 package com.dbn.telemetry;
 
+import com.dbn.common.action.BasicAction;
+import com.dbn.common.action.BasicActionButton;
+import com.dbn.common.action.BasicGotoAction;
 import com.dbn.common.action.ComboBoxAction;
+import com.dbn.common.action.ToggleAction;
 import com.intellij.openapi.actionSystem.ActionGroup;
 import com.intellij.openapi.actionSystem.ActionManager;
 import com.intellij.openapi.actionSystem.AnAction;
@@ -43,6 +47,15 @@ public class ActionTelemetry {
         if (action instanceof ComboBoxAction comboBox) return comboBox.isTelemetryEnabled();
         if (action instanceof com.intellij.openapi.actionSystem.ex.ComboBoxAction) return false;
         return !(action instanceof ActionGroup);
+    }
+
+    /** Recognizes the DBN action base types without looking up their registered IDs. */
+    public static boolean isTraceableAction(@NotNull AnAction action) {
+        return action instanceof BasicAction ||
+                action instanceof ToggleAction ||
+                action instanceof ComboBoxAction ||
+                action instanceof BasicGotoAction ||
+                action instanceof BasicActionButton;
     }
 
     /** Uses registered IDs first, then readable class namespaces without infrastructure packages. */
