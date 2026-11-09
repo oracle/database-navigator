@@ -30,6 +30,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 import static com.dbn.common.options.setting.Settings.longAttribute;
 import static com.dbn.common.options.setting.Settings.setLongAttribute;
+import static com.dbn.telemetry.TelemetryLimits.MAX_RETRY_DELAY_MILLIS;
 import static java.lang.System.currentTimeMillis;
 
 /**
@@ -39,7 +40,7 @@ final class TelemetryRetryPolicy implements PersistentStateElement {
     private static final long[] RETRY_DELAYS = {
             Duration.ofMinutes(5).toMillis(), Duration.ofMinutes(15).toMillis(),
             Duration.ofHours(1).toMillis(), Duration.ofHours(4).toMillis(),
-            Duration.ofDays(1).toMillis()
+            MAX_RETRY_DELAY_MILLIS
     };
 
     private long failures;
@@ -70,7 +71,7 @@ final class TelemetryRetryPolicy implements PersistentStateElement {
         long jitter = delay / 5;
         delay += ThreadLocalRandom.current().nextLong(-jitter, jitter + 1);
 
-        long maxDelay = RETRY_DELAYS[RETRY_DELAYS.length - 1];
+        long maxDelay = MAX_RETRY_DELAY_MILLIS;
         long localRetryTime = now + Math.min(delay, maxDelay);
         long serverRetryTime = parseRetryAfter(retryAfterHeader, now);
         retryAfter = Math.max(localRetryTime, serverRetryTime);

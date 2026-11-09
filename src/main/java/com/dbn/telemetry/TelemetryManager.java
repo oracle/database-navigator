@@ -72,6 +72,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import static com.dbn.common.component.Components.applicationService;
 import static com.dbn.diagnostics.Diagnostics.conditionallyLog;
 import static com.dbn.nls.NlsResources.txt;
+import static com.dbn.telemetry.TelemetryLimits.CONNECT_TIMEOUT_MILLIS;
+import static com.dbn.telemetry.TelemetryLimits.MAX_ERROR_RESPONSE_BYTES;
+import static com.dbn.telemetry.TelemetryLimits.MAX_REPORT_BYTES;
+import static com.dbn.telemetry.TelemetryLimits.READ_TIMEOUT_MILLIS;
 import static com.dbn.telemetry.TelemetryRetryPolicy.isRejectedReport;
 import static com.intellij.openapi.util.text.StringUtil.escapeXmlEntities;
 import static com.intellij.ui.ColorUtil.toHex;
@@ -88,10 +92,6 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
     public static final String COMPONENT_NAME = "DBNavigator.Application.TelemetryManager";
 
     @NonNls private static final String ENDPOINT = "https://dwz5kzmzlwcwcxq7clhtrcxwkm.apigateway.eu-zurich-1.oci.customer-oci.com/telemetry/v1/batches";
-    private static final int CONNECT_TIMEOUT_MILLIS = 10_000;
-    private static final int READ_TIMEOUT_MILLIS = 20_000;
-    private static final int MAX_REPORT_BYTES = 1024 * 1024;
-    private static final int MAX_ERROR_RESPONSE_BYTES = 4096;
     private static final String METRICS_VERSION = "1";
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();

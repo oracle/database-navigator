@@ -21,15 +21,19 @@ import com.dbn.telemetry.metrics.Metric;
 import org.jdom.Element;
 import org.jetbrains.annotations.NotNull;
 
-import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
+import static com.dbn.telemetry.TelemetryLimits.BATCH_AGE_MILLIS;
+import static com.dbn.telemetry.TelemetryLimits.MAX_PENDING_AGE_MILLIS;
+import static com.dbn.telemetry.TelemetryLimits.MAX_PENDING_BATCHES;
+import static java.lang.System.currentTimeMillis;
+
 /** Keeps complete collection windows together, including pending and in-flight batches. */
 public final class TelemetryBatchCache implements PersistentStateElement {
-    private static final long BATCH_AGE_MILLIS = Duration.ofHours(5).toMillis();
     private final List<TelemetryBatch> batches = new ArrayList<>();
 
     public synchronized void record(@NotNull Metric metric, long now, @NotNull Supplier<Map<String, Object>> metadata) {
@@ -42,9 +46,11 @@ public final class TelemetryBatchCache implements PersistentStateElement {
             batches.add(active);
         }
         active.record(metric);
+        prunePending(now);
     }
 
     public synchronized List<TelemetryReport> pendingReports() {
+        prunePending(currentTimeMillis());
         return batches.stream().filter(batch -> batch.isClosed()).map(TelemetryBatch::report).toList();
     }
 
@@ -52,9 +58,11 @@ public final class TelemetryBatchCache implements PersistentStateElement {
         if (batches.isEmpty()) return;
         TelemetryBatch active = batches.get(batches.size() - 1);
         if (!active.isClosed()) active.close(endedAt);
+        prunePending(endedAt);
     }
 
     public synchronized boolean hasPendingReports() {
+        prunePending(currentTimeMillis());
         return batches.stream().anyMatch(batch -> batch.isClosed());
     }
 
@@ -72,6 +80,7 @@ public final class TelemetryBatchCache implements PersistentStateElement {
 
     @Override
     public synchronized void writeState(Element state) {
+        prunePending(currentTimeMillis());
         for (TelemetryBatch batch : batches) {
             batch.writeState(state, "batch");
         }
@@ -87,5 +96,22 @@ public final class TelemetryBatchCache implements PersistentStateElement {
         }
         batches.clear();
         batches.addAll(restored);
+        prunePending(currentTimeMillis());
+    }
+
+    /**
+     * Removes expired and excess closed batches, leaving the active batch intact.
+     */
+    private void prunePending(long now) {
+        batches.removeIf(batch -> batch.isClosed() && now - batch.getStartedAt() >= MAX_PENDING_AGE_MILLIS);
+
+        int pendingCount = (int) batches.stream().filter(TelemetryBatch::isClosed).count();
+        Iterator<TelemetryBatch> iterator = batches.iterator();
+        while (pendingCount > MAX_PENDING_BATCHES && iterator.hasNext()) {
+            if (iterator.next().isClosed()) {
+                iterator.remove();
+                pendingCount--;
+            }
+        }
     }
 }
