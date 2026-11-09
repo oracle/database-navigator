@@ -64,6 +64,7 @@ public final class ExecutionTelemetryListener extends DurationTelemetryListener 
     }
 
     void recordExecution(long startedAtNanos, @NotNull OutcomeType outcome, @NotNull Map<String, String> databaseAttributes) {
+        if (startedAtNanos == 0) return;
         recordDuration(startedAtNanos, () -> attributes(outcome, databaseAttributes));
     }
 
