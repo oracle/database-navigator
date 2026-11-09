@@ -17,9 +17,15 @@
 package com.dbn.telemetry;
 
 import com.dbn.common.state.PersistentStateElement;
+import com.dbn.telemetry.exceptions.RetryableResponseException;
 import org.jdom.Element;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.concurrent.ThreadLocalRandom;
 
 import static com.dbn.common.options.setting.Settings.longAttribute;
@@ -54,15 +60,42 @@ final class TelemetryRetryPolicy implements PersistentStateElement {
     }
 
     /**
-     * Records a submission failure and sets the next retry time using a jittered, capped delay.
+     * Records a submission failure using a jittered delay and the server's minimum retry time, if supplied.
      */
-    synchronized void recordFailure() {
+    synchronized void recordFailure(@NotNull Throwable failure) {
+        long now = currentTimeMillis();
+        String retryAfterHeader = failure instanceof RetryableResponseException response ? response.getRetryAfter() : null;
         int index = (int) Math.min(failures, RETRY_DELAYS.length - 1);
         long delay = RETRY_DELAYS[index];
         long jitter = delay / 5;
         delay += ThreadLocalRandom.current().nextLong(-jitter, jitter + 1);
-        retryAfter = currentTimeMillis() + Math.min(delay, RETRY_DELAYS[RETRY_DELAYS.length - 1]);
+
+        long maxDelay = RETRY_DELAYS[RETRY_DELAYS.length - 1];
+        long localRetryTime = now + Math.min(delay, maxDelay);
+        long serverRetryTime = parseRetryAfter(retryAfterHeader, now);
+        retryAfter = Math.max(localRetryTime, serverRetryTime);
+
         failures = Math.min(failures + 1, RETRY_DELAYS.length - 1);
+    }
+
+    /**
+     * Parses an HTTP Retry-After delay or date; invalid values impose no additional delay.
+     */
+    private static long parseRetryAfter(@Nullable String value, long now) {
+        if (value == null) return 0;
+        value = value.trim();
+        try {
+            long seconds = Long.parseLong(value);
+            if (seconds < 0) return 0;
+            if (seconds > (Long.MAX_VALUE - now) / 1000) return Long.MAX_VALUE;
+            return now + seconds * 1000;
+        } catch (NumberFormatException ignored) {
+            try {
+                return ZonedDateTime.parse(value, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant().toEpochMilli();
+            } catch (DateTimeParseException e) {
+                return 0;
+            }
+        }
     }
 
     /**

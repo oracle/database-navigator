@@ -32,6 +32,8 @@ import com.dbn.common.util.Modality;
 import com.dbn.telemetry.data.TelemetryBatchCache;
 import com.dbn.telemetry.data.TelemetryConsent;
 import com.dbn.telemetry.data.TelemetryReport;
+import com.dbn.telemetry.exceptions.RejectedReportException;
+import com.dbn.telemetry.exceptions.RetryableResponseException;
 import com.dbn.telemetry.metrics.Metric;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -75,6 +77,7 @@ import static com.intellij.openapi.util.text.StringUtil.escapeXmlEntities;
 import static com.intellij.ui.ColorUtil.toHex;
 import static com.intellij.util.ui.UIUtil.getLabelFont;
 import static java.lang.System.currentTimeMillis;
+import static java.net.HttpURLConnection.*;
 
 /**
  * Persists interaction-driven telemetry batches and submits closed windows in the background.
@@ -242,7 +245,7 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
                     completed = true;
                 } catch (Throwable e) {
                     synchronized (telemetryConsent) {
-                        if (isCollectionEnabled()) retryPolicy.recordFailure();
+                        if (isCollectionEnabled()) retryPolicy.recordFailure(e);
                     }
                     conditionallyLog(e);
                 } finally {
@@ -253,7 +256,7 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
         } catch (Throwable e) {
             if (acquired) {
                 synchronized (telemetryConsent) {
-                    if (isCollectionEnabled()) retryPolicy.recordFailure();
+                    if (isCollectionEnabled()) retryPolicy.recordFailure(e);
                 }
                 sending.set(false);
             }
@@ -294,9 +297,8 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
 
     /** Sends a closed batch; its identifier and contents remain unchanged across retries. */
     private int submitReport(TelemetryReport report) throws IOException {
-        if (!isCollectionEnabled()) {
-            throw new IOException("Telemetry consent is not active");
-        }
+        assertCollectionEnabled("Telemetry consent is not active");
+
         byte[] payload;
         try {
             payload = OBJECT_MAPPER.writeValueAsBytes(report);
@@ -312,21 +314,29 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
                 .readTimeout(READ_TIMEOUT_MILLIS)
                 .accept("application/json")
                 .tuner(connection -> connection.setUseCaches(false))
-                .connect(request -> {
-                    if (!isCollectionEnabled()) {
-                        throw new IOException("Telemetry consent was withdrawn");
-                    }
-                    request.write(payload);
-                    HttpURLConnection connection = (HttpURLConnection) request.getConnection();
-                    int status = connection.getResponseCode();
-                    if (status < HttpURLConnection.HTTP_OK || status >= HttpURLConnection.HTTP_MULT_CHOICE) {
-                        String message = createErrorMessage(connection, status);
-                        if (isRejectedReport(status)) throw new RejectedReportException(message);
-                        throw new IOException(message);
-                    }
-                    request.getInputStream().transferTo(OutputStream.nullOutputStream());
-                    return status;
-                });
+                .connect(request -> submitReport(request, payload));
+    }
+
+    private int submitReport(HttpRequests.Request request, byte[] payload) throws IOException {
+        assertCollectionEnabled("Telemetry consent was withdrawn");
+
+        request.write(payload);
+        HttpURLConnection connection = (HttpURLConnection) request.getConnection();
+        int status = connection.getResponseCode();
+        if (status < HTTP_OK || status >= HTTP_MULT_CHOICE) {
+            String message = createErrorMessage(connection, status);
+            if (isRejectedReport(status)) throw new RejectedReportException(message);
+            if (status == 429 || status == 503) {
+                throw new RetryableResponseException(message, connection.getHeaderField("Retry-After"));
+            }
+            throw new IOException(message);
+        }
+        request.getInputStream().transferTo(OutputStream.nullOutputStream());
+        return status;
+    }
+
+    private void assertCollectionEnabled(@NonNls String message) throws IOException {
+        if (!isCollectionEnabled()) throw new IOException(message);
     }
 
     private static Map<String, Object> createReport(long startedAt) {
@@ -368,16 +378,6 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
             }
         }
         return message;
-    }
-
-    private static class RejectedReportException extends IOException {
-        private RejectedReportException(String message) {
-            super(message);
-        }
-
-        private RejectedReportException(String message, Throwable cause) {
-            super(message, cause);
-        }
     }
 
 }
