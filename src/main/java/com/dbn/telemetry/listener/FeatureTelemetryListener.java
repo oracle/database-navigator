@@ -50,18 +50,20 @@ public final class FeatureTelemetryListener extends TelemetryListener implements
 
     @Override
     public void beforeActionPerformed(@NotNull AnAction action, @NotNull AnActionEvent event) {
+        if (!isCollectionEnabled()) return;
         if (isTelemetryEnabled(action, event)) recordUsage(action.getClass());
     }
 
     @Override
     public void beforeIntentionInvoked(@NotNull EditorIntentionActionEvent event) {
+        if (!isCollectionEnabled()) return;
         recordUsage(event.getAction().getClass());
     }
 
     private void recordUsage(@NotNull Class<?> actionClass) {
         try {
             TelemetryManager manager = TelemetryManager.getInstance();
-            if (!isCollectionEnabled()) return;
+            if (!manager.isCollectionEnabled()) return;
 
             WorkspaceFeature feature = ActionFeatures.getFeature(actionClass);
             if (feature == null) return;

@@ -209,8 +209,9 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
 
     private void sendPendingBatches() {
         if (!isCollectionEnabled()) return;
-        if (!telemetryCache.hasPendingReports()) return;
         if (sending.get()) return;
+        if (!telemetryCache.hasPendingReports()) return;
+        if (!retryPolicy.canRetry()) return;
 
         boolean acquired = false;
         try {
