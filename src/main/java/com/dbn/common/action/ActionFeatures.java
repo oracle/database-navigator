@@ -21,20 +21,18 @@ import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Optional;
-
 /** Resolves feature tags without retaining action instances or their class loaders in a global map. */
 @UtilityClass
 public class ActionFeatures {
-    private static final ClassValue<Optional<WorkspaceFeature>> FEATURES = new ClassValue<>() {
+    private static final ClassValue<WorkspaceFeature> FEATURES = new ClassValue<>() {
         @Override
-        protected Optional<WorkspaceFeature> computeValue(@NotNull Class<?> type) {
-            return Optional.ofNullable(findFeature(type));
+        protected @Nullable WorkspaceFeature computeValue(@NotNull Class<?> type) {
+            return findFeature(type);
         }
     };
 
     public static @Nullable WorkspaceFeature getFeature(@NotNull Class<?> actionClass) {
-        return FEATURES.get(actionClass).orElse(null);
+        return FEATURES.get(actionClass);
     }
 
     /**

@@ -32,6 +32,12 @@ import org.jetbrains.annotations.Nullable;
 public class ActionTelemetry {
     private static final String[] SUFFIXES = {
             "IntentionAction", "ComboBoxAction", "DropdownAction", "ToggleAction", "Action"};
+    private static final ClassValue<String> FALLBACK_IDS = new ClassValue<>() {
+        @Override
+        protected @Nullable String computeValue(@NotNull Class<?> type) {
+            return resolveClassId(type);
+        }
+    };
 
     public static boolean isTelemetryEnabled(@NotNull AnAction action, @NotNull AnActionEvent event) {
         if (action instanceof ComboBoxAction comboBox) return comboBox.isTelemetryEnabled();
@@ -46,7 +52,11 @@ public class ActionTelemetry {
             return registeredId.startsWith("DBN.") ? normalizeId(registeredId) : null;
         }
 
-        String className = action.getClass().getCanonicalName();
+        return FALLBACK_IDS.get(action.getClass());
+    }
+
+    private static @Nullable String resolveClassId(@NotNull Class<?> actionClass) {
+        String className = actionClass.getCanonicalName();
         if (className == null || !className.startsWith("com.dbn.")) return null;
         StringBuilder id = new StringBuilder("DBN.Action");
         for (String segment : className.substring("com.dbn.".length()).split("\\.")) {

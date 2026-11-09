@@ -62,13 +62,13 @@ public final class ActionTelemetryListener extends DurationTelemetryListener imp
 
     @Override
     public void beforeActionPerformed(@NotNull AnAction action, @NotNull AnActionEvent event) {
-        if (!isCollectionEnabled() || !isTelemetryEnabled(action, event)) return;
-
-        recordInteraction();
+        if (!isCollectionEnabled()) return;
+        if (!isTelemetryEnabled(action, event)) return;
 
         String actionId = resolveActionId(action);
         if (actionId == null) return;
 
+        recordInteraction();
         startInvocation(event, actionId, () -> event.getData(CONNECTION_HANDLER));
     }
 
