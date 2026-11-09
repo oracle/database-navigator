@@ -17,7 +17,6 @@
 package com.dbn.telemetry.listener;
 
 import com.dbn.telemetry.TelemetryManager;
-import com.dbn.telemetry.metrics.HistogramMetric;
 import com.dbn.telemetry.metrics.MetricKey;
 import com.dbn.telemetry.metrics.MetricType;
 import org.jetbrains.annotations.NotNull;
@@ -46,7 +45,7 @@ public abstract class DurationTelemetryListener extends TelemetryListener {
             if (!manager.isCollectionEnabled()) return;
 
             MetricKey key = new MetricKey(getTelemetryType().getMetricName(), MetricType.HISTOGRAM, "s", attributes.get());
-            manager.recordMetric(HistogramMetric.observation(key, getDurationBucketsSeconds(), durationSeconds));
+            manager.recordDuration(key, getDurationBucketsSeconds(), durationSeconds);
         } catch (RuntimeException exception) {
             // Telemetry must not interfere with the operation being measured.
             conditionallyLog(exception);

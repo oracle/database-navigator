@@ -37,6 +37,7 @@ import com.dbn.telemetry.data.TelemetryConsent;
 import com.dbn.telemetry.data.TelemetryReport;
 import com.dbn.telemetry.exceptions.RejectedReportException;
 import com.dbn.telemetry.metrics.Metric;
+import com.dbn.telemetry.metrics.MetricKey;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.components.RoamingType;
 import com.intellij.openapi.components.State;
@@ -181,6 +182,15 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
 
             long now = currentTimeMillis();
             telemetryCache.record(metric, now, () -> createReport(now));
+        }
+    }
+
+    /** Records a duration observation without treating background work as user activity. */
+    public void recordDuration(@NotNull MetricKey key, @NotNull List<Double> boundaries, double seconds) {
+        synchronized (telemetryConsent) {
+            if (!isCollectionEnabled()) return;
+            long now = currentTimeMillis();
+            telemetryCache.recordObservation(key, boundaries, seconds, now, () -> createReport(now));
         }
     }
 

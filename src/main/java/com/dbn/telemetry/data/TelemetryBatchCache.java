@@ -18,6 +18,7 @@ package com.dbn.telemetry.data;
 
 import com.dbn.common.state.PersistentStateElement;
 import com.dbn.telemetry.metrics.Metric;
+import com.dbn.telemetry.metrics.MetricKey;
 import org.jdom.Element;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -40,12 +41,28 @@ public final class TelemetryBatchCache implements PersistentStateElement {
     private long clearVersion;
 
     public synchronized void record(@NotNull Metric metric, long now, @NotNull Supplier<Map<String, Object>> metadata) {
+        TelemetryBatch active = activeBatch(now, metadata);
+        active.record(metric);
+        cutIfFull(active, now, metadata);
+    }
+
+    public synchronized void recordObservation(@NotNull MetricKey key, @NotNull List<Double> boundaries, double value,
+                                               long now, @NotNull Supplier<Map<String, Object>> metadata) {
+        TelemetryBatch active = activeBatch(now, metadata);
+        active.recordObservation(key, boundaries, value);
+        cutIfFull(active, now, metadata);
+    }
+
+    private @NotNull TelemetryBatch activeBatch(long now, @NotNull Supplier<Map<String, Object>> metadata) {
         TelemetryBatch active = batches.isEmpty() ? null : batches.get(batches.size() - 1);
         if (active == null || active.isClosed()) {
             active = new TelemetryBatch(now, metadata.get());
             batches.add(active);
         }
-        active.record(metric);
+        return active;
+    }
+
+    private void cutIfFull(@NotNull TelemetryBatch active, long now, @NotNull Supplier<Map<String, Object>> metadata) {
         if (active.metricCount() >= MAX_ACTIVE_METRICS) {
             long lastInteractionAt = active.getLastInteractionAt();
             closeBatch(active, now);

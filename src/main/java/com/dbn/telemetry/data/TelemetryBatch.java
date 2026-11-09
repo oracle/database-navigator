@@ -19,6 +19,7 @@ package com.dbn.telemetry.data;
 import com.dbn.common.state.PersistentStateElement;
 import com.dbn.telemetry.metrics.Metric;
 import com.dbn.telemetry.metrics.MetricCollector;
+import com.dbn.telemetry.metrics.MetricKey;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -67,6 +68,10 @@ public final class TelemetryBatch implements PersistentStateElement {
 
     public void record(Metric metric) {
         metrics.record(metric);
+    }
+
+    public void recordObservation(MetricKey key, List<Double> boundaries, double value) {
+        metrics.recordObservation(key, boundaries, value);
     }
 
     public int metricCount() {

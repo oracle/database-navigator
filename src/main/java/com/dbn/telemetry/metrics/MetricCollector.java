@@ -54,6 +54,22 @@ public final class MetricCollector {
         for (Metric metric : recordedMetrics) record(metric);
     }
 
+    /** Records one histogram observation without creating a temporary aggregate for an existing metric. */
+    public void recordObservation(@NotNull MetricKey key, @NotNull List<Double> boundaries, double value) {
+        lock.readLock().lock();
+        try {
+            metrics.compute(key, (ignored, current) -> {
+                if (current == null) return HistogramMetric.observation(key, boundaries, value);
+                if (!(current instanceof HistogramMetric histogram)) {
+                    throw new IllegalArgumentException("Cannot merge histograms with different metric identities or buckets");
+                }
+                return histogram.observe(boundaries, value);
+            });
+        } finally {
+            lock.readLock().unlock();
+        }
+    }
+
     /**
      * Returns an immutable, consistent snapshot without resetting accumulated values.
      */

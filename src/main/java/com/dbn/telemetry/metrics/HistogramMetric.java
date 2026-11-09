@@ -102,6 +102,25 @@ public final class HistogramMetric implements Metric {
         return sum / count;
     }
 
+    /** Returns an aggregate with one additional observation. */
+    public @NotNull HistogramMetric observe(@NotNull List<Double> boundaries, double value) {
+        if (!bucketBoundaries.equals(boundaries)) {
+            throw new IllegalArgumentException("Cannot merge histograms with different metric identities or buckets");
+        }
+        if (!Double.isFinite(value)) throw new IllegalArgumentException("Histogram observation must be finite");
+
+        int bucketIndex = 0;
+        while (bucketIndex < bucketBoundaries.size() && value > bucketBoundaries.get(bucketIndex)) {
+            bucketIndex++;
+        }
+        List<Long> counts = new ArrayList<>(bucketCounts);
+        counts.set(bucketIndex, Math.addExact(counts.get(bucketIndex), 1));
+        double updatedSum = sum + value;
+        if (!Double.isFinite(updatedSum)) throw new ArithmeticException("Histogram sum overflow");
+        return new HistogramMetric(key, bucketBoundaries, Math.addExact(count, 1), updatedSum,
+                Math.min(min, value), Math.max(max, value), counts);
+    }
+
     @Override
     public @NotNull HistogramMetric merge(@NotNull Metric other) {
         if (!(other instanceof HistogramMetric histogramMetric) ||
