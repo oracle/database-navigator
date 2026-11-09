@@ -37,6 +37,7 @@ import java.util.Map;
 
 import static com.dbn.diagnostics.Diagnostics.conditionallyLog;
 import static com.dbn.telemetry.ActionTelemetry.isTelemetryEnabled;
+import static com.dbn.telemetry.ActionTelemetry.isTraceableAction;
 
 /**
  * Counts entries through feature-tagged actions and intentions. Counts express usage, not successful completion
@@ -66,6 +67,7 @@ public final class FeatureTelemetryListener extends TelemetryListener implements
 
     @Override
     public void beforeActionPerformed(@NotNull AnAction action, @NotNull AnActionEvent event) {
+        if (!isTraceableAction(action)) return;
         if (!isCollectionEnabled()) return;
         if (isTelemetryEnabled(action, event)) recordUsage(action.getClass());
     }
