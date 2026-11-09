@@ -29,6 +29,7 @@ public class TelemetryLimits implements ResourceLimitPolicy {
     public static final long BATCH_AGE_MILLIS = Duration.ofHours(5).toMillis();
     public static final long MAX_PENDING_AGE_MILLIS = Duration.ofDays(30).toMillis();
     public static final int MAX_PENDING_BATCHES = 144;
+    public static final int MAX_BATCHES_PER_SEND = 10;
     public static final long MAX_RETRY_DELAY_MILLIS = Duration.ofDays(1).toMillis();
     public static final int MAX_REPORT_BYTES = 1024 * 1024;
     public static final int MAX_ERROR_RESPONSE_BYTES = 4096;

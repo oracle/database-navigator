@@ -56,6 +56,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import static com.dbn.common.component.Components.applicationService;
 import static com.dbn.diagnostics.Diagnostics.conditionallyLog;
 import static com.dbn.nls.NlsResources.txt;
+import static com.dbn.telemetry.TelemetryLimits.MAX_BATCHES_PER_SEND;
 import static com.dbn.telemetry.TelemetrySender.createReport;
 import static com.intellij.openapi.util.text.StringUtil.escapeXmlEntities;
 import static com.intellij.ui.ColorUtil.toHex;
@@ -74,7 +75,7 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
     private final AtomicBoolean sending = new AtomicBoolean();
     private final TelemetryConsent telemetryConsent = new TelemetryConsent();
     private final TelemetrySender telemetrySender = new TelemetrySender(telemetryConsent);
-    private final TelemetryRetryPolicy retryPolicy = new TelemetryRetryPolicy();
+    private final TelemetryRetryPolicy retryPolicy = new TelemetryRetryPolicy(telemetryConsent);
 
     private TelemetryManager() {
         super(COMPONENT_NAME);
@@ -98,6 +99,7 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
     }
 
     public void showCollectionDetails(@NotNull Disposable parent, @NotNull JComponent anchor) {
+
         String content = escapeXmlEntities(txt("msg.telemetry.text.HelpUsImprove"))
                 .replace("\n\n", "</p><p style='margin-top: 12pt; margin-bottom: 0'>").replace("\n", "<br>");
         String htmlContent = "<h3 style='text-align: left; font-size: " + (getLabelFont().getSize() + 2) +
@@ -203,9 +205,9 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
             Progress.background(project, null, false,
                     txt("prc.telemetry.title.SendingTelemetry"),
                     txt("prc.telemetry.text.SendingTelemetry"), indicator -> {
-                boolean completed = false;
                 try {
-                    while (isCollectionEnabled()) {
+                    int processed = 0;
+                    while (isCollectionEnabled() && processed < MAX_BATCHES_PER_SEND) {
                         List<TelemetryReport> pending = telemetryCache.pendingReports();
                         if (pending.isEmpty()) break;
                         TelemetryReport report = pending.get(0);
@@ -217,23 +219,18 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
                             conditionallyLog(e);
                             telemetryCache.acknowledge(report.batchId());
                         }
+                        processed++;
                     }
-                    completed = true;
                 } catch (Throwable e) {
-                    synchronized (telemetryConsent) {
-                        if (isCollectionEnabled()) retryPolicy.recordFailure(e);
-                    }
+                    retryPolicy.recordFailure(e);
                     conditionallyLog(e);
                 } finally {
                     sending.set(false);
-                    if (completed && telemetryCache.hasPendingReports()) sendPendingBatches();
                 }
             }, () -> sending.set(false));
         } catch (Throwable e) {
             if (acquired) {
-                synchronized (telemetryConsent) {
-                    if (isCollectionEnabled()) retryPolicy.recordFailure(e);
-                }
+                retryPolicy.recordFailure(e);
                 sending.set(false);
             }
             conditionallyLog(e);

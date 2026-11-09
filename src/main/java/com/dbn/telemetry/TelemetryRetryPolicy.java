@@ -17,6 +17,7 @@
 package com.dbn.telemetry;
 
 import com.dbn.common.state.PersistentStateElement;
+import com.dbn.telemetry.data.TelemetryConsent;
 import com.dbn.telemetry.exceptions.RetryableResponseException;
 import org.jdom.Element;
 import org.jetbrains.annotations.NotNull;
@@ -43,8 +44,13 @@ final class TelemetryRetryPolicy implements PersistentStateElement {
             MAX_RETRY_DELAY_MILLIS
     };
 
+    private final TelemetryConsent consent;
     private long failures;
     private long retryAfter;
+
+    TelemetryRetryPolicy(@NotNull TelemetryConsent consent) {
+        this.consent = consent;
+    }
 
     /**
      * Returns whether the response indicates that retrying the same report will not help.
@@ -63,7 +69,17 @@ final class TelemetryRetryPolicy implements PersistentStateElement {
     /**
      * Records a submission failure using a jittered delay and the server's minimum retry time, if supplied.
      */
-    synchronized void recordFailure(@NotNull Throwable failure) {
+    void recordFailure(@NotNull Throwable failure) {
+        synchronized (consent) {
+            if (!consent.isEnabled()) return;
+            updateRetryTime(failure);
+        }
+    }
+
+    /**
+     * Updates the retry state while consent remains enabled.
+     */
+    private synchronized void updateRetryTime(@NotNull Throwable failure) {
         long now = currentTimeMillis();
         String retryAfterHeader = failure instanceof RetryableResponseException response ? response.getRetryAfter() : null;
         int index = (int) Math.min(failures, RETRY_DELAYS.length - 1);
