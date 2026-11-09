@@ -64,6 +64,8 @@ public final class ActionTelemetryListener extends DurationTelemetryListener imp
     public void beforeActionPerformed(@NotNull AnAction action, @NotNull AnActionEvent event) {
         if (!isCollectionEnabled() || !isTelemetryEnabled(action, event)) return;
 
+        recordInteraction();
+
         String actionId = resolveActionId(action);
         if (actionId == null) return;
 
@@ -72,6 +74,7 @@ public final class ActionTelemetryListener extends DurationTelemetryListener imp
 
     @Override
     public void beforeIntentionInvoked(@NotNull EditorIntentionActionEvent event) {
+        recordInteraction();
         startInvocation(event, event.getAction().getIntentionId(), () -> null);
     }
 

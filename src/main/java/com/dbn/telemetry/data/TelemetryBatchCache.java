@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-import static com.dbn.telemetry.TelemetryLimits.BATCH_AGE_MILLIS;
+import static com.dbn.telemetry.TelemetryLimits.SESSION_INACTIVITY_MILLIS;
 import static com.dbn.telemetry.TelemetryLimits.MAX_PENDING_AGE_MILLIS;
 import static com.dbn.telemetry.TelemetryLimits.MAX_PENDING_BATCHES;
 import static java.lang.System.currentTimeMillis;
@@ -38,14 +38,28 @@ public final class TelemetryBatchCache implements PersistentStateElement {
 
     public synchronized void record(@NotNull Metric metric, long now, @NotNull Supplier<Map<String, Object>> metadata) {
         TelemetryBatch active = batches.isEmpty() ? null : batches.get(batches.size() - 1);
-        if (active != null && !active.isClosed() && now - active.getStartedAt() >= BATCH_AGE_MILLIS) {
+        if (active == null || active.isClosed()) {
+            active = new TelemetryBatch(now, metadata.get());
+            batches.add(active);
+        }
+        active.record(metric);
+        prunePending(now);
+    }
+
+    /**
+     * Starts a new session after a sufficiently long gap between user interactions.
+     */
+    public synchronized void recordInteraction(long now, @NotNull Supplier<Map<String, Object>> metadata) {
+        TelemetryBatch active = batches.isEmpty() ? null : batches.get(batches.size() - 1);
+        if (active != null && !active.isClosed() && active.getLastInteractionAt() > 0 &&
+                now - active.getLastInteractionAt() > SESSION_INACTIVITY_MILLIS) {
             active.close(now);
         }
         if (active == null || active.isClosed()) {
             active = new TelemetryBatch(now, metadata.get());
             batches.add(active);
         }
-        active.record(metric);
+        active.setLastInteractionAt(now);
         prunePending(now);
     }
 
@@ -103,7 +117,7 @@ public final class TelemetryBatchCache implements PersistentStateElement {
      * Removes expired and excess closed batches, leaving the active batch intact.
      */
     private void prunePending(long now) {
-        batches.removeIf(batch -> batch.isClosed() && now - batch.getStartedAt() >= MAX_PENDING_AGE_MILLIS);
+        batches.removeIf(batch -> batch.isClosed() && now - batch.getEndedAt() >= MAX_PENDING_AGE_MILLIS);
 
         int pendingCount = (int) batches.stream().filter(TelemetryBatch::isClosed).count();
         Iterator<TelemetryBatch> iterator = batches.iterator();

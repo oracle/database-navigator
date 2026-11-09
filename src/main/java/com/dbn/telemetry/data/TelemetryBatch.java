@@ -43,6 +43,8 @@ import static com.dbn.common.options.setting.Settings.setLongAttribute;
 public final class TelemetryBatch implements PersistentStateElement {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
     private long startedAt;
+    private long lastInteractionAt;
+    private long endedAt;
     private final Map<String, Object> metadata = new LinkedHashMap<>();
     private MetricCollector metrics = new MetricCollector();
     private boolean closed;
@@ -57,8 +59,9 @@ public final class TelemetryBatch implements PersistentStateElement {
     }
 
     public void close(long endedAt) {
-        closed = true;
-        metadata.put("period_end", Instant.ofEpochMilli(endedAt).toString());
+        this.closed = true;
+        this.endedAt = endedAt;
+        this.metadata.put("period_end", Instant.ofEpochMilli(endedAt).toString());
     }
 
     public void record(Metric metric) {
@@ -77,6 +80,8 @@ public final class TelemetryBatch implements PersistentStateElement {
     @SneakyThrows
     public void writeState(Element element) {
         setLongAttribute(element, "started-at", startedAt);
+        setLongAttribute(element, "last-interaction-at", lastInteractionAt);
+        setLongAttribute(element, "ended-at", endedAt);
         setBooleanAttribute(element, "closed", closed);
         element.setText(OBJECT_MAPPER.writeValueAsString(report()));
     }
@@ -85,11 +90,15 @@ public final class TelemetryBatch implements PersistentStateElement {
     @SneakyThrows
     public void readState(Element element) {
         long restoredStart = longAttribute(element, "started-at", startedAt);
+        long restoredInteraction = longAttribute(element, "last-interaction-at", 0);
+        long restoredEnd = longAttribute(element, "ended-at", restoredStart);
         boolean restoredClosed = booleanAttribute(element, "closed", closed);
         TelemetryReport report = OBJECT_MAPPER.readValue(element.getText(), TelemetryReport.class);
         MetricCollector restoredMetrics = new MetricCollector();
         restoredMetrics.recordAll(report.metrics().items());
         startedAt = restoredStart;
+        lastInteractionAt = restoredInteraction;
+        endedAt = restoredEnd;
         closed = restoredClosed;
         metadata.clear();
         metadata.putAll(report.metadata());

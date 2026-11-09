@@ -96,6 +96,7 @@ public final class DialogTelemetryListener extends DurationTelemetryListener {
                 if (visible) return;
                 visibleSinceNanos = start();
                 visible = visibleSinceNanos != 0;
+                if (visible) recordInteraction();
                 databaseInfo = visible ? databaseAttributes(connection) : Map.of();
             }
         }

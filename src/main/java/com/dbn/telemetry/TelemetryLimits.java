@@ -26,7 +26,7 @@ import java.time.Duration;
  */
 @UtilityClass
 public class TelemetryLimits implements ResourceLimitPolicy {
-    public static final long BATCH_AGE_MILLIS = Duration.ofHours(5).toMillis();
+    public static final long SESSION_INACTIVITY_MILLIS = Duration.ofHours(5).toMillis();
     public static final long MAX_PENDING_AGE_MILLIS = Duration.ofDays(30).toMillis();
     public static final int MAX_PENDING_BATCHES = 144;
     public static final int MAX_BATCHES_PER_SEND = 10;

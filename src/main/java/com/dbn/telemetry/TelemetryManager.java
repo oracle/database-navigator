@@ -163,13 +163,22 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
         });
     }
 
-    /** Rotates the complete collection window before merging the current observation. */
+    /** Records a metric without treating background work as user activity. */
     public void recordMetric(@NotNull Metric metric) {
         synchronized (telemetryConsent) {
             if (!isCollectionEnabled()) return;
 
             long now = currentTimeMillis();
             telemetryCache.record(metric, now, () -> createReport(now));
+        }
+    }
+
+    /** Starts a new session after inactivity and attempts to send closed batches. */
+    public void recordInteraction() {
+        synchronized (telemetryConsent) {
+            if (!isCollectionEnabled()) return;
+            long now = currentTimeMillis();
+            telemetryCache.recordInteraction(now, () -> createReport(now));
         }
         sendPendingBatches();
     }

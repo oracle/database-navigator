@@ -31,6 +31,15 @@ import static com.dbn.diagnostics.Diagnostics.conditionallyLog;
 public abstract class TelemetryListener {
     protected abstract @NotNull TelemetryType getTelemetryType();
 
+    /** Marks user activity without letting optional telemetry interrupt the action. */
+    protected static void recordInteraction() {
+        try {
+            TelemetryManager.getInstance().recordInteraction();
+        } catch (RuntimeException exception) {
+            conditionallyLog(exception);
+        }
+    }
+
     /** Snapshots only cached database attributes; no connection is retained or queried. */
     protected static @NotNull Map<String, String> databaseAttributes(@NotNull Supplier<ConnectionHandler> connectionSupplier) {
         if (!isCollectionEnabled()) return Map.of();
