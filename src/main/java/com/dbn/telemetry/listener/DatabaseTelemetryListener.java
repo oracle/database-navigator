@@ -85,6 +85,7 @@ public final class DatabaseTelemetryListener extends DurationTelemetryListener {
             @NotNull String statementId,
             long startedAtNanos,
             @NotNull OutcomeType outcome) {
+        if (startedAtNanos == 0) return;
         INSTANCE.recordDuration(startedAtNanos, () -> {
             Map<String, String> attributes = new HashMap<>();
             attributes.put("statement_id", statementId);
