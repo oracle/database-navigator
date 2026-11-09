@@ -32,9 +32,33 @@ import java.util.UUID;
 import static com.dbn.telemetry.TelemetryLimits.MAX_ACTIVE_METRICS;
 import static com.dbn.telemetry.TelemetryLimits.MAX_REPORT_BYTES;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 public class TelemetryReportSplitterTest {
+    @Test
+    public void derivesStableIdsFromBatchAndMetrics() {
+        long now = System.currentTimeMillis();
+        Map<String, Object> metadata = metadata(now);
+        MetricKey key = new MetricKey("dbn.feature.usage", MetricType.SUM, "{invocation}",
+                Map.of("feature", "database_browser"));
+
+        TelemetryBatch first = new TelemetryBatch(now, metadata);
+        first.record(CounterMetric.increment(key, 5));
+        first.close(now + 1);
+        TelemetryBatch restored = new TelemetryBatch(now, metadata);
+        restored.record(CounterMetric.increment(key, 5));
+        restored.close(now + 1000);
+        TelemetryBatch changed = new TelemetryBatch(now, metadata);
+        changed.record(CounterMetric.increment(key, 6));
+        changed.close(now + 1);
+
+        String firstId = TelemetryReportSplitter.split(first).get(0).getBatchId();
+        assertEquals(5, UUID.fromString(firstId).version());
+        assertEquals(firstId, TelemetryReportSplitter.split(restored).get(0).getBatchId());
+        assertNotEquals(firstId, TelemetryReportSplitter.split(changed).get(0).getBatchId());
+    }
+
     @Test
     public void preservesMetricsAndReportIdsAcrossStateReload() throws Exception {
         long now = System.currentTimeMillis();
@@ -46,6 +70,8 @@ public class TelemetryReportSplitterTest {
             cache.record(CounterMetric.increment(key), now + 1, () -> metadata(now + 1));
         }
 
+        assertEquals(1, cache.pendingReports().size());
+        cache.preparePendingReports();
         List<TelemetryReport> reports = cache.pendingReports();
         assertTrue(reports.size() > 1);
         assertEquals(MAX_ACTIVE_METRICS, reports.stream().mapToInt(report -> report.metrics().items().size()).sum());

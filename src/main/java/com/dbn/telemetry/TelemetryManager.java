@@ -229,15 +229,15 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
                 try {
                     int processed = 0;
                     while (isCollectionEnabled() && processed < MAX_BATCHES_PER_SEND) {
-                        List<TelemetryReport> pending = telemetryCache.pendingReports();
-                        if (pending.isEmpty()) break;
+                        telemetryCache.preparePendingReports();
+                        TelemetryReport report = telemetryCache.nextPendingReport();
+                        if (report == null) break;
                         if (processed > 0) {
                             long delay = randomLong(MIN_BATCH_SEND_INTERVAL_MILLIS, MAX_BATCH_SEND_INTERVAL_MILLIS + 1);
                             if (!Threads.sleep(delay)) break;
 
                             if (!isCollectionEnabled()) break;
                         }
-                        TelemetryReport report = pending.get(0);
                         try {
                             telemetrySender.submitReport(report);
                             telemetryCache.acknowledge(report.batchId());

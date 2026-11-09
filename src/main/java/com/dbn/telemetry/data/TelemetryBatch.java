@@ -48,6 +48,7 @@ public final class TelemetryBatch implements PersistentStateElement {
     private final Map<String, Object> metadata = new LinkedHashMap<>();
     private MetricCollector metrics = new MetricCollector();
     private boolean closed;
+    private boolean prepared;
 
     public TelemetryBatch(long startedAt, Map<String, Object> metadata) {
         this.startedAt = startedAt;
@@ -81,6 +82,7 @@ public final class TelemetryBatch implements PersistentStateElement {
         part.lastInteractionAt = lastInteractionAt;
         part.endedAt = endedAt;
         part.closed = true;
+        part.prepared = true;
         part.metrics.recordAll(items);
         return part;
     }
@@ -100,6 +102,7 @@ public final class TelemetryBatch implements PersistentStateElement {
         setLongAttribute(element, "last-interaction-at", lastInteractionAt);
         setLongAttribute(element, "ended-at", endedAt);
         setBooleanAttribute(element, "closed", closed);
+        setBooleanAttribute(element, "prepared", prepared);
         element.setText(OBJECT_MAPPER.writeValueAsString(report()));
     }
 
@@ -110,6 +113,7 @@ public final class TelemetryBatch implements PersistentStateElement {
         long restoredInteraction = longAttribute(element, "last-interaction-at", 0);
         long restoredEnd = longAttribute(element, "ended-at", restoredStart);
         boolean restoredClosed = booleanAttribute(element, "closed", closed);
+        boolean restoredPrepared = booleanAttribute(element, "prepared", restoredClosed);
         TelemetryReport report = OBJECT_MAPPER.readValue(element.getText(), TelemetryReport.class);
         MetricCollector restoredMetrics = new MetricCollector();
         restoredMetrics.recordAll(report.metrics().items());
@@ -117,6 +121,7 @@ public final class TelemetryBatch implements PersistentStateElement {
         lastInteractionAt = restoredInteraction;
         endedAt = restoredEnd;
         closed = restoredClosed;
+        prepared = restoredPrepared;
         metadata.clear();
         metadata.putAll(report.metadata());
         metrics = restoredMetrics;

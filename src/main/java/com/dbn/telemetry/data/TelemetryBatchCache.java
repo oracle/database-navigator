@@ -20,6 +20,7 @@ import com.dbn.common.state.PersistentStateElement;
 import com.dbn.telemetry.metrics.Metric;
 import org.jdom.Element;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -46,7 +47,7 @@ public final class TelemetryBatchCache implements PersistentStateElement {
         active.record(metric);
         if (active.metricCount() >= MAX_ACTIVE_METRICS) {
             long lastInteractionAt = active.getLastInteractionAt();
-            closeAndSplit(active, now);
+            closeBatch(active, now);
             TelemetryBatch next = new TelemetryBatch(now, metadata.get());
             next.setLastInteractionAt(lastInteractionAt);
             batches.add(next);
@@ -61,7 +62,7 @@ public final class TelemetryBatchCache implements PersistentStateElement {
         TelemetryBatch active = batches.isEmpty() ? null : batches.get(batches.size() - 1);
         if (active != null && !active.isClosed() && active.getLastInteractionAt() > 0 &&
                 now - active.getLastInteractionAt() > SESSION_INACTIVITY_MILLIS) {
-            closeAndSplit(active, now);
+            closeBatch(active, now);
             active = null;
         }
         if (active == null || active.isClosed()) {
@@ -77,10 +78,45 @@ public final class TelemetryBatchCache implements PersistentStateElement {
         return batches.stream().filter(batch -> batch.isClosed()).map(TelemetryBatch::report).toList();
     }
 
+    /**
+     * Prepares closed batches outside the cache lock. Call from a background thread.
+     */
+    public void preparePendingReports() {
+        while (true) {
+            TelemetryBatch batch;
+            synchronized (this) {
+                prunePending(currentTimeMillis());
+                batch = batches.stream().filter(item -> item.isClosed() && !item.isPrepared()).findFirst().orElse(null);
+            }
+            if (batch == null) return;
+
+            List<TelemetryBatch> reports = TelemetryReportSplitter.split(batch);
+            synchronized (this) {
+                int index = batches.indexOf(batch);
+                if (index < 0) continue;
+                batches.remove(index);
+                batches.addAll(index, reports);
+                prunePending(currentTimeMillis());
+            }
+        }
+    }
+
+    /**
+     * Snapshots the oldest prepared report without holding the cache lock.
+     */
+    public @Nullable TelemetryReport nextPendingReport() {
+        TelemetryBatch batch;
+        synchronized (this) {
+            prunePending(currentTimeMillis());
+            batch = batches.stream().filter(item -> item.isClosed() && item.isPrepared()).findFirst().orElse(null);
+        }
+        return batch == null ? null : batch.report();
+    }
+
     public synchronized void closeActiveBatch(long endedAt) {
         if (batches.isEmpty()) return;
         TelemetryBatch active = batches.get(batches.size() - 1);
-        if (!active.isClosed()) closeAndSplit(active, endedAt);
+        if (!active.isClosed()) closeBatch(active, endedAt);
         prunePending(endedAt);
     }
 
@@ -139,13 +175,9 @@ public final class TelemetryBatchCache implements PersistentStateElement {
     }
 
     /**
-     * Replaces the active batch with independently retryable reports.
+     * Closes the active batch without preparing reports on the caller's thread.
      */
-    private void closeAndSplit(TelemetryBatch active, long endedAt) {
+    private void closeBatch(TelemetryBatch active, long endedAt) {
         active.close(Math.max(endedAt, active.getStartedAt() + 1));
-        List<TelemetryBatch> reports = TelemetryReportSplitter.split(active);
-        int index = batches.indexOf(active);
-        batches.remove(index);
-        batches.addAll(index, reports);
     }
 }

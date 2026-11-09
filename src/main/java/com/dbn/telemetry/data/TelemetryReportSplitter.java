@@ -22,8 +22,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.experimental.UtilityClass;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static com.dbn.diagnostics.Diagnostics.conditionallyLog;
@@ -39,7 +43,7 @@ final class TelemetryReportSplitter {
 
     static List<TelemetryBatch> split(TelemetryBatch batch) {
         List<Metric> metrics = batch.snapshot();
-        if (metrics.isEmpty()) return List.of(batch);
+        if (metrics.isEmpty()) return List.of(batch.reportPart(List.of(), batch.getBatchId()));
 
         List<TelemetryBatch> reports = new ArrayList<>();
         List<Metric> current = new ArrayList<>();
@@ -47,8 +51,7 @@ final class TelemetryReportSplitter {
         try {
             envelopeSize = OBJECT_MAPPER.writeValueAsBytes(batch.reportPart(List.of(), batch.getBatchId()).report()).length;
         } catch (JsonProcessingException e) {
-            conditionallyLog(e);
-            return List.of(batch);
+            throw new IllegalStateException("Telemetry report metadata could not be serialized", e);
         }
 
         long estimatedSize = envelopeSize;
@@ -77,9 +80,9 @@ final class TelemetryReportSplitter {
      * Verifies actual serialized sizes, splitting again if the estimate was too small.
      */
     private static void addReports(TelemetryBatch source, List<Metric> metrics, List<TelemetryBatch> reports) {
-        String id = reports.isEmpty() ? source.getBatchId() : UUID.randomUUID().toString();
-        TelemetryBatch part = source.reportPart(metrics, id);
         try {
+            String id = reportId(source, metrics);
+            TelemetryBatch part = source.reportPart(metrics, id);
             if (OBJECT_MAPPER.writeValueAsBytes(part.report()).length <= MAX_REPORT_BYTES) {
                 reports.add(part);
                 return;
@@ -96,5 +99,30 @@ final class TelemetryReportSplitter {
         int middle = metrics.size() / 2;
         addReports(source, metrics.subList(0, middle), reports);
         addReports(source, metrics.subList(middle, metrics.size()), reports);
+    }
+
+    /**
+     * Derives a version 5 UUID from the source batch and the serialized metrics.
+     * Report timestamps are excluded so restoring an identical snapshot yields the same ID.
+     */
+    private static String reportId(TelemetryBatch source, List<Metric> metrics) throws JsonProcessingException {
+        UUID namespace = UUID.fromString(source.getBatchId());
+        byte[] namespaceBytes = ByteBuffer.allocate(16)
+                .putLong(namespace.getMostSignificantBits())
+                .putLong(namespace.getLeastSignificantBits())
+                .array();
+        byte[] metricBytes = OBJECT_MAPPER.writeValueAsBytes(new TelemetryReport(Map.of(), metrics));
+        MessageDigest digest;
+        try {
+            digest = MessageDigest.getInstance("SHA-1");
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-1 is not available", e);
+        }
+        digest.update(namespaceBytes);
+        byte[] hash = digest.digest(metricBytes);
+        hash[6] = (byte) ((hash[6] & 0x0f) | 0x50);
+        hash[8] = (byte) ((hash[8] & 0x3f) | 0x80);
+        ByteBuffer bytes = ByteBuffer.wrap(hash);
+        return new UUID(bytes.getLong(), bytes.getLong()).toString();
     }
 }
