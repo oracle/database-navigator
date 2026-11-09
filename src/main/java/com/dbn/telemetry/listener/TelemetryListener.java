@@ -44,11 +44,12 @@ public abstract class TelemetryListener {
     protected static @NotNull Map<String, String> databaseAttributes(@NotNull Supplier<ConnectionHandler> connectionSupplier) {
         if (!isCollectionEnabled()) return Map.of();
 
-        Map<String, String> attributes = new HashMap<>();
+        Map<String, String> attributes = null;
         try {
             ConnectionHandler connection = connectionSupplier.get();
             if (connection == null) return Map.of();
 
+            attributes = new HashMap<>();
             attributes.put("database_type", connection.getDatabaseType().name());
             double version = connection.getDatabaseVersion();
             // Connection settings use 9999 until the database version is known.
@@ -58,7 +59,7 @@ public abstract class TelemetryListener {
         } catch (RuntimeException exception) {
             conditionallyLog(exception);
         }
-        return Map.copyOf(attributes);
+        return attributes == null ? Map.of() : attributes;
     }
 
     protected static boolean isCollectionEnabled() {
