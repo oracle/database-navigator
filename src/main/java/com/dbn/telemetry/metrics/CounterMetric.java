@@ -70,8 +70,4 @@ public final class CounterMetric implements Metric {
         return new CounterMetric(key, Math.addExact(sum, counterMetric.sum));
     }
 
-    @Override
-    public @NotNull CounterMetric copy() {
-        return new CounterMetric(key, sum);
-    }
 }

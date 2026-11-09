@@ -31,6 +31,7 @@ import com.intellij.openapi.actionSystem.ex.AnActionListener;
 import org.jetbrains.annotations.NonNls;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Map;
 
@@ -43,6 +44,21 @@ import static com.dbn.telemetry.ActionTelemetry.isTelemetryEnabled;
  */
 @NonNls
 public final class FeatureTelemetryListener extends TelemetryListener implements AnActionListener, EditorIntentionActionListener {
+    private static final Map<WorkspaceFeature, CounterMetric> FEATURE_INCREMENTS = createFeatureIncrements();
+
+    private static @NotNull Map<WorkspaceFeature, CounterMetric> createFeatureIncrements() {
+        Map<WorkspaceFeature, CounterMetric> increments = new EnumMap<>(WorkspaceFeature.class);
+        for (WorkspaceFeature feature : WorkspaceFeature.values()) {
+            MetricKey key = new MetricKey(
+                    TelemetryType.FEATURE_USAGE.getMetricName(),
+                    MetricType.SUM,
+                    "{invocation}",
+                    Map.of("feature", feature.name().toLowerCase(Locale.ROOT)));
+            increments.put(feature, CounterMetric.increment(key));
+        }
+        return Map.copyOf(increments);
+    }
+
     @Override
     protected @NotNull TelemetryType getTelemetryType() {
         return TelemetryType.FEATURE_USAGE;
@@ -68,12 +84,7 @@ public final class FeatureTelemetryListener extends TelemetryListener implements
             WorkspaceFeature feature = ActionFeatures.getFeature(actionClass);
             if (feature == null) return;
 
-            MetricKey key = new MetricKey(
-                    getTelemetryType().getMetricName(),
-                    MetricType.SUM,
-                    "{invocation}",
-                    Map.of("feature", feature.name().toLowerCase(Locale.ROOT)));
-            manager.recordMetric(CounterMetric.increment(key));
+            manager.recordMetric(FEATURE_INCREMENTS.get(feature));
         } catch (RuntimeException exception) {
             // Optional telemetry must not prevent feature use.
             conditionallyLog(exception);

@@ -127,11 +127,6 @@ public final class HistogramMetric implements Metric {
                 mergedBucketCounts);
     }
 
-    @Override
-    public @NotNull HistogramMetric copy() {
-        return new HistogramMetric(key, bucketBoundaries, count, sum, min, max, bucketCounts);
-    }
-
     private static @NotNull List<Double> validateBoundaries(@NotNull List<Double> boundaries) {
         List<Double> copy = List.copyOf(boundaries);
         double previous = Double.NEGATIVE_INFINITY;

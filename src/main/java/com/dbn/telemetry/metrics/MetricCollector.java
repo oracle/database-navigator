@@ -38,7 +38,7 @@ public final class MetricCollector {
         try {
             MetricKey key = metric.getKey();
             metrics.compute(key, (ignored, current) -> {
-                if (current == null) return metric.copy();
+                if (current == null) return metric;
                 Metric merged = current.merge(metric);
                 if (!key.equals(merged.getKey())) {
                     throw new IllegalStateException("Merged metric changed its identity");
@@ -101,13 +101,11 @@ public final class MetricCollector {
     }
 
     private @NotNull List<Metric> snapshotMetrics(List<Metric> recorded) {
-        List<Metric> snapshot = new ArrayList<>(recorded.size());
-        recorded.forEach(metric -> snapshot.add(metric.copy()));
-        snapshot.sort(Comparator
+        recorded.sort(Comparator
                 .comparing((Metric metric) -> metric.getKey().name())
                 .thenComparing(metric -> metric.getKey().type())
                 .thenComparing(metric -> metric.getKey().unit())
                 .thenComparing(metric -> metric.getKey().attributes().toString()));
-        return List.copyOf(snapshot);
+        return List.copyOf(recorded);
     }
 }

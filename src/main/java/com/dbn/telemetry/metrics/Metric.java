@@ -42,11 +42,6 @@ public interface Metric {
      */
     @NotNull Metric merge(@NotNull Metric other);
 
-    /**
-     * Returns an independent immutable copy suitable for a report snapshot.
-     */
-    @NotNull Metric copy();
-
     default @NotNull String getName() {
         return getKey().name();
     }
