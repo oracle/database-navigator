@@ -68,6 +68,23 @@ public final class TelemetryBatch implements PersistentStateElement {
         metrics.record(metric);
     }
 
+    public int metricCount() {
+        return metrics.size();
+    }
+
+    /**
+     * Creates a closed report with the same interval and a distinct report identifier.
+     */
+    TelemetryBatch reportPart(List<Metric> items, String batchId) {
+        TelemetryBatch part = new TelemetryBatch(startedAt, metadata);
+        part.metadata.put("batch_id", batchId);
+        part.lastInteractionAt = lastInteractionAt;
+        part.endedAt = endedAt;
+        part.closed = true;
+        part.metrics.recordAll(items);
+        return part;
+    }
+
     public List<Metric> snapshot() {
         return metrics.snapshot();
     }

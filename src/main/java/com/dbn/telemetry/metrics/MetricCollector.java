@@ -90,6 +90,13 @@ public final class MetricCollector {
         }
     }
 
+    /**
+     * Returns the number of distinct metric identities in the collector.
+     */
+    public int size() {
+        return metrics.size();
+    }
+
     private @NotNull List<Metric> snapshotMetrics() {
         List<Metric> snapshot = new ArrayList<>(metrics.size());
         metrics.values().forEach(metric -> snapshot.add(metric.copy()));

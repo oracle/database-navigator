@@ -35,6 +35,8 @@ public class TelemetryLimits implements ResourceLimitPolicy {
     public static final long MAX_BATCH_SEND_INTERVAL_MILLIS = 500;
     public static final long MAX_RETRY_DELAY_MILLIS = Duration.ofDays(1).toMillis();
     public static final int MAX_REPORT_BYTES = 1024 * 1024;
+    public static final int TARGET_REPORT_BYTES = 768 * 1024;
+    public static final int MAX_ACTIVE_METRICS = 2000;
     public static final int MAX_ERROR_RESPONSE_BYTES = 4096;
     public static final int CONNECT_TIMEOUT_MILLIS = 10_000;
     public static final int READ_TIMEOUT_MILLIS = 20_000;

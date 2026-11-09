@@ -30,6 +30,7 @@ import java.util.function.Supplier;
 import static com.dbn.telemetry.TelemetryLimits.SESSION_INACTIVITY_MILLIS;
 import static com.dbn.telemetry.TelemetryLimits.MAX_PENDING_AGE_MILLIS;
 import static com.dbn.telemetry.TelemetryLimits.MAX_PENDING_BATCHES;
+import static com.dbn.telemetry.TelemetryLimits.MAX_ACTIVE_METRICS;
 import static java.lang.System.currentTimeMillis;
 
 /** Keeps complete collection windows together, including pending and in-flight batches. */
@@ -43,6 +44,13 @@ public final class TelemetryBatchCache implements PersistentStateElement {
             batches.add(active);
         }
         active.record(metric);
+        if (active.metricCount() >= MAX_ACTIVE_METRICS) {
+            long lastInteractionAt = active.getLastInteractionAt();
+            closeAndSplit(active, now);
+            TelemetryBatch next = new TelemetryBatch(now, metadata.get());
+            next.setLastInteractionAt(lastInteractionAt);
+            batches.add(next);
+        }
         prunePending(now);
     }
 
@@ -53,7 +61,8 @@ public final class TelemetryBatchCache implements PersistentStateElement {
         TelemetryBatch active = batches.isEmpty() ? null : batches.get(batches.size() - 1);
         if (active != null && !active.isClosed() && active.getLastInteractionAt() > 0 &&
                 now - active.getLastInteractionAt() > SESSION_INACTIVITY_MILLIS) {
-            active.close(now);
+            closeAndSplit(active, now);
+            active = null;
         }
         if (active == null || active.isClosed()) {
             active = new TelemetryBatch(now, metadata.get());
@@ -71,7 +80,7 @@ public final class TelemetryBatchCache implements PersistentStateElement {
     public synchronized void closeActiveBatch(long endedAt) {
         if (batches.isEmpty()) return;
         TelemetryBatch active = batches.get(batches.size() - 1);
-        if (!active.isClosed()) active.close(endedAt);
+        if (!active.isClosed()) closeAndSplit(active, endedAt);
         prunePending(endedAt);
     }
 
@@ -127,5 +136,16 @@ public final class TelemetryBatchCache implements PersistentStateElement {
                 pendingCount--;
             }
         }
+    }
+
+    /**
+     * Replaces the active batch with independently retryable reports.
+     */
+    private void closeAndSplit(TelemetryBatch active, long endedAt) {
+        active.close(Math.max(endedAt, active.getStartedAt() + 1));
+        List<TelemetryBatch> reports = TelemetryReportSplitter.split(active);
+        int index = batches.indexOf(active);
+        batches.remove(index);
+        batches.addAll(index, reports);
     }
 }
