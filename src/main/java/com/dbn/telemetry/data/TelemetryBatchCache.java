@@ -52,7 +52,6 @@ public final class TelemetryBatchCache implements PersistentStateElement {
             next.setLastInteractionAt(lastInteractionAt);
             batches.add(next);
         }
-        prunePending(now);
     }
 
     /**
@@ -70,7 +69,6 @@ public final class TelemetryBatchCache implements PersistentStateElement {
             batches.add(active);
         }
         active.setLastInteractionAt(now);
-        prunePending(now);
     }
 
     public synchronized List<TelemetryReport> pendingReports() {
@@ -117,12 +115,13 @@ public final class TelemetryBatchCache implements PersistentStateElement {
         if (batches.isEmpty()) return;
         TelemetryBatch active = batches.get(batches.size() - 1);
         if (!active.isClosed()) closeBatch(active, endedAt);
-        prunePending(endedAt);
     }
 
     public synchronized boolean hasPendingReports() {
-        prunePending(currentTimeMillis());
-        return batches.stream().anyMatch(batch -> batch.isClosed());
+        for (TelemetryBatch batch : batches) {
+            if (batch.isClosed()) return true;
+        }
+        return false;
     }
 
     public synchronized void acknowledge(String batchId) {
@@ -179,5 +178,6 @@ public final class TelemetryBatchCache implements PersistentStateElement {
      */
     private void closeBatch(TelemetryBatch active, long endedAt) {
         active.close(Math.max(endedAt, active.getStartedAt() + 1));
+        prunePending(endedAt);
     }
 }
