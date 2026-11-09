@@ -33,6 +33,7 @@ import com.dbn.telemetry.data.TelemetryBatchCache;
 import com.dbn.telemetry.data.TelemetryConsent;
 import com.dbn.telemetry.data.TelemetryReport;
 import com.dbn.telemetry.metrics.Metric;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.application.ApplicationInfo;
@@ -70,6 +71,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import static com.dbn.common.component.Components.applicationService;
 import static com.dbn.diagnostics.Diagnostics.conditionallyLog;
 import static com.dbn.nls.NlsResources.txt;
+import static com.dbn.telemetry.TelemetryRetryPolicy.isRejectedReport;
 import static com.intellij.openapi.util.text.StringUtil.escapeXmlEntities;
 import static com.intellij.ui.ColorUtil.toHex;
 import static com.intellij.util.ui.UIUtil.getLabelFont;
@@ -227,8 +229,13 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
                         List<TelemetryReport> pending = telemetryCache.pendingReports();
                         if (pending.isEmpty()) break;
                         TelemetryReport report = pending.get(0);
-                        submitReport(report);
-                        telemetryCache.acknowledge(report.batchId());
+                        try {
+                            submitReport(report);
+                            telemetryCache.acknowledge(report.batchId());
+                        } catch (RejectedReportException e) {
+                            conditionallyLog(e);
+                            telemetryCache.acknowledge(report.batchId());
+                        }
                     }
                     completed = true;
                 } catch (Throwable e) {
@@ -279,9 +286,14 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
         if (!isCollectionEnabled()) {
             throw new IOException("Telemetry consent is not active");
         }
-        byte[] payload = OBJECT_MAPPER.writeValueAsBytes(report);
+        byte[] payload;
+        try {
+            payload = OBJECT_MAPPER.writeValueAsBytes(report);
+        } catch (JsonProcessingException e) {
+            throw new RejectedReportException("Telemetry report could not be serialized", e);
+        }
         if (payload.length > MAX_REPORT_BYTES) {
-            throw new IOException("Telemetry report exceeds the 1 MiB gateway limit");
+            throw new RejectedReportException("Telemetry report exceeds the 1 MiB gateway limit");
         }
 
         return HttpRequests.post(ENDPOINT, HttpRequests.JSON_CONTENT_TYPE)
@@ -297,7 +309,9 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
                     HttpURLConnection connection = (HttpURLConnection) request.getConnection();
                     int status = connection.getResponseCode();
                     if (status < HttpURLConnection.HTTP_OK || status >= HttpURLConnection.HTTP_MULT_CHOICE) {
-                        throw new IOException(createErrorMessage(connection, status));
+                        String message = createErrorMessage(connection, status);
+                        if (isRejectedReport(status)) throw new RejectedReportException(message);
+                        throw new IOException(message);
                     }
                     request.getInputStream().transferTo(OutputStream.nullOutputStream());
                     return status;
@@ -343,6 +357,16 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
             }
         }
         return message;
+    }
+
+    private static class RejectedReportException extends IOException {
+        private RejectedReportException(String message) {
+            super(message);
+        }
+
+        private RejectedReportException(String message, Throwable cause) {
+            super(message, cause);
+        }
     }
 
 }
