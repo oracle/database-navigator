@@ -60,7 +60,6 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -88,7 +87,6 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
     @NonNls private static final String ENDPOINT = "https://dwz5kzmzlwcwcxq7clhtrcxwkm.apigateway.eu-zurich-1.oci.customer-oci.com/telemetry/v1/batches";
     private static final int CONNECT_TIMEOUT_MILLIS = 10_000;
     private static final int READ_TIMEOUT_MILLIS = 20_000;
-    private static final long RETRY_INTERVAL_MILLIS = Duration.ofMinutes(5).toMillis();
     private static final int MAX_REPORT_BYTES = 1024 * 1024;
     private static final int MAX_ERROR_RESPONSE_BYTES = 4096;
     private static final String METRICS_VERSION = "1";
@@ -98,7 +96,7 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
     private final TelemetryBatchCache telemetryCache = new TelemetryBatchCache();
     private final AtomicBoolean sending = new AtomicBoolean();
     private final TelemetryConsent telemetryConsent = new TelemetryConsent();
-    private volatile long retryAfter;
+    private final TelemetryRetryPolicy retryPolicy = new TelemetryRetryPolicy();
 
     private TelemetryManager() {
         super(COMPONENT_NAME);
@@ -114,7 +112,10 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
 
     public void setCollectionEnabled(boolean enabled) {
         synchronized (telemetryConsent) {
-            if (telemetryConsent.setEnabled(enabled)) telemetryCache.clear();
+            if (telemetryConsent.setEnabled(enabled)) {
+                telemetryCache.clear();
+                retryPolicy.reset();
+            }
         }
     }
 
@@ -214,7 +215,7 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
             if (Checks.isNotValid(project)) return;
             if (!sending.compareAndSet(false, true)) return;
 
-            if (currentTimeMillis() < retryAfter) {
+            if (!retryPolicy.canRetry()) {
                 sending.set(false);
                 return;
             }
@@ -232,6 +233,7 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
                         try {
                             submitReport(report);
                             telemetryCache.acknowledge(report.batchId());
+                            retryPolicy.reset();
                         } catch (RejectedReportException e) {
                             conditionallyLog(e);
                             telemetryCache.acknowledge(report.batchId());
@@ -239,7 +241,9 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
                     }
                     completed = true;
                 } catch (Throwable e) {
-                    retryAfter = currentTimeMillis() + RETRY_INTERVAL_MILLIS;
+                    synchronized (telemetryConsent) {
+                        if (isCollectionEnabled()) retryPolicy.recordFailure();
+                    }
                     conditionallyLog(e);
                 } finally {
                     sending.set(false);
@@ -248,7 +252,9 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
             }, () -> sending.set(false));
         } catch (Throwable e) {
             if (acquired) {
-                retryAfter = currentTimeMillis() + RETRY_INTERVAL_MILLIS;
+                synchronized (telemetryConsent) {
+                    if (isCollectionEnabled()) retryPolicy.recordFailure();
+                }
                 sending.set(false);
             }
             conditionallyLog(e);
@@ -261,10 +267,12 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
         synchronized (telemetryConsent) {
             telemetryConsent.readState(element);
             telemetryCache.clear();
+            retryPolicy.reset();
             if (!isCollectionEnabled()) return;
 
             try {
                 telemetryCache.readState(element);
+                retryPolicy.readState(element);
             } catch (RuntimeException exception) {
                 conditionallyLog(exception);
             }
@@ -277,7 +285,10 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
         super.writeState(element);
         synchronized (telemetryConsent) {
             telemetryConsent.writeState(element);
-            if (isCollectionEnabled()) telemetryCache.writeState(element);
+            if (isCollectionEnabled()) {
+                telemetryCache.writeState(element);
+                retryPolicy.writeState(element);
+            }
         }
     }
 
