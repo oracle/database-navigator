@@ -27,9 +27,9 @@ import com.dbn.common.text.TextContent;
 import com.dbn.common.text.TextResources;
 import com.dbn.common.thread.Dispatch;
 import com.dbn.common.thread.Progress;
+import com.dbn.common.thread.Threads;
 import com.dbn.common.ui.messages.DBNMessageDialog;
 import com.dbn.common.util.Dialogs;
-import com.dbn.common.util.Messages;
 import com.dbn.common.util.Modality;
 import com.dbn.telemetry.data.TelemetryBatchCache;
 import com.dbn.telemetry.data.TelemetryConsent;
@@ -58,8 +58,8 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static com.dbn.common.component.Components.applicationService;
-import static com.dbn.common.util.Numbers.randomLong;
 import static com.dbn.common.util.Messages.options;
+import static com.dbn.common.util.Numbers.randomLong;
 import static com.dbn.diagnostics.Diagnostics.conditionallyLog;
 import static com.dbn.nls.NlsResources.txt;
 import static com.dbn.telemetry.TelemetryLimits.MAX_BATCHES_PER_SEND;
@@ -233,7 +233,7 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
                         if (pending.isEmpty()) break;
                         if (processed > 0) {
                             long delay = randomLong(MIN_BATCH_SEND_INTERVAL_MILLIS, MAX_BATCH_SEND_INTERVAL_MILLIS + 1);
-                            Thread.sleep(delay);
+                            if (!Threads.sleep(delay)) break;
 
                             if (!isCollectionEnabled()) break;
                         }
@@ -248,8 +248,6 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
                         }
                         processed++;
                     }
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
                 } catch (Throwable e) {
                     retryPolicy.recordFailure(e);
                     conditionallyLog(e);

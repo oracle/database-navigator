@@ -97,6 +97,7 @@ public final class ScriptExecutionProcessHandler extends OSProcessHandler {
         authenticated = true;
         sendPassword();
         initializer = () -> sendInputCommands();
+        // Initialization is already registered; keep the process lifecycle intact if the wait is interrupted.
         Threads.sleep(500);
     }
 

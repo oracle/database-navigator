@@ -57,7 +57,7 @@ public class DatasetTableCellEditorWithPopup extends DatasetTableCellEditor<Data
         if (popupProvider != null && showAutoPopup()) {
             Background.run(() -> {
                 int delay = settings.getPopupSettings().getDelay();
-                Threads.sleep(delay);
+                if (!Threads.sleep(delay)) return;
 
                 if (!cell.isEditing()) return;
                 popupProvider.showPopup();

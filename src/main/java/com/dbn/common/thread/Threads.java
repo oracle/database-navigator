@@ -16,7 +16,6 @@
 
 package com.dbn.common.thread;
 
-import com.dbn.common.util.Unsafe;
 import lombok.experimental.UtilityClass;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NonNls;
@@ -105,7 +104,16 @@ public final class Threads {
         LockSupport.parkNanos(sync, DELAY);
     }
 
-    public static void sleep(long millis) {
-        Unsafe.silent(() -> Thread.sleep(millis));
+    /**
+     * Waits for the specified duration, preserving interruption and reporting whether the wait completed.
+     */
+    public static boolean sleep(long millis) {
+        try {
+            Thread.sleep(millis);
+            return true;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
     }
 }

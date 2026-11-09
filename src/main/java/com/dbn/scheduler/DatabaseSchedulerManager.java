@@ -103,10 +103,15 @@ public class DatabaseSchedulerManager extends ProjectComponentBase {
                         cancelJob(job, monitor.getCancellationPolicy());
                         throw new IllegalStateException(txt("msg.scheduler.error.JobTimedOut", job.getName()));
                     }
-                    Threads.sleep(monitor.getPollIntervalMillis());
+                    if (!Threads.sleep(monitor.getPollIntervalMillis())) throw new ProcessCanceledException();
                 }
             } catch (ProcessCanceledException e) {
-                cancelJob(job, monitor.getCancellationPolicy());
+                boolean interrupted = Thread.interrupted();
+                try {
+                    cancelJob(job, monitor.getCancellationPolicy());
+                } finally {
+                    if (interrupted) Thread.currentThread().interrupt();
+                }
                 outcomeHandlers.handle(Outcome.warning().withData(new SchedulerJobCompletion(job, snapshot)));
             } catch (Exception e) {
                 outcomeHandlers.handle(Outcome.failure()

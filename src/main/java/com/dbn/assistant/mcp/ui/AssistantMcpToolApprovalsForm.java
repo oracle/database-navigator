@@ -61,7 +61,6 @@ import static com.dbn.common.ui.panel.DBNLoadingPanel.newLoadingPanel;
 import static com.dbn.common.ui.util.ClientProperty.HORIZONTAL_SCROLL_POLICY;
 import static com.dbn.common.ui.util.TextFields.getText;
 import static com.dbn.common.ui.util.TextFields.onTextChange;
-import static com.dbn.common.ui.util.UserInterface.whenAttachedToWindow;
 import static com.dbn.common.util.Strings.containsIgnoreCase;
 import static com.dbn.nls.NlsResources.txt;
 import static com.intellij.openapi.util.text.StringUtil.escapeXmlEntities;
@@ -176,14 +175,16 @@ public class AssistantMcpToolApprovalsForm extends DBNFormBase {
 
     }
 
-    private AssistantMcpToolMetadata loadToolMetadata() {
+    private @Nullable AssistantMcpToolMetadata loadToolMetadata() {
         loadingPanel.setVisible(true);
         actionsPanel.setVisible(false);
         groupStatusPanel.setVisible(false);
         initMessagePanel(null);
 
         try {
-            Threads.sleep(1000);  // "reload" action appears to do nothing when tools are loading within few milliseconds
+            // "reload" action appears to do nothing when tools are loading within few milliseconds
+            if (!Threads.sleep(1000)) return null;
+
             AssistantMcpToolMetadata metadata = AssistantMcpServerData.loadToolMetadata(mcpServer);
             groupStatusPanel.setVisible(true);
             return metadata;
@@ -208,7 +209,8 @@ public class AssistantMcpToolApprovalsForm extends DBNFormBase {
         messageTextPane.setForeground(error == null ? null : UIUtil.getErrorForeground());
     }
 
-    private void initToolForms(AssistantMcpToolMetadata metadata) {
+    private void initToolForms(@Nullable AssistantMcpToolMetadata metadata) {
+        if (metadata == null) return;
         List<AssistantMcpToolApprovalForm> toolForms = new ArrayList<>(this.toolForms);
         this.toolsPanel.removeAll();
         this.toolForms.clear();

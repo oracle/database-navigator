@@ -168,9 +168,10 @@ public class ConnectionDriverSettingsForm extends DBNFormBase {
                 r -> applyDriverBundle(r));
     }
 
-    private Result<DriverBundle> loadDriverBundle() {
+    private @Nullable Result<DriverBundle> loadDriverBundle() {
         try {
-            Threads.sleep(500);
+            if (!Threads.sleep(500)) return null;
+
             String error = verifyDriverLibrary();
             if (error != null) {
                 throw new IllegalArgumentException(error);
@@ -191,7 +192,8 @@ public class ConnectionDriverSettingsForm extends DBNFormBase {
         }
     }
 
-    private void applyDriverBundle(Result<DriverBundle> result) {
+    private void applyDriverBundle(@Nullable Result<DriverBundle> result) {
+        if (result == null) return;
         if (result.isSuccess()) {
             updateDriversSelector(result.getValue());
             driverError = null;
