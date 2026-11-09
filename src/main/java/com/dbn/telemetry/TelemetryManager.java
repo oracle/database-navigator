@@ -23,6 +23,8 @@ import com.dbn.common.dispose.Checks;
 import com.dbn.common.dispose.Disposer;
 import com.dbn.common.icon.Icons;
 import com.dbn.common.project.Projects;
+import com.dbn.common.text.TextContent;
+import com.dbn.common.text.TextResources;
 import com.dbn.common.thread.Dispatch;
 import com.dbn.common.thread.Progress;
 import com.dbn.common.ui.messages.DBNMessageDialog;
@@ -43,6 +45,7 @@ import com.intellij.openapi.ui.popup.JBPopupFactory;
 import com.intellij.ui.components.JBLabel;
 import com.intellij.util.ui.JBUI;
 import org.jdom.Element;
+import org.jetbrains.annotations.NonNls;
 import org.jetbrains.annotations.NotNull;
 
 import javax.swing.JComponent;
@@ -59,8 +62,6 @@ import static com.dbn.nls.NlsResources.txt;
 import static com.dbn.telemetry.TelemetryLimits.MAX_BATCHES_PER_SEND;
 import static com.dbn.telemetry.TelemetrySender.createReport;
 import static com.intellij.openapi.util.text.StringUtil.escapeXmlEntities;
-import static com.intellij.ui.ColorUtil.toHex;
-import static com.intellij.util.ui.UIUtil.getLabelFont;
 import static java.lang.System.currentTimeMillis;
 
 /**
@@ -99,14 +100,7 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
     }
 
     public void showCollectionDetails(@NotNull Disposable parent, @NotNull JComponent anchor) {
-
-        String content = escapeXmlEntities(txt("msg.telemetry.text.HelpUsImprove"))
-                .replace("\n\n", "</p><p style='margin-top: 12pt; margin-bottom: 0'>").replace("\n", "<br>");
-        String htmlContent = "<h3 style='text-align: left; font-size: " + (getLabelFont().getSize() + 2) +
-                "pt; color: #" + toHex(Colors.getLabelForeground()) + "; margin-top: 0; margin-bottom: 12pt'>" +
-                escapeXmlEntities(txt("cfg.telemetry.title.UsageStatistics")) +
-                "</h3><p style='margin: 0'>" + content + "</p>";
-        JBLabel label = new JBLabel("<html><body style='width: 560px'>" + htmlContent + "</body></html>");
+        JBLabel label = new JBLabel(collectionDetails("width: 560px"));
         label.setForeground(Colors.getLabelForeground());
         label.setVerticalAlignment(SwingConstants.TOP);
         label.setBorder(JBUI.Borders.empty(12));
@@ -114,7 +108,7 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
         label.setAllowAutoWrapping(true);
         label.setCopyable(true);
         label.setVerticalTextPosition(SwingConstants.TOP);
-        label.setText("<html><body>" + htmlContent + "</body></html>");
+        label.setText(collectionDetails(""));
         JPanel contentPanel = new JPanel(new BorderLayout());
         contentPanel.add(label, BorderLayout.CENTER);
         contentPanel.setPreferredSize(initialSize);
@@ -126,6 +120,14 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
                 .createPopup();
         Disposer.register(parent, popup);
         popup.showUnderneathOf(anchor);
+    }
+
+    private static String collectionDetails(@NonNls String bodyStyle) {
+        String template = TextResources.getLocalizable(TelemetryManager.class, "telemetry_collection_details.html.ft");
+        TextContent content = TextContent.html(template);
+        content.initField("BODY_STYLE", bodyStyle);
+        content.initField("CONTENT", escapeXmlEntities(txt("msg.telemetry.text.CollectionDetails")).replace("\n", "<br>"));
+        return content.rebuild();
     }
 
     /** Shows the introduction once, across all open projects. */
@@ -145,7 +147,7 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
                 // DBNMessageForm expands the text after the first paragraph break following this marker.
                 int marker = summary.lastIndexOf("\n\n") + 2;
                 String message = summary.substring(0, marker) + "\u2063" + summary.substring(marker) +
-                        "\n\n" + txt("msg.telemetry.text.HelpUsImprove");
+                        "\n\n" + txt("msg.telemetry.text.CollectionDetails");
                 int choice = Dialogs.prompt(() -> new DBNMessageDialog(project, Icons.DIALOG_INFORMATION,
                         txt("msg.telemetry.title.HelpUsImprove"), message,
                         new String[]{txt("msg.telemetry.button.Allow"), txt("msg.telemetry.button.Decline")},

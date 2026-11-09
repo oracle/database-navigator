@@ -276,7 +276,9 @@ public class DBNMessageForm extends DBNFormBase {
     }
 
     private static boolean isHtmlMessage(@Nullable String message) {
-        return message != null && message.trim().startsWith("<html>");
+        if (message == null) return false;
+        String text = message.trim();
+        return text.startsWith("<html>") || text.startsWith("<html ");
     }
 
     void initRememberOption(@Nullable JCheckBox checkBox) {
