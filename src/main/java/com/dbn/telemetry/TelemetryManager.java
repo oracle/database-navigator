@@ -29,6 +29,7 @@ import com.dbn.common.thread.Dispatch;
 import com.dbn.common.thread.Progress;
 import com.dbn.common.ui.messages.DBNMessageDialog;
 import com.dbn.common.util.Dialogs;
+import com.dbn.common.util.Messages;
 import com.dbn.common.util.Modality;
 import com.dbn.telemetry.data.TelemetryBatchCache;
 import com.dbn.telemetry.data.TelemetryConsent;
@@ -57,6 +58,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static com.dbn.common.component.Components.applicationService;
+import static com.dbn.common.util.Messages.options;
 import static com.dbn.diagnostics.Diagnostics.conditionallyLog;
 import static com.dbn.nls.NlsResources.txt;
 import static com.dbn.telemetry.TelemetryLimits.MAX_BATCHES_PER_SEND;
@@ -130,7 +132,7 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
         return content.rebuild();
     }
 
-    /** Shows the introduction once, across all open projects. */
+    /** Requests a sharing choice across all open projects. */
     public void requestConsent(@NotNull Project project) {
         synchronized (telemetryConsent) {
             if (!telemetryConsent.needsDecision()) return;
@@ -150,11 +152,16 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
                         "\n\n" + txt("msg.telemetry.text.CollectionDetails");
                 int choice = Dialogs.prompt(() -> new DBNMessageDialog(project, Icons.DIALOG_INFORMATION,
                         txt("msg.telemetry.title.HelpUsImprove"), message,
-                        new String[]{txt("msg.telemetry.button.Allow"), txt("msg.telemetry.button.Decline")},
-                        1, null));
+                        options(
+                                txt("msg.telemetry.button.Allow"),
+                                txt("msg.telemetry.button.Later"),
+                                txt("msg.telemetry.button.Decline")),
+                        0, null));
                 synchronized (telemetryConsent) {
                     if (telemetryConsent.needsDecision()) {
-                        setCollectionEnabled(choice == 0);
+                        if (choice == 0) setCollectionEnabled(true);
+                        else if (choice == 2) setCollectionEnabled(false);
+                        else telemetryConsent.deferDecision();
                     }
                 }
             } finally {

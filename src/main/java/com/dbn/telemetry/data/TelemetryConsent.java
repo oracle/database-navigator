@@ -21,11 +21,14 @@ import org.jdom.Element;
 
 import static com.dbn.common.options.setting.Settings.enumAttribute;
 import static com.dbn.common.options.setting.Settings.setEnumAttribute;
+import static com.dbn.telemetry.TelemetryLimits.CONSENT_PROMPT_COOLDOWN_MILLIS;
+import static java.lang.System.currentTimeMillis;
 
 /** Persistent sharing choice with a transient guard against duplicate prompts. */
 public final class TelemetryConsent implements PersistentStateElement {
     private Choice choice = Choice.UNKNOWN;
     private boolean promptPending;
+    private long promptAfter;
 
     private enum Choice { UNKNOWN, ACCEPTED, DECLINED }
 
@@ -42,17 +45,25 @@ public final class TelemetryConsent implements PersistentStateElement {
         Choice updated = enabled ? Choice.ACCEPTED : Choice.DECLINED;
         if (choice == updated) return false;
         choice = updated;
+        promptAfter = 0;
         return true;
     }
 
     public synchronized boolean beginPrompt() {
-        if (promptPending || !needsDecision()) return false;
+        if (promptPending || !needsDecision() || currentTimeMillis() < promptAfter) return false;
         promptPending = true;
         return true;
     }
 
     public synchronized void endPrompt() {
         promptPending = false;
+    }
+
+    /**
+     * Keeps consent undecided and delays the next prompt.
+     */
+    public synchronized void deferDecision() {
+        if (needsDecision()) promptAfter = currentTimeMillis() + CONSENT_PROMPT_COOLDOWN_MILLIS;
     }
 
     @Override
