@@ -95,6 +95,19 @@ public final class TelemetryBatch implements PersistentStateElement {
         return new TelemetryReport(metadata, metrics.snapshot());
     }
 
+    /**
+     * Captures batch metadata while retaining the thread-safe collector for later serialization.
+     */
+    TelemetryBatch stateSnapshot() {
+        TelemetryBatch snapshot = new TelemetryBatch(startedAt, metadata);
+        snapshot.lastInteractionAt = lastInteractionAt;
+        snapshot.endedAt = endedAt;
+        snapshot.closed = closed;
+        snapshot.prepared = prepared;
+        snapshot.metrics = metrics;
+        return snapshot;
+    }
+
     @Override
     @SneakyThrows
     public void writeState(Element element) {

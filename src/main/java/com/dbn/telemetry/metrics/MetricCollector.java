@@ -58,12 +58,14 @@ public final class MetricCollector {
      * Returns an immutable, consistent snapshot without resetting accumulated values.
      */
     public @NotNull List<Metric> snapshot() {
+        List<Metric> recorded;
         lock.writeLock().lock();
         try {
-            return snapshotMetrics();
+            recorded = new ArrayList<>(metrics.values());
         } finally {
             lock.writeLock().unlock();
         }
+        return snapshotMetrics(recorded);
     }
 
     /**
@@ -71,14 +73,15 @@ public final class MetricCollector {
      * The returned metrics remain available to the caller for retry if submission fails.
      */
     public @NotNull List<Metric> drain() {
+        List<Metric> recorded;
         lock.writeLock().lock();
         try {
-            List<Metric> snapshot = snapshotMetrics();
+            recorded = new ArrayList<>(metrics.values());
             metrics.clear();
-            return snapshot;
         } finally {
             lock.writeLock().unlock();
         }
+        return snapshotMetrics(recorded);
     }
 
     public boolean isEmpty() {
@@ -97,9 +100,9 @@ public final class MetricCollector {
         return metrics.size();
     }
 
-    private @NotNull List<Metric> snapshotMetrics() {
-        List<Metric> snapshot = new ArrayList<>(metrics.size());
-        metrics.values().forEach(metric -> snapshot.add(metric.copy()));
+    private @NotNull List<Metric> snapshotMetrics(List<Metric> recorded) {
+        List<Metric> snapshot = new ArrayList<>(recorded.size());
+        recorded.forEach(metric -> snapshot.add(metric.copy()));
         snapshot.sort(Comparator
                 .comparing((Metric metric) -> metric.getKey().name())
                 .thenComparing(metric -> metric.getKey().type())

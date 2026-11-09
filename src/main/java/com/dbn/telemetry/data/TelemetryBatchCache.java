@@ -37,6 +37,7 @@ import static java.lang.System.currentTimeMillis;
 /** Keeps complete collection windows together, including pending and in-flight batches. */
 public final class TelemetryBatchCache implements PersistentStateElement {
     private final List<TelemetryBatch> batches = new ArrayList<>();
+    private long clearVersion;
 
     public synchronized void record(@NotNull Metric metric, long now, @NotNull Supplier<Map<String, Object>> metadata) {
         TelemetryBatch active = batches.isEmpty() ? null : batches.get(batches.size() - 1);
@@ -130,6 +131,7 @@ public final class TelemetryBatchCache implements PersistentStateElement {
 
     public synchronized void clear() {
         batches.clear();
+        clearVersion++;
     }
 
     public synchronized List<Metric> snapshot() {
@@ -137,11 +139,22 @@ public final class TelemetryBatchCache implements PersistentStateElement {
     }
 
     @Override
-    public synchronized void writeState(Element state) {
+    public void writeState(Element state) {
+        stateSnapshot().writeState(state);
+    }
+
+    /**
+     * Captures queue membership and metadata without serializing metrics under the cache lock.
+     */
+    public synchronized TelemetryBatchStateSnapshot stateSnapshot() {
         prunePending(currentTimeMillis());
-        for (TelemetryBatch batch : batches) {
-            batch.writeState(state, "batch");
-        }
+        List<TelemetryBatch> snapshot = new ArrayList<>(batches.size());
+        for (TelemetryBatch batch : batches) snapshot.add(batch.stateSnapshot());
+        return new TelemetryBatchStateSnapshot(clearVersion, snapshot);
+    }
+
+    public synchronized boolean isCurrent(TelemetryBatchStateSnapshot snapshot) {
+        return clearVersion == snapshot.getClearVersion();
     }
 
     @Override
@@ -154,6 +167,7 @@ public final class TelemetryBatchCache implements PersistentStateElement {
         }
         batches.clear();
         batches.addAll(restored);
+        clearVersion++;
         prunePending(currentTimeMillis());
     }
 

@@ -32,6 +32,7 @@ import java.util.UUID;
 import static com.dbn.telemetry.TelemetryLimits.MAX_ACTIVE_METRICS;
 import static com.dbn.telemetry.TelemetryLimits.MAX_REPORT_BYTES;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -89,6 +90,11 @@ public class TelemetryReportSplitterTest {
                 restored.pendingReports().stream().map(TelemetryReport::batchId).toList());
         assertEquals(MAX_ACTIVE_METRICS, restored.pendingReports().stream()
                 .mapToInt(report -> report.metrics().items().size()).sum());
+
+        TelemetryBatchStateSnapshot snapshot = cache.stateSnapshot();
+        assertTrue(cache.isCurrent(snapshot));
+        cache.clear();
+        assertFalse(cache.isCurrent(snapshot));
     }
 
     private static Map<String, Object> metadata(long startedAt) {

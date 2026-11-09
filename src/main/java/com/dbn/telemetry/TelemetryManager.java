@@ -32,6 +32,7 @@ import com.dbn.common.ui.messages.DBNMessageDialog;
 import com.dbn.common.util.Dialogs;
 import com.dbn.common.util.Modality;
 import com.dbn.telemetry.data.TelemetryBatchCache;
+import com.dbn.telemetry.data.TelemetryBatchStateSnapshot;
 import com.dbn.telemetry.data.TelemetryConsent;
 import com.dbn.telemetry.data.TelemetryReport;
 import com.dbn.telemetry.exceptions.RejectedReportException;
@@ -286,11 +287,25 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
     @Override
     public void writeState(Element element) {
         super.writeState(element);
-        synchronized (telemetryConsent) {
-            telemetryConsent.writeState(element);
-            if (isCollectionEnabled()) {
-                telemetryCache.writeState(element);
+        while (true) {
+            TelemetryBatchStateSnapshot snapshot;
+            synchronized (telemetryConsent) {
+                if (!isCollectionEnabled()) {
+                    telemetryConsent.writeState(element);
+                    return;
+                }
+                snapshot = telemetryCache.stateSnapshot();
+            }
+
+            Element cacheState = new Element("telemetry-cache");
+            snapshot.writeState(cacheState);
+
+            synchronized (telemetryConsent) {
+                if (!isCollectionEnabled() || !telemetryCache.isCurrent(snapshot)) continue;
+                telemetryConsent.writeState(element);
+                element.addContent(cacheState.removeContent());
                 retryPolicy.writeState(element);
+                return;
             }
         }
     }
