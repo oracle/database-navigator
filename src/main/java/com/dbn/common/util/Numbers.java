@@ -16,8 +16,20 @@
 
 package com.dbn.common.util;
 
-public interface Numbers {
-    static short timeSignature() {
+import lombok.experimental.UtilityClass;
+
+import java.util.concurrent.ThreadLocalRandom;
+
+@UtilityClass
+public class Numbers {
+    public static short timeSignature() {
         return (short) (System.currentTimeMillis() % 10000);
+    }
+
+    /**
+     * Returns a random long between the inclusive origin and exclusive bound.
+     */
+    public static long randomLong(long origin, long bound) {
+        return ThreadLocalRandom.current().nextLong(origin, bound);
     }
 }

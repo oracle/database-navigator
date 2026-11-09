@@ -58,10 +58,13 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static com.dbn.common.component.Components.applicationService;
+import static com.dbn.common.util.Numbers.randomLong;
 import static com.dbn.common.util.Messages.options;
 import static com.dbn.diagnostics.Diagnostics.conditionallyLog;
 import static com.dbn.nls.NlsResources.txt;
 import static com.dbn.telemetry.TelemetryLimits.MAX_BATCHES_PER_SEND;
+import static com.dbn.telemetry.TelemetryLimits.MAX_BATCH_SEND_INTERVAL_MILLIS;
+import static com.dbn.telemetry.TelemetryLimits.MIN_BATCH_SEND_INTERVAL_MILLIS;
 import static com.dbn.telemetry.TelemetrySender.createReport;
 import static com.intellij.openapi.util.text.StringUtil.escapeXmlEntities;
 import static java.lang.System.currentTimeMillis;
@@ -228,6 +231,12 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
                     while (isCollectionEnabled() && processed < MAX_BATCHES_PER_SEND) {
                         List<TelemetryReport> pending = telemetryCache.pendingReports();
                         if (pending.isEmpty()) break;
+                        if (processed > 0) {
+                            long delay = randomLong(MIN_BATCH_SEND_INTERVAL_MILLIS, MAX_BATCH_SEND_INTERVAL_MILLIS + 1);
+                            Thread.sleep(delay);
+
+                            if (!isCollectionEnabled()) break;
+                        }
                         TelemetryReport report = pending.get(0);
                         try {
                             telemetrySender.submitReport(report);
@@ -239,6 +248,8 @@ public class TelemetryManager extends ApplicationComponentBase implements Persis
                         }
                         processed++;
                     }
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
                 } catch (Throwable e) {
                     retryPolicy.recordFailure(e);
                     conditionallyLog(e);

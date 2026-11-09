@@ -27,10 +27,10 @@ import java.time.Duration;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.util.concurrent.ThreadLocalRandom;
 
 import static com.dbn.common.options.setting.Settings.longAttribute;
 import static com.dbn.common.options.setting.Settings.setLongAttribute;
+import static com.dbn.common.util.Numbers.randomLong;
 import static com.dbn.telemetry.TelemetryLimits.MAX_RETRY_DELAY_MILLIS;
 import static java.lang.System.currentTimeMillis;
 
@@ -85,7 +85,7 @@ final class TelemetryRetryPolicy implements PersistentStateElement {
         int index = (int) Math.min(failures, RETRY_DELAYS.length - 1);
         long delay = RETRY_DELAYS[index];
         long jitter = delay / 5;
-        delay += ThreadLocalRandom.current().nextLong(-jitter, jitter + 1);
+        delay += randomLong(-jitter, jitter + 1);
 
         long maxDelay = MAX_RETRY_DELAY_MILLIS;
         long localRetryTime = now + Math.min(delay, maxDelay);
