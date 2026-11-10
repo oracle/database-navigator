@@ -123,6 +123,35 @@ public class TelemetryReportSplitterTest {
         assertTrue(cache.pendingReports().isEmpty());
     }
 
+    @Test
+    public void restoringAnOlderOpenBatchCanResendPreviouslySubmittedMetrics() {
+        long now = System.currentTimeMillis();
+        MetricKey key = new MetricKey("dbn.feature.usage", MetricType.SUM, "{invocation}",
+                Map.of("feature", "database_browser"));
+        TelemetryBatchCache cache = new TelemetryBatchCache();
+        cache.recordInteraction(now, () -> metadata(now));
+        cache.record(CounterMetric.increment(key, 5), now, () -> metadata(now));
+
+        Element savedState = new Element("state");
+        cache.writeState(savedState);
+
+        cache.closeActiveBatch(now + 1);
+        cache.preparePendingReports();
+        TelemetryReport submitted = cache.nextPendingReport();
+        cache.acknowledge(submitted.batchId());
+
+        TelemetryBatchCache restored = new TelemetryBatchCache();
+        restored.readState(savedState);
+        restored.record(CounterMetric.increment(key, 2), now + 2, () -> metadata(now + 2));
+        restored.closeActiveBatch(now + 3);
+        restored.preparePendingReports();
+        TelemetryReport resubmitted = restored.nextPendingReport();
+
+        assertEquals(5, ((CounterMetric) submitted.metrics().items().get(0)).getSum());
+        assertEquals(7, ((CounterMetric) resubmitted.metrics().items().get(0)).getSum());
+        assertNotEquals(submitted.batchId(), resubmitted.batchId());
+    }
+
     private static Map<String, Object> metadata(long startedAt) {
         Map<String, Object> metadata = new LinkedHashMap<>();
         metadata.put("batch_id", UUID.randomUUID().toString());
