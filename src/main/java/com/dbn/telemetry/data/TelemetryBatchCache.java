@@ -38,7 +38,8 @@ import static java.lang.System.currentTimeMillis;
 /** Keeps complete collection windows together, including pending and in-flight batches. */
 public final class TelemetryBatchCache implements PersistentStateElement {
     private final List<TelemetryBatch> batches = new ArrayList<>();
-    private long clearVersion;
+    // Invalidate in-progress persistence when batch lifecycle or queue membership changes.
+    private long stateVersion;
 
     public synchronized void record(@NotNull Metric metric, long now, @NotNull Supplier<Map<String, Object>> metadata) {
         TelemetryBatch active = activeBatch(now, metadata);
@@ -58,6 +59,7 @@ public final class TelemetryBatchCache implements PersistentStateElement {
         if (active == null || active.isClosed()) {
             active = new TelemetryBatch(now, metadata.get());
             batches.add(active);
+            stateVersion++;
         }
         return active;
     }
@@ -69,6 +71,7 @@ public final class TelemetryBatchCache implements PersistentStateElement {
             TelemetryBatch next = new TelemetryBatch(now, metadata.get());
             next.setLastInteractionAt(lastInteractionAt);
             batches.add(next);
+            stateVersion++;
         }
     }
 
@@ -85,6 +88,7 @@ public final class TelemetryBatchCache implements PersistentStateElement {
         if (active == null || active.isClosed()) {
             active = new TelemetryBatch(now, metadata.get());
             batches.add(active);
+            stateVersion++;
         }
         active.setLastInteractionAt(now);
     }
@@ -112,6 +116,7 @@ public final class TelemetryBatchCache implements PersistentStateElement {
                 if (index < 0) continue;
                 batches.remove(index);
                 batches.addAll(index, reports);
+                stateVersion++;
                 prunePending(currentTimeMillis());
             }
         }
@@ -143,12 +148,12 @@ public final class TelemetryBatchCache implements PersistentStateElement {
     }
 
     public synchronized void acknowledge(String batchId) {
-        batches.removeIf(batch -> batch.isClosed() && batchId.equals(batch.getBatchId()));
+        if (batches.removeIf(batch -> batch.isClosed() && batchId.equals(batch.getBatchId()))) stateVersion++;
     }
 
     public synchronized void clear() {
         batches.clear();
-        clearVersion++;
+        stateVersion++;
     }
 
     public synchronized List<Metric> snapshot() {
@@ -157,7 +162,16 @@ public final class TelemetryBatchCache implements PersistentStateElement {
 
     @Override
     public void writeState(Element state) {
-        stateSnapshot().writeState(state);
+        while (true) {
+            TelemetryBatchStateSnapshot snapshot = stateSnapshot();
+            Element captured = new Element("telemetry-cache");
+            snapshot.writeState(captured);
+            synchronized (this) {
+                if (!isCurrent(snapshot)) continue;
+                state.addContent(captured.removeContent());
+                return;
+            }
+        }
     }
 
     /**
@@ -167,11 +181,11 @@ public final class TelemetryBatchCache implements PersistentStateElement {
         prunePending(currentTimeMillis());
         List<TelemetryBatch> snapshot = new ArrayList<>(batches.size());
         for (TelemetryBatch batch : batches) snapshot.add(batch.stateSnapshot());
-        return new TelemetryBatchStateSnapshot(clearVersion, snapshot);
+        return new TelemetryBatchStateSnapshot(stateVersion, snapshot);
     }
 
     public synchronized boolean isCurrent(TelemetryBatchStateSnapshot snapshot) {
-        return clearVersion == snapshot.getClearVersion();
+        return stateVersion == snapshot.getStateVersion();
     }
 
     @Override
@@ -184,7 +198,7 @@ public final class TelemetryBatchCache implements PersistentStateElement {
         }
         batches.clear();
         batches.addAll(restored);
-        clearVersion++;
+        stateVersion++;
         prunePending(currentTimeMillis());
     }
 
@@ -192,13 +206,16 @@ public final class TelemetryBatchCache implements PersistentStateElement {
      * Removes expired and excess closed batches, leaving the active batch intact.
      */
     private void prunePending(long now) {
-        batches.removeIf(batch -> batch.isClosed() && now - batch.getEndedAt() >= MAX_PENDING_AGE_MILLIS);
+        if (batches.removeIf(batch -> batch.isClosed() && now - batch.getEndedAt() >= MAX_PENDING_AGE_MILLIS)) {
+            stateVersion++;
+        }
 
         int pendingCount = (int) batches.stream().filter(TelemetryBatch::isClosed).count();
         Iterator<TelemetryBatch> iterator = batches.iterator();
         while (pendingCount > MAX_PENDING_BATCHES && iterator.hasNext()) {
             if (iterator.next().isClosed()) {
                 iterator.remove();
+                stateVersion++;
                 pendingCount--;
             }
         }
@@ -209,6 +226,7 @@ public final class TelemetryBatchCache implements PersistentStateElement {
      */
     private void closeBatch(TelemetryBatch active, long endedAt) {
         active.close(Math.max(endedAt, active.getStartedAt() + 1));
+        stateVersion++;
         prunePending(endedAt);
     }
 }

@@ -23,11 +23,11 @@ import java.util.List;
 
 @Getter
 public final class TelemetryBatchStateSnapshot {
-    private final long clearVersion;
+    private final long stateVersion;
     private final List<TelemetryBatch> batches;
 
-    TelemetryBatchStateSnapshot(long clearVersion, List<TelemetryBatch> batches) {
-        this.clearVersion = clearVersion;
+    TelemetryBatchStateSnapshot(long stateVersion, List<TelemetryBatch> batches) {
+        this.stateVersion = stateVersion;
         this.batches = batches;
     }
 

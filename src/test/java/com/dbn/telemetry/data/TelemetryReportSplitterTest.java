@@ -97,6 +97,32 @@ public class TelemetryReportSplitterTest {
         assertFalse(cache.isCurrent(snapshot));
     }
 
+    @Test
+    public void invalidatesStateSnapshotWhenBatchIsClosedPreparedOrAcknowledged() {
+        long now = System.currentTimeMillis();
+        TelemetryBatchCache cache = new TelemetryBatchCache();
+        MetricKey key = new MetricKey("dbn.feature.usage", MetricType.SUM, "{invocation}",
+                Map.of("feature", "database_browser"));
+        cache.recordInteraction(now, () -> metadata(now));
+        cache.record(CounterMetric.increment(key), now, () -> metadata(now));
+
+        TelemetryBatchStateSnapshot open = cache.stateSnapshot();
+        cache.record(CounterMetric.increment(key), now + 1, () -> metadata(now));
+        assertTrue(cache.isCurrent(open));
+        cache.closeActiveBatch(now + 2);
+        assertFalse(cache.isCurrent(open));
+
+        TelemetryBatchStateSnapshot closed = cache.stateSnapshot();
+        cache.preparePendingReports();
+        assertFalse(cache.isCurrent(closed));
+
+        TelemetryBatchStateSnapshot prepared = cache.stateSnapshot();
+        String reportId = cache.nextPendingReport().batchId();
+        cache.acknowledge(reportId);
+        assertFalse(cache.isCurrent(prepared));
+        assertTrue(cache.pendingReports().isEmpty());
+    }
+
     private static Map<String, Object> metadata(long startedAt) {
         Map<String, Object> metadata = new LinkedHashMap<>();
         metadata.put("batch_id", UUID.randomUUID().toString());
