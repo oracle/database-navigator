@@ -34,10 +34,10 @@ public class ResultSetDataModelCell<
     public ResultSetDataModelCell(R row, ResultSet resultSet, ResultSetColumnInfo columnInfo) throws SQLException {
         super(row, null, columnInfo.getIndex());
         DBDataType dataType = columnInfo.getDataType();
-        if (!getModel().is(INSERTING)) {
-            Object userValue = dataType.getValueFromResultSet(resultSet, columnInfo.getResultSetIndex());
-            setUserValue(userValue);
-        }
+        if (getModel().is(INSERTING)) return;
+
+        Object userValue = dataType.getValueFromResultSet(resultSet, columnInfo.getResultSetIndex());
+        setUserValue(userValue);
     }
 
     @NotNull

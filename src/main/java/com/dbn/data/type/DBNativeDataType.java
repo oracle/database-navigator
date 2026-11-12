@@ -118,7 +118,14 @@ public class DBNativeDataType extends StatefulDisposableBase implements DynamicC
     @Nullable
     @SneakyThrows
     private Object resolveConversionFailure(ResultSet resultSet, int columnIndex, Class<?> expectedClass, Throwable err) {
-        Object object = resultSet.getObject(columnIndex);
+        Object object;
+        try {
+            object = resultSet.getObject(columnIndex);
+        } catch (SQLException e) {
+            if (!Number.class.isAssignableFrom(expectedClass)) throw e;
+            conditionallyLog(e);
+            return resultSet.getString(columnIndex);
+        }
         // TODO odd values resolvers
         if (object instanceof String && Strings.isEmpty((String) object)) {
             return null;
