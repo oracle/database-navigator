@@ -57,6 +57,7 @@ import com.dbn.execution.statement.StatementExecutionContext;
 import com.dbn.execution.statement.StatementExecutionInput;
 import com.dbn.execution.statement.StatementExecutionManager;
 import com.dbn.execution.statement.StatementExecutionQueue;
+import com.dbn.execution.statement.StatementGutterRenderer;
 import com.dbn.execution.statement.result.StatementExecutionBasicResult;
 import com.dbn.execution.statement.result.StatementExecutionResult;
 import com.dbn.execution.statement.result.StatementExecutionStatus;
@@ -284,6 +285,11 @@ public class StatementExecutionBasicProcessor extends StatefulDisposableBase imp
         return executionInput.initExecutionContext();
     }
 
+    @Override
+    public void refreshEditorGutter() {
+        StatementGutterRenderer.refresh(this);
+    }
+
     @Nullable
     @Override
     public StatementExecutionResult getExecutionResult() {
@@ -317,7 +323,7 @@ public class StatementExecutionBasicProcessor extends StatefulDisposableBase imp
             context.set(EXECUTING, true);
 
             resultName.reset();
-            Documents.refreshEditorAnnotations(getPsiFile());
+            refreshEditorGutter();
 
             boolean canExecute = initStatementExecution();
             SQLException executionException = null;
@@ -511,6 +517,7 @@ public class StatementExecutionBasicProcessor extends StatefulDisposableBase imp
         queue.cancelExecution(this);
 
         executionResult = null;
+        refreshEditorGutter();
 
         Progress.background(
                 getProject(),

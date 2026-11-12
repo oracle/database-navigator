@@ -31,7 +31,6 @@ import com.dbn.object.type.DBObjectType;
 import com.intellij.lang.ASTNode;
 import com.intellij.openapi.editor.colors.TextAttributesKey;
 import com.intellij.psi.PsiElement;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import javax.swing.Icon;
@@ -54,7 +53,6 @@ public class ExecutablePsiElement extends NamedPsiElement implements Cloneable<E
     private final Latent<SchemaId> contextSchema =                          Latent.mutable(() -> getFileModificationStamp(), () -> resolveContextSchema());
     private final Latent<ElementType> specificElementType =                 Latent.mutable(() -> getFileModificationStamp(), () -> resolveSpecificElementType(false));
     private final Latent<ElementType> specificOverrideElementType =         Latent.mutable(() -> getFileModificationStamp(), () -> resolveSpecificElementType(true));
-    private final Latent<StatementGutterRenderer> statementGutterRenderer = Latent.mutable(() -> getFileModificationStamp(), () -> createStatementGutterRenderer());
 
     public String getExecutableStatementText(){
         PsiElement lastChild = getLastChild();
@@ -143,13 +141,8 @@ public class ExecutablePsiElement extends NamedPsiElement implements Cloneable<E
         return null;
     }
 
-    @NotNull
-    private StatementGutterRenderer createStatementGutterRenderer() {
-        return new StatementGutterRenderer(this);
-    }
-
     public StatementGutterRenderer getStatementGutterRenderer() {
-        return statementGutterRenderer.get();
+        return new StatementGutterRenderer(this);
     }
 
     public SchemaId getContextSchema() {

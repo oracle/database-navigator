@@ -17,11 +17,16 @@
 package com.dbn.execution.statement;
 
 import com.dbn.common.compatibility.Workaround;
+import com.dbn.common.thread.Read;
 import com.dbn.execution.statement.action.StatementGutterAction;
+import com.dbn.execution.statement.processor.StatementExecutionProcessor;
+import com.dbn.language.common.DBLanguagePsiFile;
 import com.dbn.language.common.psi.ExecutablePsiElement;
+import com.intellij.codeInsight.daemon.DaemonCodeAnalyzer;
 import com.intellij.codeInsight.daemon.impl.ShowIntentionsPass;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.editor.markup.GutterIconRenderer;
+import com.intellij.openapi.project.Project;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -32,17 +37,31 @@ import static com.dbn.common.util.Traces.isCalledThroughClass;
 
 public class StatementGutterRenderer extends GutterIconRenderer {
     private final StatementGutterAction action;
+    private final Icon icon;
     private final int hashCode;
 
     public StatementGutterRenderer(ExecutablePsiElement executablePsiElement) {
         this.action = new StatementGutterAction(executablePsiElement);
-        hashCode = Objects.hashCode(executablePsiElement);
+        this.icon = action.getIcon();
+        hashCode = Objects.hash(executablePsiElement, icon);
+    }
+
+    public static void refresh(StatementExecutionProcessor processor) {
+        Read.run(() -> {
+            DBLanguagePsiFile file = processor.getPsiFile();
+            if (file == null) return;
+            if (!file.isValid()) return;
+
+            Project project = file.getProject();
+            DaemonCodeAnalyzer codeAnalyzer = DaemonCodeAnalyzer.getInstance(project);
+            codeAnalyzer.restart(file);
+        });
     }
 
     @Override
     @NotNull
     public Icon getIcon() {
-        return action.getIcon();
+        return icon;
     }
 
     @Override
@@ -76,7 +95,7 @@ public class StatementGutterRenderer extends GutterIconRenderer {
         if (o == null || getClass() != o.getClass()) return false;
 
         StatementGutterRenderer that = (StatementGutterRenderer) o;
-        return Objects.equals(
+        return Objects.equals(icon, that.icon) && Objects.equals(
                 this.action.getPsiElement(),
                 that.action.getPsiElement());
     }

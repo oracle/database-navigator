@@ -42,6 +42,7 @@ import org.jetbrains.annotations.Nullable;
 
 import javax.swing.Icon;
 
+import static com.dbn.common.dispose.Checks.isValid;
 import static com.dbn.common.dispose.Disposer.replace;
 
 @Getter
@@ -174,7 +175,9 @@ public class StatementExecutionBasicResult extends ExecutionResultBase<Statement
 
     @Override
     public void disposeInner() {
+        StatementExecutionProcessor processor = executionProcessor;
         executionProcessor = null;
         super.disposeInner();
+        if (isValid(processor)) processor.refreshEditorGutter();
     }
 }

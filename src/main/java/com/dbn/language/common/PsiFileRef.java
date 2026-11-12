@@ -38,21 +38,22 @@ public class PsiFileRef<T extends PsiFile>{
     @Nullable
     public T get() {
         T psiFile = psiFileRef.get();
-        if (psiFile != null && !psiFile.isValid()) {
-            Project project = psiFile.getProject();
-            VirtualFile virtualFile = psiFile.getVirtualFile();
+        if (psiFile == null) return null; // gone
+        if (psiFile.isValid()) return psiFile;
 
-            PsiFile newPsiFile = PsiUtil.getPsiFile(project, virtualFile);
-            if (newPsiFile != null &&
-                    newPsiFile != psiFile &&
-                    newPsiFile.getClass() == psiFile.getClass() &&
-                    newPsiFile.isValid()) {
+        Project project = psiFile.getProject();
+        VirtualFile virtualFile = psiFile.getVirtualFile();
 
-                psiFile = (T) newPsiFile;
-                psiFileRef = WeakRef.of(psiFile);
-            } else {
-                psiFile = null;
-            }
+        PsiFile newPsiFile = PsiUtil.getPsiFile(project, virtualFile);
+        if (newPsiFile != null &&
+                newPsiFile != psiFile &&
+                newPsiFile.getClass() == psiFile.getClass() &&
+                newPsiFile.isValid()) {
+
+            psiFile = (T) newPsiFile;
+            psiFileRef = WeakRef.of(psiFile);
+        } else {
+            psiFile = null;
         }
         return psiFile;
     }

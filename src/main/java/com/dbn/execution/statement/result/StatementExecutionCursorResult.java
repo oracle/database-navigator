@@ -92,6 +92,7 @@ public class StatementExecutionCursorResult extends StatementExecutionBasicResul
 
                         StatementExecutionContext context = executionProcessor.initExecutionContext();
                         context.set(ExecutionStatus.EXECUTING, true);
+                        executionProcessor.refreshEditorGutter();
 
                         try {
                             resultForm.highlightLoading(true);
@@ -123,6 +124,7 @@ public class StatementExecutionCursorResult extends StatementExecutionBasicResul
                             calculateExecDuration();
                             resultForm.highlightLoading(false);
                             context.reset();
+                            executionProcessor.refreshEditorGutter();
                         }
                     });
         });
