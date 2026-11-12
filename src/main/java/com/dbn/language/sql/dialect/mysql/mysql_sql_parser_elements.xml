@@ -6838,7 +6838,7 @@
                     <token type-id="KW_FIXED" flavor="datatype" id="03704" />
                     <sequence id="03705">
                         <token type-id="DT_DOUBLE" id="03706" />
-                        <token type-id="KW_PRECISION" flavor="datatype" id="03707" />
+                        <token type-id="KW_PRECISION" flavor="datatype" id="03707" optional="true"/>
                     </sequence>
                 </one-of>
                 <wrapper optional="true" template="PARENTHESES" id="03708">
