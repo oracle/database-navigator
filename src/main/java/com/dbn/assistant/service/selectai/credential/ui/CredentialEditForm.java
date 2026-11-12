@@ -19,7 +19,6 @@ package com.dbn.assistant.service.selectai.credential.ui;
 import com.dbn.common.outcome.OutcomeHandler;
 import com.dbn.common.ui.form.DBNFormBase;
 import com.dbn.common.ui.form.field.DBNFormFieldAdapter;
-import com.dbn.common.util.Chars;
 import com.dbn.connection.ConnectionHandler;
 import com.dbn.connection.ConnectionRef;
 import com.dbn.object.DBCredential;
@@ -59,7 +58,6 @@ import static com.dbn.common.util.Strings.isAlphanumericWithUnderscore;
 import static com.dbn.common.util.Strings.isNotEmpty;
 import static com.dbn.nls.NlsResources.txt;
 import static com.dbn.object.type.DBAttributeType.FINGERPRINT;
-import static com.dbn.object.type.DBAttributeType.PASSWORD;
 import static com.dbn.object.type.DBAttributeType.PRIVATE_KEY;
 import static com.dbn.object.type.DBAttributeType.TENANCY_OCID;
 import static com.dbn.object.type.DBAttributeType.USER_NAME;
@@ -219,13 +217,13 @@ public class CredentialEditForm extends DBNFormBase {
 
     private void initTokenCredentialFields() {
         setSelection(credentialTypeComboBox, DBCredentialType.TOKEN);
-        setPassword(tokenCredentialPasswordField, Chars.fromString(credential.getAttribute(PASSWORD)));
+        setPassword(tokenCredentialPasswordField, credential.getSecret());
     }
 
     private void initPasswordCredentialFields() {
         setSelection(credentialTypeComboBox, DBCredentialType.PASSWORD);
         setText(passwordCredentialUserField, credential.getUserName());
-        setPassword(passwordCredentialPasswordField, Chars.fromString(credential.getAttribute(PASSWORD)));
+        setPassword(passwordCredentialPasswordField, credential.getSecret());
     }
 
     private void initOciCredentialFields() {
@@ -269,12 +267,12 @@ public class CredentialEditForm extends DBNFormBase {
         DBCredential credential = new DBCredentialImpl(schema, credentialName, credentialType, selected);
         if (credentialType == DBCredentialType.PASSWORD) {
             credential.setAttribute(USER_NAME, getText(passwordCredentialUserField));
-            credential.setAttribute(PASSWORD, getCredentialPassword(passwordCredentialPasswordField));
+            credential.setSecret(getCredentialPassword(passwordCredentialPasswordField));
 
         } else if (credentialType == DBCredentialType.TOKEN) {
             // special case of credentials created for the vector framework
             credential.setAttribute(USER_NAME, "access_token");
-            credential.setAttribute(PASSWORD, getCredentialPassword(tokenCredentialPasswordField));
+            credential.setSecret(getCredentialPassword(tokenCredentialPasswordField));
 
         } else if (credentialType == DBCredentialType.OCI) {
             credential.setAttribute(USER_OCID, getText(ociCredentialUserOcidField));
@@ -286,10 +284,9 @@ public class CredentialEditForm extends DBNFormBase {
         return credential;
     }
 
-    private String getCredentialPassword(JPasswordField passwordField) {
-        String credentialPassword = credential == null ? null : credential.getAttribute(PASSWORD);
-        char[] password = getPassword(passwordField, Chars.fromString(credentialPassword));
-        return Chars.toString(password);
+    private char[] getCredentialPassword(JPasswordField passwordField) {
+        char[] credentialPassword = credential == null ? null : credential.getSecret();
+        return getPassword(passwordField, credentialPassword);
     }
 
     @Nullable

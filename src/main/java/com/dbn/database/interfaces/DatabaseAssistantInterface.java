@@ -76,9 +76,13 @@ public interface DatabaseAssistantInterface extends DatabaseInterface {
 
   void createPwdCredential(DBNConnection connection, String credentialName, String userName, String password) throws SQLException;
 
+  void createSecretCredential(DBNConnection connection, String credentialName, String userName, char[] secret) throws SQLException;
+
   void createOciCredential(DBNConnection connection, String credentialName, String userOcid, String tenancyOcid, String privateKey, String fingerprint) throws SQLException;
 
   void updateCredentialAttribute(DBNConnection connection, String credentialName, String attribute, String value) throws SQLException;
+
+  void updateCredentialSecret(DBNConnection connection, String credentialName, String attribute, char[] secret) throws SQLException;
 
   void enableCredential(DBNConnection connection, String credentialName) throws SQLException;
 
