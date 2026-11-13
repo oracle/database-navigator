@@ -212,11 +212,11 @@ dependencies {
     bundledJdbcOracle("com.oracle.oci.sdk:oci-java-sdk-common-httpclient:3.86.2@jar")
     bundledJdbcOracle("com.oracle.oci.sdk:oci-java-sdk-common-httpclient-jersey:3.86.2@jar")
     bundledJdbcOracle("com.oracle.oci.sdk:oci-java-sdk-identitydataplane:3.86.2@jar")
-    bundledJdbcOracle("com.oracle.database.jdbc:ojdbc8:23.26.2.0.0@jar")
-    bundledJdbcOracle("com.oracle.database.security:oraclepki:23.26.2.0.0@jar")
-    bundledJdbcOracle("com.oracle.database.nls:orai18n:23.26.2.0.0@jar")
-    bundledJdbcOracle("com.oracle.database.xml:xdb:23.26.2.0.0@jar")
-    bundledJdbcOracle("com.oracle.database.xml:xmlparserv2:23.26.2.0.0@jar")
+    bundledJdbcOracle("com.oracle.database.jdbc:ojdbc17:23.26.1.0.0@jar")
+    bundledJdbcOracle("com.oracle.database.security:oraclepki:23.26.1.0.0@jar")
+    bundledJdbcOracle("com.oracle.database.nls:orai18n:23.26.1.0.0@jar")
+    bundledJdbcOracle("com.oracle.database.xml:xdb:23.26.1.0.0@jar")
+    bundledJdbcOracle("com.oracle.database.xml:xmlparserv2:23.26.1.0.0@jar")
     bundledJdbcOracle("com.oracle.database.jdbc:ojdbc-provider-common:1.1.0@jar")
     bundledJdbcOracle("com.oracle.database.jdbc:ojdbc-provider-oci:1.1.0@jar")
     bundledJdbcOracle("io.github.resilience4j:resilience4j-circuitbreaker:1.7.1@jar")
@@ -227,7 +227,7 @@ dependencies {
     bundledJdbcMysql("com.mysql:mysql-connector-j:9.5.0@jar")
 
     // PostgreSQL
-    bundledJdbcPostgres("org.postgresql:postgresql:42.7.13@jar")
+    bundledJdbcPostgres("org.postgresql:postgresql:42.7.14@jar")
 
     // SQLite
     bundledJdbcSqlite("org.xerial:sqlite-jdbc:3.53.2.0@jar")
