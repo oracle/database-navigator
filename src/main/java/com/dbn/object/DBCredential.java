@@ -33,4 +33,10 @@ public interface DBCredential extends DBSchemaObject {
     void setAttribute(DBAttributeType attr, @NonNls String value);
 
     String getAttribute(DBAttributeType attr);
+
+    char[] getSecret();
+
+    void setSecret(char[] secret);
+
+    void clearSecret();
 }

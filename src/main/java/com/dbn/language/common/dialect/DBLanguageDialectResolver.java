@@ -67,7 +67,10 @@ public final class DBLanguageDialectResolver {
      */
     @Nullable
     public static DBLanguageDialect resolve(@NotNull DBLanguagePsiFile psiFile) {
-         DBLanguage<?> language = psiFile.getDBLanguage();
+        // Injected fragments belong to their host context and do not need dialect prediction.
+        if (psiFile.isInjectedContext()) return null;
+
+        DBLanguage<?> language = psiFile.getDBLanguage();
         if (language == null) return null;
 
         String text = Read.call(psiFile, DBLanguagePsiFile::getText);

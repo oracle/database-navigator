@@ -47,6 +47,7 @@ public final class StatementExecutionQueue extends StatefulDisposableBase {
         if (!this.processors.contains(processor)) {
             context.set(ExecutionStatus.QUEUED, true);
             this.processors.offer(processor);
+            processor.refreshEditorGutter();
             execute();
         }
     }
@@ -105,6 +106,7 @@ public final class StatementExecutionQueue extends StatefulDisposableBase {
         StatementExecutionProcessor processor = processors.poll();
         while(processor != null) {
             processor.getExecutionContext().reset();
+            processor.refreshEditorGutter();
             processor = processors.poll();
         }
     }

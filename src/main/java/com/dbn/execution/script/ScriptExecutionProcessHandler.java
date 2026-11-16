@@ -140,8 +140,14 @@ public final class ScriptExecutionProcessHandler extends OSProcessHandler {
     }
 
     private void sendPassword() {
-        String password = Chars.toString(command.getPassword());
-        sendCommand(password);
+        if (isProcessTerminated()) return;
+        if (isProcessTerminating()) return;
+
+        warned(() -> {
+            writer.write(command.getPassword());
+            writer.newLine();
+            writer.flush();
+        });
     }
 
     public void sendInputCommands() {

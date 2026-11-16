@@ -30,7 +30,6 @@ import com.dbn.common.ui.form.DBNFormBase;
 import com.dbn.common.ui.tab.DBNColoredTabs;
 import com.dbn.common.ui.util.ClientProperty;
 import com.dbn.common.ui.util.UserInterface;
-import com.dbn.common.util.Documents;
 import com.dbn.common.util.Strings;
 import com.dbn.connection.ConnectionHandler;
 import com.dbn.connection.ConnectionId;
@@ -46,13 +45,11 @@ import com.dbn.execution.explain.result.ExplainPlanResult;
 import com.dbn.execution.logging.DatabaseLoggingResult;
 import com.dbn.execution.logging.LogOutput;
 import com.dbn.execution.logging.LogOutputContext;
-import com.dbn.execution.statement.StatementExecutionInput;
 import com.dbn.execution.statement.StatementExecutionMessage;
 import com.dbn.execution.statement.options.StatementExecutionSettings;
 import com.dbn.execution.statement.processor.StatementExecutionProcessor;
 import com.dbn.execution.statement.result.StatementExecutionCursorResult;
 import com.dbn.execution.statement.result.StatementExecutionResult;
-import com.dbn.language.common.DBLanguagePsiFile;
 import com.dbn.ml.result.MLExecutionResult;
 import com.dbn.vector.model.VectorEmbeddingExecutionResult;
 import com.intellij.openapi.Disposable;
@@ -550,14 +547,7 @@ public class ExecutionConsoleForm extends DBNFormBase {
             int index = tabs.getTabIndex(component);
             if (index == -1) return;
 
-            DBLanguagePsiFile file = null;
-            if (executionResult instanceof StatementExecutionResult statementExecutionResult) {
-                StatementExecutionInput executionInput = statementExecutionResult.getExecutionInput();
-                file = executionInput.getExecutionProcessor().getPsiFile();
-            }
-
             tabs.closeTab(component);
-            Documents.refreshEditorAnnotations(file);
         } finally {
             canScrollToSource = true;
         }

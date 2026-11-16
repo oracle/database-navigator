@@ -16,6 +16,7 @@
 
 package com.dbn.object.management.adapter.impl;
 
+import com.dbn.common.util.Chars;
 import com.dbn.common.util.Strings;
 import com.dbn.connection.jdbc.DBNConnection;
 import com.dbn.database.interfaces.DatabaseAssistantInterface;
@@ -54,52 +55,64 @@ public class DBCredentialManagementAdapter extends ObjectManagementAdapterBase<D
     protected void createObject(ObjectManagementRequest<DBCredential> request) throws SQLException {
         DBCredential object = request.object();
 
-        DatabaseAssistantInterface databaseInterface = request.getAssistantInterface();
-        DBNConnection conn = request.conn();
-        String credentialName = object.getName(true);
-        DBCredentialType credentialType = object.getType();
+        try {
+            DatabaseAssistantInterface databaseInterface = request.getAssistantInterface();
+            DBNConnection conn = request.conn();
+            String credentialName = object.getName(true);
+            DBCredentialType credentialType = object.getType();
 
-        if (credentialType.isOneOf(DBCredentialType.PASSWORD, DBCredentialType.TOKEN)) {
-            databaseInterface.createPwdCredential(conn,
-                    credentialName,
-                    object.getAttribute(USER_NAME),
-                    object.getAttribute(PASSWORD));
+            if (credentialType.isOneOf(DBCredentialType.PASSWORD, DBCredentialType.TOKEN)) {
+                databaseInterface.createSecretCredential(conn,
+                        credentialName,
+                        object.getAttribute(USER_NAME),
+                        object.getSecret());
 
-        } else if (credentialType == DBCredentialType.OCI) {
-            databaseInterface.createOciCredential(conn,
-                    credentialName,
-                    object.getAttribute(USER_OCID),
-                    object.getAttribute(TENANCY_OCID),
-                    object.getAttribute(PRIVATE_KEY),
-                    object.getAttribute(FINGERPRINT));
+            } else if (credentialType == DBCredentialType.OCI) {
+                databaseInterface.createOciCredential(conn,
+                        credentialName,
+                        object.getAttribute(USER_OCID),
+                        object.getAttribute(TENANCY_OCID),
+                        object.getAttribute(PRIVATE_KEY),
+                        object.getAttribute(FINGERPRINT));
+            }
+            // update status
+            if (object.isEnabled())
+                databaseInterface.enableCredential(conn, credentialName);
+            else
+                databaseInterface.disableCredential(conn, credentialName);
+        } finally {
+            object.clearSecret();
         }
-        // update status
-        if (object.isEnabled())
-            databaseInterface.enableCredential(conn, credentialName);
-        else
-            databaseInterface.disableCredential(conn, credentialName);
     }
 
     @Override
     protected void updateObject(ObjectManagementRequest<DBCredential> request) throws SQLException {
         DBCredential object = request.object();
 
-        DatabaseAssistantInterface databaseInterface = request.getAssistantInterface();
-        DBNConnection conn = request.conn();
-        Map<DBAttributeType, String> attributes = object.getAttributes();
-        String credentialName = object.getName(true);
+        try {
+            DatabaseAssistantInterface databaseInterface = request.getAssistantInterface();
+            DBNConnection conn = request.conn();
+            Map<DBAttributeType, String> attributes = object.getAttributes();
+            String credentialName = object.getName(true);
 
-        // update attributes
-        for (DBAttributeType attribute : attributes.keySet()) {
-            String value = attributes.get(attribute);
-            if (Strings.isEmpty(value)) continue;
-            databaseInterface.updateCredentialAttribute(conn, credentialName, attribute.getId(), value);
+            // update attributes
+            for (DBAttributeType attribute : attributes.keySet()) {
+                String value = attributes.get(attribute);
+                if (Strings.isEmpty(value)) continue;
+                databaseInterface.updateCredentialAttribute(conn, credentialName, attribute.getId(), value);
+            }
+
+            if (Chars.isNotEmpty(object.getSecret())) {
+                databaseInterface.updateCredentialSecret(conn, credentialName, PASSWORD.getId(), object.getSecret());
+            }
+
+            // update status
+            if (object.isEnabled())
+                databaseInterface.enableCredential(conn, credentialName); else
+                databaseInterface.disableCredential(conn, credentialName);
+        } finally {
+            object.clearSecret();
         }
-
-        // update status
-        if (object.isEnabled())
-            databaseInterface.enableCredential(conn, credentialName); else
-            databaseInterface.disableCredential(conn, credentialName);
     }
 
     @Override

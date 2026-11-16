@@ -17,6 +17,7 @@
 package com.dbn.object.impl;
 
 import com.dbn.browser.ui.HtmlToolTipBuilder;
+import com.dbn.common.util.Chars;
 import com.dbn.connection.ConnectionHandler;
 import com.dbn.database.common.metadata.def.DBCredentialMetadata;
 import com.dbn.object.DBCredential;
@@ -43,6 +44,7 @@ public class DBCredentialImpl extends DBSchemaObjectImpl<DBCredentialMetadata> i
     private String userName;
     private String comments;
     private final Map<DBAttributeType, String> attributes = new HashMap<>();
+    private char[] secret;
 
     public DBCredentialImpl(DBSchema parent, String name, DBCredentialType type, boolean enabled) throws SQLException {
         super(parent, DBCredentialMetadata.Record
@@ -94,6 +96,19 @@ public class DBCredentialImpl extends DBSchemaObjectImpl<DBCredentialMetadata> i
 
     public String getAttribute(DBAttributeType attr) {
         return attributes.get(attr);
+    }
+
+    @Override
+    public void setSecret(char[] secret) {
+        if (this.secret == secret) return;
+        clearSecret();
+        this.secret = secret;
+    }
+
+    @Override
+    public void clearSecret() {
+        Chars.clear(secret);
+        secret = null;
     }
 
     @Override

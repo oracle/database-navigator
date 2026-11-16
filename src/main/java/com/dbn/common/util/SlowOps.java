@@ -25,6 +25,7 @@ import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 import static com.dbn.common.dispose.Failsafe.guarded;
 
@@ -54,5 +55,13 @@ public class SlowOps {
 
         object = guarded(null, ref, r -> r.get());
         return object != null && object.isValid();
+    }
+
+    public static <T> T call(T defaultValue, Supplier<T> supplier) {
+        if (ThreadMonitor.isDispatchThread()) return defaultValue;
+        if (ThreadMonitor.isDispatcherThread()) return defaultValue;
+
+        T value = supplier.get();
+        return value == null ? defaultValue : value;
     }
 }

@@ -31,6 +31,7 @@ import lombok.Getter;
 import org.jetbrains.annotations.NonNls;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.CharArrayReader;
 import java.io.InputStream;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -110,6 +111,8 @@ public class StatementDefinition {
             //todo this is just a workaround . i need to recheck it again .
             if (argumentValue instanceof InputStream inputStream) {
                 preparedStatement.setBinaryStream(i + 1, inputStream);
+            } else if (argumentValue instanceof char[] chars) {
+                preparedStatement.setCharacterStream(i + 1, new CharArrayReader(chars), chars.length);
             } else {
                 preparedStatement.setObject(i + 1, argumentValue);
             }

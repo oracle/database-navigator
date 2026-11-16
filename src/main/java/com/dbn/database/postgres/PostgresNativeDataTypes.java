@@ -32,7 +32,6 @@ public class PostgresNativeDataTypes extends DatabaseNativeDataTypes {
         createNumericDefinition("XID", BigDecimal.class, Types.NUMERIC);
         createNumericDefinition("XID8", BigDecimal.class, Types.NUMERIC);
         createNumericDefinition("CID", BigDecimal.class, Types.NUMERIC);
-        createNumericDefinition("TID", BigDecimal.class, Types.NUMERIC);
 
         createNumericDefinition("SMALLINT", Integer.class, Types.SMALLINT);
         createNumericDefinition("TINYINT", Integer.class, Types.TINYINT);
@@ -40,7 +39,6 @@ public class PostgresNativeDataTypes extends DatabaseNativeDataTypes {
         createNumericDefinition("INT", Integer.class, Types.INTEGER);
         createNumericDefinition("INT2", Integer.class, Types.INTEGER);
         createNumericDefinition("INT4", Integer.class, Types.INTEGER);
-        createNumericDefinition("INT8", Long.class, Types.NUMERIC);
         createNumericDefinition("BIGINT", Long.class, Types.BIGINT);
         createNumericDefinition("SMALLSERIAL", Integer.class, Types.SMALLINT);
         createNumericDefinition("SERIAL", Long.class, Types.BIGINT);
@@ -57,7 +55,7 @@ public class PostgresNativeDataTypes extends DatabaseNativeDataTypes {
         createNumericDefinition("DOUBLE", Float.class, Types.DOUBLE);
         createNumericDefinition("DOUBLE_PRECISION", BigDecimal.class, Types.DOUBLE);
         createNumericDefinition("FLOAT4", Float.class, Types.FLOAT);
-        createNumericDefinition("FLOAT8", Float.class, Types.FLOAT);
+        createNumericDefinition("FLOAT8", Double.class, Types.DOUBLE);
         createNumericDefinition("MONEY", BigDecimal.class, Types.DOUBLE);
 
         createLiteralDefinition("CHARACTER VARYING", String.class, Types.VARCHAR);
@@ -67,6 +65,7 @@ public class PostgresNativeDataTypes extends DatabaseNativeDataTypes {
         createLiteralDefinition("CHAR", String.class, Types.CHAR);
         createLiteralDefinition("BPCHAR", String.class, Types.CHAR);
         createLiteralDefinition("TEXT", String.class, Types.VARCHAR);
+        createLiteralDefinition("TID", String.class, Types.OTHER);
         createLiteralDefinition("NAME", String.class, Types.VARCHAR);
 
         createLiteralDefinition("BINARY", String.class, Types.BINARY);

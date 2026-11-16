@@ -253,8 +253,7 @@ public class StatementExecutionManager extends ProjectComponentBase implements P
         try {
             executionProcessor.execute(connection, true);
         } finally {
-            DBLanguagePsiFile file = executionProcessor.getPsiFile();
-            Documents.refreshEditorAnnotations(file);
+            executionProcessor.refreshEditorGutter();
         }
     }
 
@@ -330,7 +329,7 @@ public class StatementExecutionManager extends ProjectComponentBase implements P
             Diagnostics.conditionallyLog(e);
             sendErrorNotification(EXECUTION, txt("ntf.execution.error.ExecutionError", statementName, e));
         } finally {
-            Documents.refreshEditorAnnotations(executionProcessor.getPsiFile());
+            executionProcessor.refreshEditorGutter();
         }
     }
 

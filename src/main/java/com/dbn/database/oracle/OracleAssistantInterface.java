@@ -73,6 +73,11 @@ public class OracleAssistantInterface extends DatabaseInterfaceBase implements D
   }
 
   @Override
+  public void createSecretCredential(DBNConnection connection, String credentialName, String userName, char[] secret) throws SQLException {
+    executeUpdate(connection, "create-password-credential", credentialName, userName, secret);
+  }
+
+  @Override
   public void createOciCredential(DBNConnection connection, String credentialName, String userOcid, String tenancyOcid, String privateKey, String fingerprint) throws SQLException {
     executeUpdate(connection, "create-oci-credential", credentialName, userOcid, tenancyOcid, privateKey, fingerprint);
   }
@@ -80,6 +85,11 @@ public class OracleAssistantInterface extends DatabaseInterfaceBase implements D
   @Override
   public void updateCredentialAttribute(DBNConnection connection, String credentialName, String attribute, String value) throws SQLException {
     executeUpdate(connection, "update-credential-attribute", credentialName, attribute, value);
+  }
+
+  @Override
+  public void updateCredentialSecret(DBNConnection connection, String credentialName, String attribute, char[] secret) throws SQLException {
+    executeUpdate(connection, "update-credential-attribute", credentialName, attribute, secret);
   }
 
   @Override

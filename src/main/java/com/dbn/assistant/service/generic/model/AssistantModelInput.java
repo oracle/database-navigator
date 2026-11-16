@@ -50,7 +50,11 @@ public class AssistantModelInput {
 
     public String getTokenString() {
         char[] secret = credential.getSecret();
-        return Chars.toString(secret);
+        try {
+            return Chars.toString(secret);
+        } finally {
+            Chars.clear(secret);
+        }
     }
 
     public static AssistantModelInput create(AIProviderId baseProviderId, AIProviderId providerId, String model) {

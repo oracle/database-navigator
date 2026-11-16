@@ -26,7 +26,6 @@ import com.dbn.connection.jdbc.DBNPreparedStatement;
 import com.dbn.connection.jdbc.DBNResultSet;
 import com.dbn.data.grid.ui.table.resultSet.ResultSetTable;
 import com.dbn.data.model.resultSet.ResultSetDataModel;
-import com.dbn.execution.ExecutionResourceLimits;
 import com.dbn.execution.ExecutionStatus;
 import com.dbn.execution.common.options.ExecutionEngineSettings;
 import com.dbn.execution.statement.StatementExecutionContext;
@@ -95,6 +94,7 @@ public class StatementExecutionCursorResult extends StatementExecutionBasicResul
 
                         StatementExecutionContext context = executionProcessor.initExecutionContext();
                         context.set(ExecutionStatus.EXECUTING, true);
+                        executionProcessor.refreshEditorGutter();
 
                         try {
                             resultForm.highlightLoading(true);
@@ -126,6 +126,7 @@ public class StatementExecutionCursorResult extends StatementExecutionBasicResul
                             calculateExecDuration();
                             resultForm.highlightLoading(false);
                             context.reset();
+                            executionProcessor.refreshEditorGutter();
                         }
                     });
         });

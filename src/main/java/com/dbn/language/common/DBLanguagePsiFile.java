@@ -372,9 +372,9 @@ public abstract class DBLanguagePsiFile extends PsiFileImpl implements DatabaseC
         VirtualFile virtualFile = getViewProvider().getVirtualFile();
         if (virtualFile.getFileSystem() instanceof DatabaseFileSystem) {
             return virtualFile.isValid();
-        } else {
-            return SlowOps.checkValid(this, f -> f.isSuperValid());
         }
+
+        return SlowOps.checkValid(this, f -> f.isSuperValid());
     }
 
     private boolean isSuperValid() {

@@ -112,11 +112,13 @@ public final class DBLanguageDialectCache {
     public static DBLanguageDialect getSuggestedDialect(@NotNull DBLanguagePsiFile psiFile) {
         DBLanguageDialect selectedDialect = getSelectedDialect(psiFile);
         if (selectedDialect != null) return selectedDialect;
+        if (psiFile.isInjectedContext()) return null;
         return suggestedDialects.get(original(psiFile));
     }
 
     @Nullable
     public static DBLanguageDialect getDetectedDialect(@NotNull DBLanguagePsiFile psiFile) {
+        if (psiFile.isInjectedContext()) return null;
         return suggestedDialects.get(original(psiFile));
     }
 
@@ -147,6 +149,7 @@ public final class DBLanguageDialectCache {
     }
 
     public static boolean isPending(@NotNull DBLanguagePsiFile psiFile) {
+        if (psiFile.isInjectedContext()) return false;
         if (getSelectedDialect(psiFile) != null) return false;
         return suggestedDialects.isPending(original(psiFile));
     }

@@ -112,4 +112,6 @@ public interface StatementExecutionProcessor extends DatabaseContextBase, Statef
     StatementExecutionContext getExecutionContext();
 
     StatementExecutionContext initExecutionContext();
+
+    void refreshEditorGutter();
 }
