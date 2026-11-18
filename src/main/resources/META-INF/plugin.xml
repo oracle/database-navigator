@@ -52,6 +52,24 @@
     ]]></description>
     <change-notes><![CDATA[
         <ul>
+            <li><b>4.1.1</b>
+            <ul>
+                <li>Database Browser enhancements<ul>
+                    <li>Added object factories for sequences, synonyms, and triggers
+                    <li>Added editing support for non-schema objects and event triggers
+                    <li>Added rename actions and child-object refresh handling
+                    <li>Added nested-table editing and filtering
+                </ul>
+                <li>Oracle PL/SQL debugger enhancements<ul>
+                    <li>Debug anonymous PL/SQL blocks
+                    <li>Expanded variable inspection and nested UDT parameter support
+                </ul>
+                <li>Driver Library Dashboard for managing JDBC libraries<ul>
+                    <li>Browse, download, and remove JDBC libraries
+                </ul>
+                <li>Workspace feature dashboard
+                <li>Security, stability, and performance improvements
+            </ul>
             <li><b>4.1.0</b>
             <ul>
                 <li>Machine Learning Toolbox<ul>
