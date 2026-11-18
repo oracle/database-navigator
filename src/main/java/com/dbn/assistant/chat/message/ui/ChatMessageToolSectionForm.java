@@ -427,6 +427,8 @@ public class ChatMessageToolSectionForm extends ChatMessageSectionForm<ChatMessa
         String utilityName = info.getUtilityName();
         EntityId serverId = info.getToolServerId();
         String serverName = info.getToolServerName();
+        AssistantMcpServer server = getToolInvocation().getMcpServer();
+        if (server == null) return false;
 
         String message = approval ?
                 txt("msg.assistant.question.AlwaysAllowExternalTool", utilityName, serverName) :
@@ -454,31 +456,35 @@ public class ChatMessageToolSectionForm extends ChatMessageSectionForm<ChatMessa
             AssistantMcpToolInfo toolInfo = resolveMcpToolInfo(serverId, utilityName);
             if (toolInfo == null) return false;
 
-            toolApprovals.setStatus(serverId, toolInfo, status);
+            toolApprovals.setStatus(server, toolInfo, status);
             return true;
         }
 
         if (option == 1) {
             if (approval) {
-                approveKnownMcpTools(toolApprovals, serverId);
+                approveKnownMcpTools(toolApprovals, server);
                 return true;
             }
 
-            toolApprovals.setStatus(serverId, status);
+            toolApprovals.setStatus(server, status);
             return true;
         }
 
         return false;    }
 
-    private void approveKnownMcpTools(AssistantMcpToolApprovals toolApprovals, EntityId serverId) {
+    private void approveKnownMcpTools(AssistantMcpToolApprovals toolApprovals, AssistantMcpServer server) {
         AssistantMcpServerData mcpServerData = AssistantMcpServerData.get(ensureProject());
-        List<AssistantMcpToolInfo> toolInfos = mcpServerData.getTools(serverId);
-        toolApprovals.setStatus(serverId, toolInfos, APPROVED);
+        List<AssistantMcpToolInfo> toolInfos = mcpServerData.getTools(server.getId()).stream()
+                .filter(t -> server.getEndpointFingerprint().equals(t.getServerFingerprint())).toList();
+        toolApprovals.setStatus(server, toolInfos, APPROVED);
     }
 
     private @Nullable AssistantMcpToolInfo resolveMcpToolInfo(EntityId serverId, String utilityName) {
         AssistantMcpServerData mcpServerData = AssistantMcpServerData.get(ensureProject());
+        AssistantMcpServer server = getToolInvocation().getMcpServer();
+        if (server == null || serverId == null) return null;
         return mcpServerData.getTools(serverId).stream()
+                .filter(t -> server.getEndpointFingerprint().equals(t.getServerFingerprint()))
                 .filter(t -> t.getName().equals(utilityName))
                 .findFirst()
                 .orElse(null);
@@ -541,7 +547,7 @@ public class ChatMessageToolSectionForm extends ChatMessageSectionForm<ChatMessa
 
             AssistantMcpToolApprovals approvals = getMcpToolApprovals();
             AssistantMcpToolInfo toolInfo = resolveMcpToolInfo(serverId, utilityName);
-            return toolInfo != null && approvals.isApproved(serverId, toolInfo);
+            return toolInfo != null && approvals.isApproved(getToolInvocation().getMcpServer(), toolInfo);
         } else {
             AssistantTool tool = getTool();
             AssistantToolApprovals approvals = getToolApprovals();
@@ -594,6 +600,8 @@ public class ChatMessageToolSectionForm extends ChatMessageSectionForm<ChatMessa
     }
 
     public AssistantMcpServer getMcpServer() {
+        AssistantMcpServer server = getToolInvocation().getMcpServer();
+        if (server != null) return server;
         EntityId toolServerId = getToolServerId();
         AssistantSettings assistantSettings = AssistantSettings.getInstance(ensureProject());
         AssistantMcpServerSettings mcpServerSettings = assistantSettings.getMcpServerSettings();

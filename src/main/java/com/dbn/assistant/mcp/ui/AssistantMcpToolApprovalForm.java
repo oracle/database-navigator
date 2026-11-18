@@ -81,12 +81,14 @@ public class AssistantMcpToolApprovalForm extends DBNFormBase {
     }
 
     private AssistantToolApprovalStatus getApprovalStatus() {
-        return getToolApprovals().getStatus(toolInfo.getServerId(), toolInfo);
+        AssistantMcpToolApprovalsForm form = ensureParentComponent();
+        return getToolApprovals().getStatus(form.getMcpServer(), toolInfo);
     }
 
     public void setApprovalStatus(AssistantToolApprovalStatus status) {
         AssistantMcpToolApprovals approvals = getToolApprovals();
-        approvals.setStatus(toolInfo.getServerId(), toolInfo, status);
+        AssistantMcpToolApprovalsForm form = ensureParentComponent();
+        approvals.setStatus(form.getMcpServer(), toolInfo, status);
 
         refreshState();
         updateActionToolbars();

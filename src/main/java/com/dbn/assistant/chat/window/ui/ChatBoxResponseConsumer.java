@@ -23,6 +23,8 @@ import com.dbn.assistant.chat.Chat;
 import com.dbn.assistant.chat.context.ChatContext;
 import com.dbn.assistant.chat.message.AuthorType;
 import com.dbn.assistant.chat.message.ChatMessage;
+import com.dbn.assistant.mcp.model.AssistantMcpServer;
+import com.dbn.assistant.mcp.model.AssistantMcpServerData;
 import com.dbn.assistant.state.AssistantState;
 import com.dbn.assistant.tool.AssistantTool;
 import com.dbn.assistant.tool.AssistantToolCache;
@@ -182,6 +184,10 @@ class ChatBoxResponseConsumer implements AssistantResponseConsumer {
         AssistantToolInvocation invocation = new AssistantToolInvocation(request);
 
         AssistantState state = getAssistantState();
+        if (request.isExternal()) {
+            AssistantMcpServer server = AssistantMcpServerData.get(state.getProject()).resolveMcpServer(toolName);
+            if (server != null) invocation.setMcpServer(server.clone());
+        }
         AssistantToolInvocationMonitor monitor = new AssistantToolInvocationMonitor(state, tool, toolName);
         invocation.setMonitor(monitor);
         return invocation;

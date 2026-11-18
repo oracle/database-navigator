@@ -69,30 +69,29 @@ public class AssistantToolInvocationMonitor extends AssistantStateExtension {
 
     public void awaitApproval() {
         if (tool.isExternal()) {
-            awaitMcpToolApproval();
+            throw new AssistantToolApprovalException("Missing MCP server identity");
         } else {
             awaitToolApproval();
         }
     }
 
-    private void awaitMcpToolApproval() {
+    public void awaitMcpApproval(AssistantMcpServer mcpServer) {
         AssistantState state = getAssistantState();
         AssistantMcpToolApprovals approvals = state.getMcpToolApprovals();
 
         AssistantMcpServerData mcpServerData = AssistantMcpServerData.get(getProject());
-        AssistantMcpServer mcpServer = mcpServerData.resolveMcpServer(toolName);
-        if (mcpServer == null) throw new AssistantToolApprovalException("Can't resolve mcp server for tool name \"" + toolName + "\"");
+        if (mcpServer == null) throw new AssistantToolApprovalException("Missing MCP server identity");
 
         EntityId serverId = mcpServer.getId();
         String utilityName = mcpServer.unqualifiedUtilityName(toolName);
 
         List<AssistantMcpToolInfo> tools = mcpServerData.getTools(serverId);
-        AssistantMcpToolInfo toolInfo = first(tools, t -> t.getName().equals(utilityName));
+        AssistantMcpToolInfo toolInfo = first(tools, t -> t.getName().equals(utilityName) && mcpServer.getEndpointFingerprint().equals(t.getServerFingerprint()));
         if (toolInfo == null) throw new AssistantToolApprovalException("Can't resolve MCP tool approval details for tool name \"" + toolName + "\"");
 
-        if (approvals.isApproved(serverId, toolInfo)) return;
-        if (approvals.isBlocked(serverId, toolInfo)) throw new AssistantToolApprovalException("User has denied the execution of this tool");
-        if (approvals.isBlocked(serverId)) throw new AssistantToolApprovalException("User has denied the execution of this MCP server");
+        if (approvals.isApproved(mcpServer, toolInfo)) return;
+        if (approvals.isBlocked(mcpServer, toolInfo)) throw new AssistantToolApprovalException("User has denied the execution of this tool");
+        if (approvals.isBlocked(mcpServer)) throw new AssistantToolApprovalException("User has denied the execution of this MCP server");
 
         awaitApproval(getApprovalTimeout());
     }

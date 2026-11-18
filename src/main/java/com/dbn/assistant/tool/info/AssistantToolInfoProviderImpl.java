@@ -239,6 +239,8 @@ public class AssistantToolInfoProviderImpl extends AssistantStateExtension imple
 
     @Nullable
     private AssistantMcpServer resolveMcpServer(String utilityName) {
+        AssistantMcpServer server = invocation.getMcpServer();
+        if (server != null) return server;
         AssistantMcpServerData mcpServerData = AssistantMcpServerData.get(getProject());
         return mcpServerData.resolveMcpServer(utilityName);
     }

@@ -26,6 +26,7 @@ import lombok.Setter;
 @Builder
 public class AssistantMcpToolInfo {
     private EntityId serverId;
+    private String serverFingerprint;
     private String name;
     private String signature;
     private String description;

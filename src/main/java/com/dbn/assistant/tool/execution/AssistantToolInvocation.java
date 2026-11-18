@@ -17,6 +17,7 @@
 package com.dbn.assistant.tool.execution;
 
 import com.dbn.assistant.tool.AssistantToolInfo.ParamSpec;
+import com.dbn.assistant.mcp.model.AssistantMcpServer;
 import com.dbn.assistant.tool.event.AssistantToolStatus;
 import com.dbn.common.Reflection;
 import com.dbn.common.data.Data;
@@ -47,6 +48,7 @@ public class AssistantToolInvocation implements PersistentStateElement {
 
     private AssistantToolStatus status = AssistantToolStatus.REQUESTED;
     private AssistantToolInvocationMonitor monitor;
+    private volatile AssistantMcpServer mcpServer;
 
     public AssistantToolInvocation() {}
 

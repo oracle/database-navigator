@@ -73,6 +73,7 @@ public class AssistantMcpServerToolInterceptor extends AssistantStateExtension {
         Project project = getProject();
         try {
             invocation.getRequest().assertExecutable();
+            assertMatchingServer(server, invocation.getMcpServer());
             validateServerIdentity(server, request);
             validateRequestContext(request);
 
@@ -81,7 +82,7 @@ public class AssistantMcpServerToolInterceptor extends AssistantStateExtension {
 
             // wait for approval
             AssistantToolInvocationMonitor monitor = invocation.getMonitor();
-            monitor.awaitApproval();
+            monitor.awaitMcpApproval(server);
             validateServerIdentity(server, request);
 
             // start execution
@@ -117,7 +118,11 @@ public class AssistantMcpServerToolInterceptor extends AssistantStateExtension {
         AssistantSettings assistantSettings = AssistantSettings.getInstance(getProject());
         AssistantMcpServerBundle servers = assistantSettings.getMcpServerSettings().getMcpServers();
         AssistantMcpServer current = servers.resolveMcpServer(request.name());
-        if (!server.matchesSignature(current)) {
+        assertMatchingServer(server, current);
+    }
+
+    private static void assertMatchingServer(AssistantMcpServer server, AssistantMcpServer expected) {
+        if (!server.matchesSignature(expected)) {
             throw new AssistantToolApprovalException("MCP server configuration changed; retry the tool request");
         }
     }

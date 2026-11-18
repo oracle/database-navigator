@@ -53,6 +53,7 @@ public class AssistantMcpToolMetadataGuard {
 
         return AssistantMcpToolInfo.builder()
                 .serverId(mcpServer.getId())
+                .serverFingerprint(mcpServer.getEndpointFingerprint())
                 .name(name)
                 .signature(signature)
                 .description(description)

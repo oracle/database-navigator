@@ -41,6 +41,7 @@ import com.dbn.common.util.Actions;
 import com.intellij.openapi.actionSystem.ActionToolbar;
 import com.intellij.openapi.project.Project;
 import com.intellij.util.ui.UIUtil;
+import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -83,12 +84,12 @@ public class AssistantMcpToolApprovalsForm extends DBNFormBase {
     private JPanel groupStatusPanel;
     private JPanel actionsPanel;
 
-    private final AssistantMcpServer mcpServer;
+    private final @Getter AssistantMcpServer mcpServer;
     private final List<AssistantMcpToolApprovalForm> toolForms = DisposableContainers.list(this);
 
     public AssistantMcpToolApprovalsForm(AssistantMcpToolApprovalDialog dialog, AssistantMcpServer mcpServer) {
         super(dialog);
-        this.mcpServer = mcpServer;
+        this.mcpServer = mcpServer.clone();
 
         initHintPanel();
         initToolsPanel();
@@ -107,16 +108,16 @@ public class AssistantMcpToolApprovalsForm extends DBNFormBase {
 
     private AssistantToolApprovalStatus getApprovalStatus() {
         AssistantMcpToolApprovals approvals = getToolApprovals();
-        return approvals.getStatus(mcpServer.getId());
+        return approvals.getStatus(mcpServer);
     }
 
     public void setApprovalStatus(AssistantToolApprovalStatus status) {
         AssistantMcpToolApprovals approvals = getToolApprovals();
         if (status == APPROVED) {
             List<AssistantMcpToolInfo> toolInfos = toolForms.stream().map(f -> f.getToolInfo()).toList();
-            approvals.setStatus(mcpServer.getId(), toolInfos, status);
+            approvals.setStatus(mcpServer, toolInfos, status);
         } else {
-            approvals.setStatus(mcpServer.getId(), status);
+            approvals.setStatus(mcpServer, status);
         }
 
         refreshState();

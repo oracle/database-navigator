@@ -165,7 +165,7 @@ public class AssistantMcpServerState extends AssistantStateExtension implements 
         mcpServerData.updateTool(toolInfo);
 
         AssistantMcpToolApprovals toolApprovals = serverSettings.getMcpToolApprovals();
-        if (toolApprovals.isBlocked(serverId, toolInfo)) return false;
+        if (toolApprovals.isBlocked(server, toolInfo)) return false;
 
         return true;
     }
