@@ -19,6 +19,7 @@ package com.dbn.connection.config;
 import com.dbn.common.database.AuthenticationInfo;
 import com.dbn.common.database.DatabaseInfo;
 import com.dbn.common.options.BasicConfiguration;
+import com.dbn.common.state.ProtectedContent;
 import com.dbn.common.util.Chars;
 import com.dbn.common.util.Cloneable;
 import com.dbn.common.util.Commons;
@@ -72,6 +73,7 @@ import static com.dbn.common.options.setting.Settings.setEnum;
 import static com.dbn.common.options.setting.Settings.setString;
 import static com.dbn.common.options.setting.Settings.setStringAttribute;
 import static com.dbn.common.options.setting.Settings.stringAttribute;
+import static com.dbn.common.state.StateEncryptionScopes.CONNECTION_CUSTOM_URL;
 import static com.dbn.common.util.Strings.isEmptyOrSpaces;
 import static com.dbn.common.util.Strings.isNotEmptyOrSpaces;
 import static com.dbn.common.util.Strings.nvle;
@@ -107,6 +109,7 @@ public class ConnectionDatabaseSettings extends BasicConfiguration<ConnectionSet
 
 
     private final DatabaseInfo databaseInfo;
+    private final transient ProtectedContent customUrlContent = new ProtectedContent(CONNECTION_CUSTOM_URL);
     private final ConfigProviderInfo configProviderInfo = new ConfigProviderInfo(this);
     private final AuthenticationInfo authenticationInfo = new AuthenticationInfo(this, false);
 
@@ -450,9 +453,9 @@ public class ConnectionDatabaseSettings extends BasicConfiguration<ConnectionSet
         databaseVersion  = getDouble(element, "database-version", databaseVersion);
         suppressedDatabaseType = getEnum(element, "suppressed-database-type", DatabaseType.class);
 
-        String url = getString(element, "url", databaseInfo.getUrl());
+        String url = readCustomUrl(element);
         DatabaseUrlType defaultUrlType =
-                isEmptyOrSpaces(url) ?
+                isEmptyOrSpaces(url) && customUrlContent.isResolved() ?
                         databaseType.getDefaultUrlPattern().getUrlType() :
                         DatabaseUrlType.CUSTOM;
 
@@ -558,7 +561,7 @@ public class ConnectionDatabaseSettings extends BasicConfiguration<ConnectionSet
         setEnum(element, "url-type", databaseInfo.getUrlType());
 
         if (databaseInfo.isCustomUrl()) {
-            setString(element, "url", nvle(databaseInfo.getUrl()));
+            writeCustomUrl(element);
         } else {
             setString(element, "host", nvle(databaseInfo.getHost()));
             setString(element, "port", nvle(databaseInfo.getPort()));
@@ -591,6 +594,27 @@ public class ConnectionDatabaseSettings extends BasicConfiguration<ConnectionSet
         }
         authenticationInfo.writeConfiguration(element);
         setString(element, "session-user", sessionUser);
+    }
+
+    @Nullable
+    private String readCustomUrl(Element element) {
+        Element urlElement = element.getChild("url");
+        if (urlElement != null && urlElement.getAttribute("value") == null) {
+            customUrlContent.readState(urlElement);
+        } else {
+            // Older project settings stored the custom URL in a plaintext value attribute.
+            customUrlContent.set(getString(element, "url", databaseInfo.getUrl()));
+        }
+        return customUrlContent.get();
+    }
+
+    private void writeCustomUrl(Element element) {
+        String url = databaseInfo.getUrl();
+        // Preserve unreadable ciphertext until the user supplies a replacement URL.
+        if (!Strings.isEmpty(url) || customUrlContent.isResolved()) {
+            customUrlContent.set(url);
+        }
+        customUrlContent.writeState(newElement(element, "url"));
     }
 
     public Project getProject() {
