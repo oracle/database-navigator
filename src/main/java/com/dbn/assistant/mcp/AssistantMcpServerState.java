@@ -106,23 +106,23 @@ public class AssistantMcpServerState extends AssistantStateExtension implements 
         return (int) selections.values().stream().filter(b -> b).count();
     }
 
-    private ToolExecutor createInterceptedExecutor(ToolExecutor executor) {
+    private ToolExecutor createInterceptedExecutor(AssistantMcpServer server, ToolExecutor executor) {
         return (request, memoryId) -> {
             AssistantState assistantState = getAssistantState();
             AssistantMcpServerToolInterceptor interceptor = AssistantMcpServerToolInterceptor.get(assistantState);
 
-            return interceptor.invoke(executor, request, memoryId);
+            return interceptor.invoke(server, executor, request, memoryId);
         };
     }
 
     public List<ToolProvider> createToolProviders(BiConsumer<String, Throwable> errorHandler) {
-        Function<ToolExecutor, ToolExecutor> executor = e -> createInterceptedExecutor(e);
         Map<EntityId, AssistantMcpToolMetadata> metadata = new ConcurrentHashMap<>();
-        BiPredicate<McpClient, ToolSpecification> filter = (c, t) -> isMcpToolAvailable(c, t, metadata);
-
         return getSelectedMcpServers()
                 .stream()
-                .map(s -> createToolProvider(s, errorHandler, filter, executor))
+                .map(s -> s.clone())
+                .map(s -> createToolProvider(s, errorHandler,
+                        (c, t) -> isMcpToolAvailable(s, c, t, metadata),
+                        e -> createInterceptedExecutor(s, e)))
                 .filter(p -> p != null)
                 .toList();
     }
@@ -141,7 +141,7 @@ public class AssistantMcpServerState extends AssistantStateExtension implements 
         }
     }
 
-    private boolean isMcpToolAvailable(McpClient client, ToolSpecification specification, Map<EntityId, AssistantMcpToolMetadata> metadata) {
+    private boolean isMcpToolAvailable(AssistantMcpServer server, McpClient client, ToolSpecification specification, Map<EntityId, AssistantMcpToolMetadata> metadata) {
         Project project = getProject();
         AssistantSettings assistantSettings = AssistantSettings.getInstance(project);
         AssistantMcpServerSettings serverSettings = assistantSettings.getMcpServerSettings();
@@ -149,6 +149,7 @@ public class AssistantMcpServerState extends AssistantStateExtension implements 
 
         AssistantMcpServer mcpServer = mcpServers.getMcpServer(client.key());
         if (mcpServer == null) return false;
+        if (!server.matchesSignature(mcpServer)) return false;
 
         EntityId serverId = mcpServer.getId();
         String toolName = specification.name();
@@ -172,6 +173,8 @@ public class AssistantMcpServerState extends AssistantStateExtension implements 
     public List<AssistantMcpServer> getSelectedMcpServers() {
         AssistantMcpServerSettings mcpServerSettings = getMcpServerSettings();
         AssistantMcpServerBundle mcpServerBundle = mcpServerSettings.getMcpServers();
+
+        if (!mcpServerBundle.hasValidIdentities()) return List.of();
 
         List<AssistantMcpServer> mcpServers = mcpServerBundle.getElements();
         List<AssistantMcpServer> selectedMcpServers = filter(mcpServers, e -> isSelected(e.getId()));

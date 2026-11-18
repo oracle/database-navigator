@@ -37,6 +37,9 @@ public class AssistantMcpServersTableModel extends DBNEntityEditableTableModel<A
 
 
     public void validate() throws ConfigurationException {
+        if (!AssistantMcpServerBundle.hasValidIdentities(getElements())) {
+            throw new ConfigurationException(txt("cfg.assistant.error.McpServerDuplicateIdentity"));
+        }
         for (AssistantMcpServer mcpServer : getElements()) {
             if (Strings.isEmpty(mcpServer.getName())) {
                 throw new ConfigurationException(txt("cfg.assistant.error.McpServerNamesRequired"));

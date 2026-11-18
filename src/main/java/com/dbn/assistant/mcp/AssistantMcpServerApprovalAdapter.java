@@ -21,14 +21,12 @@ import com.dbn.assistant.mcp.model.AssistantMcpServerType;
 import com.dbn.common.approval.UserApprovalAction;
 import com.dbn.common.approval.UserApprovalAdapter;
 import com.dbn.common.approval.UserApprovalOption;
-import com.dbn.common.checksum.Checksum;
 import com.dbn.common.util.Sockets;
 
 import java.net.URI;
 import java.net.UnknownHostException;
 
 import static com.dbn.common.approval.UserApprovalAction.MCP_SERVER_ACCESS;
-import static com.dbn.common.checksum.ChecksumType.SHA_256;
 import static com.dbn.common.util.Strings.isEmpty;
 import static com.dbn.nls.NlsResources.txt;
 
@@ -67,7 +65,7 @@ public class AssistantMcpServerApprovalAdapter implements UserApprovalAdapter<As
 
     @Override
     public String getApprovalKey(AssistantMcpServer mcpServer) {
-        return "mcp-server:" + mcpServer.getId().id() + ":" + getEndpointFingerprint(mcpServer);
+        return "mcp-server:" + mcpServer.getId().id() + ":" + mcpServer.getEndpointFingerprint();
     }
 
     @Override
@@ -80,27 +78,6 @@ public class AssistantMcpServerApprovalAdapter implements UserApprovalAdapter<As
     @Override
     public UserApprovalOption[] getApprovalOptions(AssistantMcpServer approvable) {
         return APPROVAL_OPTIONS;
-    }
-
-    private String getEndpointFingerprint(AssistantMcpServer mcpServer) {
-        String content = buildFingerprintContent(mcpServer);
-        return Checksum.fromStringContent(content, SHA_256);
-    }
-
-    private String buildFingerprintContent(AssistantMcpServer mcpServer) {
-        StringBuilder builder = new StringBuilder();
-        appendFingerprintToken(builder, mcpServer.getType().name());
-
-        switch (mcpServer.getType()) {
-            case HTTP -> appendFingerprintToken(builder, mcpServer.getUrl());
-            case STDIO -> mcpServer.getCommandTokens().forEach(t -> appendFingerprintToken(builder, t));
-        }
-        return builder.toString();
-    }
-
-    private static void appendFingerprintToken(StringBuilder builder, String token) {
-        if (token == null) token = "";
-        builder.append(token.length()).append(':').append(token);
     }
 
     private static String getEndpointWarning(AssistantMcpServer mcpServer) {

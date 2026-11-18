@@ -66,13 +66,14 @@ public class AssistantMcpServerToolInterceptor extends AssistantStateExtension {
     }
 
     @SneakyThrows
-    public String invoke(ToolExecutor executor, ToolExecutionRequest request, Object memoryId) {
+    public String invoke(AssistantMcpServer server, ToolExecutor executor, ToolExecutionRequest request, Object memoryId) {
         AssistantToolInvocation invocation = AssistantToolInvocation.current();
         if (invocation == null) return null;
 
         Project project = getProject();
         try {
             invocation.getRequest().assertExecutable();
+            validateServerIdentity(server, request);
             validateRequestContext(request);
 
             // initiate request
@@ -81,10 +82,14 @@ public class AssistantMcpServerToolInterceptor extends AssistantStateExtension {
             // wait for approval
             AssistantToolInvocationMonitor monitor = invocation.getMonitor();
             monitor.awaitApproval();
+            validateServerIdentity(server, request);
 
             // start execution
             handleEvent(project, invocation, EXECUTING, null);
-            String result = monitor.executeTool(() -> executor.execute(request, memoryId));
+            String result = monitor.executeTool(() -> {
+                validateServerIdentity(server, request);
+                return executor.execute(request, memoryId);
+            });
             if (isToolResponseContentOversized(result)) {
                 throw new IllegalStateException(
                         "Tool result exceeded the maximum allowed size of " + getMaxToolResponseLength() +
@@ -105,6 +110,15 @@ public class AssistantMcpServerToolInterceptor extends AssistantStateExtension {
             Throwable exception = Exceptions.unwrap(t);
             handleEvent(project, invocation, FAILED, exception);
             throw exception;
+        }
+    }
+
+    private void validateServerIdentity(AssistantMcpServer server, ToolExecutionRequest request) {
+        AssistantSettings assistantSettings = AssistantSettings.getInstance(getProject());
+        AssistantMcpServerBundle servers = assistantSettings.getMcpServerSettings().getMcpServers();
+        AssistantMcpServer current = servers.resolveMcpServer(request.name());
+        if (!server.matchesSignature(current)) {
+            throw new AssistantToolApprovalException("MCP server configuration changed; retry the tool request");
         }
     }
 

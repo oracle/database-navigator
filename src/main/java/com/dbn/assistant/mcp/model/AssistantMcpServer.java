@@ -19,6 +19,7 @@ package com.dbn.assistant.mcp.model;
 import com.dbn.common.EntityId;
 import com.dbn.common.approval.UserApprovable;
 import com.dbn.common.approval.UserApprovalAction;
+import com.dbn.common.checksum.Checksum;
 import com.dbn.common.index.Identifiable;
 import com.dbn.common.options.PersistentConfiguration;
 import com.dbn.common.ui.Presentable;
@@ -36,6 +37,7 @@ import java.util.List;
 import java.util.Set;
 
 import static com.dbn.common.approval.UserApprovalAction.MCP_SERVER_ACCESS;
+import static com.dbn.common.checksum.ChecksumType.SHA_256;
 import static com.dbn.common.options.setting.Settings.childrenOf;
 import static com.dbn.common.options.setting.Settings.constantAttribute;
 import static com.dbn.common.options.setting.Settings.enumAttribute;
@@ -77,6 +79,29 @@ public class AssistantMcpServer implements PersistentConfiguration, Presentable,
             case HTTP -> url;
             case STDIO -> concatenate(getCommandTokens(), " ");
         };
+    }
+
+    public String getEndpointFingerprint() {
+        StringBuilder builder = new StringBuilder();
+        appendFingerprintToken(builder, type.name());
+        switch (type) {
+            case HTTP -> appendFingerprintToken(builder, url);
+            case STDIO -> getCommandTokens().forEach(token -> appendFingerprintToken(builder, token));
+        }
+        return Checksum.fromStringContent(builder.toString(), SHA_256);
+    }
+
+    public boolean matchesSignature(AssistantMcpServer server) {
+        if (server == null) return false;
+        if (!id.equals(server.id)) return false;
+        if (!getKey().equals(server.getKey())) return false;
+
+        return getEndpointFingerprint().equals(server.getEndpointFingerprint());
+    }
+
+    private static void appendFingerprintToken(StringBuilder builder, String token) {
+        if (token == null) token = "";
+        builder.append(token.length()).append(':').append(token);
     }
 
     public List<String> getCommandTokens() {

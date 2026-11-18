@@ -68,6 +68,23 @@ public class AssistantMcpServerBundle extends ProjectUnit implements Signed {
         updateSignature();
     }
 
+    public boolean hasValidIdentities() {
+        return hasValidIdentities(elements);
+    }
+
+    public static boolean hasValidIdentities(List<AssistantMcpServer> elements) {
+        Set<EntityId> ids = new HashSet<>();
+        Set<String> keys = new HashSet<>();
+        ids.add(AssistantMcpServer.IDE_MCP_SERVER_ID);
+        keys.add("ide_mcp");
+        for (AssistantMcpServer server : elements) {
+            if (server.getId() == null) return false;
+            if (!ids.add(server.getId())) return false;
+            if (!keys.add(server.getKey())) return false;
+        }
+        return true;
+    }
+
     public int size() {
         int size = elements.size();
         if (getIdeMcpServer() != null) size++;
@@ -111,6 +128,7 @@ public class AssistantMcpServerBundle extends ProjectUnit implements Signed {
 
     @Nullable
     private AssistantMcpServer resolveMcpServer(Predicate<AssistantMcpServer> predicate) {
+        if (!hasValidIdentities()) return null;
         AssistantMcpServer mcpServer = first(elements, predicate);
         if (mcpServer != null) return mcpServer;
 

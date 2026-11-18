@@ -17,6 +17,7 @@
 package com.dbn.assistant.mcp;
 
 import com.dbn.assistant.mcp.model.AssistantMcpToolInfo;
+import com.dbn.assistant.mcp.model.AssistantMcpServer;
 import com.dbn.assistant.tool.approval.AssistantToolApprovalStatus;
 import com.dbn.common.EntityId;
 import com.dbn.common.sign.Signed;
@@ -29,6 +30,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
+
 
 import static com.dbn.assistant.tool.approval.AssistantToolApprovalStatus.APPROVED;
 import static com.dbn.assistant.tool.approval.AssistantToolApprovalStatus.BLOCKED;
@@ -46,6 +49,29 @@ public class AssistantMcpToolApprovals implements PersistentStateElement, Signed
     private final Map<EntityId, AssistantToolApprovalStatus> servers = new ConcurrentHashMap<>();
     private final Map<EntityId, Map<String, ToolApproval>> tools = new ConcurrentHashMap<>();
 
+    private final Map<EntityId, String> fingerprints = new ConcurrentHashMap<>();
+    private final Function<EntityId, AssistantMcpServer> serverResolver;
+
+    public AssistantMcpToolApprovals(Function<EntityId, AssistantMcpServer> serverResolver) {
+        this.serverResolver = serverResolver;
+    }
+
+    private boolean validateIdentity(EntityId id) {
+        if (id == null) return false;
+
+        AssistantMcpServer server = serverResolver.apply(id);
+        if (server == null) return false;
+
+        String fingerprint = server.getEndpointFingerprint();
+        String previous = fingerprints.put(id, fingerprint);
+        if (previous != null && !previous.equals(fingerprint)) {
+            servers.remove(id);
+            tools.remove(id);
+            updateSignature();
+        }
+        return true;
+    }
+
     private final AtomicInteger signature = new AtomicInteger(0);
 
 
@@ -58,18 +84,24 @@ public class AssistantMcpToolApprovals implements PersistentStateElement, Signed
     }
 
     public void setStatus(EntityId serverId, AssistantMcpToolInfo toolInfo, AssistantToolApprovalStatus status) {
+        if (!validateIdentity(serverId)) return;
+
         Map<String, ToolApproval> approvals = tools.computeIfAbsent(serverId, k -> new ConcurrentHashMap<>());
         approvals.put(toolInfo.getName(), new ToolApproval(status, toolInfo.getSignature()));
         updateSignature();
     }
 
     public void setStatus(EntityId serverId, AssistantToolApprovalStatus status) {
+        if (!validateIdentity(serverId)) return;
+
         servers.put(serverId, status);
         tools.remove(serverId);
         updateSignature();
     }
 
     public void setStatus(EntityId serverId, List<AssistantMcpToolInfo> toolInfos, AssistantToolApprovalStatus status) {
+        if (!validateIdentity(serverId)) return;
+
         if (status == APPROVED) {
             servers.put(serverId, status);
         } else {
@@ -86,6 +118,8 @@ public class AssistantMcpToolApprovals implements PersistentStateElement, Signed
 
     @NotNull
     public AssistantToolApprovalStatus getStatus(EntityId serverId, AssistantMcpToolInfo toolInfo) {
+        if (!validateIdentity(serverId)) return PROMPTED;
+
         Map<String, ToolApproval> approvals = tools.get(serverId);
         ToolApproval toolApproval = approvals == null ? null : approvals.get(toolInfo.getName());
         if (toolApproval == null) {
@@ -101,6 +135,8 @@ public class AssistantMcpToolApprovals implements PersistentStateElement, Signed
     }
 
     public boolean isApproved(EntityId serverId, AssistantMcpToolInfo toolInfo) {
+        if (!validateIdentity(serverId)) return false;
+
         Map<String, ToolApproval> approvals = tools.get(serverId);
         if (approvals == null) return false;
 
@@ -112,6 +148,8 @@ public class AssistantMcpToolApprovals implements PersistentStateElement, Signed
     }
 
     public boolean isBlocked(EntityId serverId, AssistantMcpToolInfo toolInfo) {
+        if (!validateIdentity(serverId)) return false;
+
         AssistantToolApprovalStatus toolStatus = getStatus(serverId, toolInfo);
         if (toolStatus == BLOCKED) return true;
 
@@ -120,11 +158,15 @@ public class AssistantMcpToolApprovals implements PersistentStateElement, Signed
 
     @NotNull
     public AssistantToolApprovalStatus getStatus(EntityId serverId) {
+        if (!validateIdentity(serverId)) return PROMPTED;
+
         AssistantToolApprovalStatus approvalStatus = servers.get(serverId);
         return approvalStatus == null ? PROMPTED : approvalStatus;
     }
 
     public boolean isBlocked(EntityId serverId) {
+        if (!validateIdentity(serverId)) return false;
+
         AssistantToolApprovalStatus serverStatus = servers.get(serverId);
         return serverStatus == BLOCKED;
     }
@@ -133,16 +175,34 @@ public class AssistantMcpToolApprovals implements PersistentStateElement, Signed
         return tools.isEmpty() && servers.isEmpty();
     }
 
+    public void validateIdentities() {
+        for (EntityId serverId : fingerprints.keySet()) {
+            if (!validateIdentity(serverId)) {
+                fingerprints.remove(serverId);
+                servers.remove(serverId);
+                tools.remove(serverId);
+                updateSignature();
+            }
+        }
+    }
+
     @Override
     public void readState(Element element) {
         servers.clear();
         tools.clear();
+        fingerprints.clear();
         if (element == null) return;
 
         Element serversElement = element.getChild("servers");
         List<Element> serverElements = childrenOf(serversElement);
         for (Element serverElement : serverElements) {
             EntityId serverId = constantAttribute(serverElement , "id", EntityId.class);
+            String fingerprint = stringAttribute(serverElement, "endpoint-fingerprint");
+            if (serverId == null) continue;
+            if (fingerprint == null) continue;
+            if (fingerprint.isEmpty()) continue;
+
+            fingerprints.put(serverId, fingerprint);
             AssistantToolApprovalStatus approvalStatus = enumAttribute(serverElement, "status", AssistantToolApprovalStatus.class);
             servers.put(serverId, approvalStatus);
         }
@@ -151,6 +211,14 @@ public class AssistantMcpToolApprovals implements PersistentStateElement, Signed
         List<Element> toolElements = childrenOf(toolsElement);
         for (Element toolElement : toolElements) {
             EntityId serverId = constantAttribute(toolElement , "server-id", EntityId.class);
+            String fingerprint = stringAttribute(toolElement, "endpoint-fingerprint");
+            if (serverId == null) continue;
+            if (fingerprint == null) continue;
+            if (fingerprint.isEmpty()) continue;
+
+            String existing = fingerprints.putIfAbsent(serverId, fingerprint);
+            if (existing != null && !existing.equals(fingerprint)) continue;
+
             String toolName = stringAttribute(toolElement , "tool-name");
             String signature = stringAttribute(toolElement , "signature");
             AssistantToolApprovalStatus approvalStatus = enumAttribute(toolElement, "status", AssistantToolApprovalStatus.class);
@@ -170,6 +238,7 @@ public class AssistantMcpToolApprovals implements PersistentStateElement, Signed
 
                 Element serverElement = newElement(serversElement, "server");
                 setConstantAttribute(serverElement, "id", serverId);
+                setStringAttribute(serverElement, "endpoint-fingerprint", fingerprints.get(serverId));
                 setEnumAttribute(serverElement, "status", approvalStatus);
             }
         }
@@ -183,6 +252,7 @@ public class AssistantMcpToolApprovals implements PersistentStateElement, Signed
 
                     Element toolElement = newElement(toolsElement, "tool");
                     setConstantAttribute(toolElement, "server-id", entityId);
+                    setStringAttribute(toolElement, "endpoint-fingerprint", fingerprints.get(entityId));
                     setStringAttribute(toolElement, "tool-name", toolName);
                     setStringAttribute(toolElement, "signature", approval.signature());
                     setEnumAttribute(toolElement, "status", approval.status());

@@ -51,7 +51,7 @@ public class AssistantMcpServerSettings
     private AssistantMcpServerBundle mcpServers;
     private AssistantMcpServerData mcpServerData;
     private boolean workspaceIntegration;
-    private final AssistantMcpToolApprovals mcpToolApprovals = new AssistantMcpToolApprovals();
+    private final AssistantMcpToolApprovals mcpToolApprovals = new AssistantMcpToolApprovals(this::getMcpServer);
 
 
     public AssistantMcpServerSettings(AssistantSettings parent) {
@@ -63,6 +63,8 @@ public class AssistantMcpServerSettings
 
     public void setMcpServers(AssistantMcpServerBundle mcpServers) {
         this.mcpServers = new AssistantMcpServerBundle(getProject(), mcpServers.getElements());
+        mcpServerData.getTools().clear();
+        mcpToolApprovals.validateIdentities();
     }
 
     public Set<EntityId> getMcpServerIds() {
@@ -104,6 +106,7 @@ public class AssistantMcpServerSettings
 
         Element approvalsElement = element.getChild("mcp-tool-approvals");
         mcpToolApprovals.readState(approvalsElement);
+        mcpToolApprovals.validateIdentities();
     }
 
     @Override
