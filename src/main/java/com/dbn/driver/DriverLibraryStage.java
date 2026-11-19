@@ -20,6 +20,7 @@ import com.dbn.common.util.FilePermissions;
 import com.dbn.common.util.LinkRejectingFiles;
 import com.dbn.common.util.TemporaryDirectories;
 import com.intellij.openapi.Disposable;
+import lombok.Getter;
 
 import java.io.File;
 import java.io.IOException;
@@ -27,9 +28,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
+import static com.dbn.driver.DriverLibraryReferences.*;
+import static com.dbn.driver.DriverLibraryScanner.*;
+
 /**
  * Private copy of an external driver library used for both approval and class loading.
  */
+@Getter
 public class DriverLibraryStage implements Disposable {
     private final File sourceLibrary;
     private final File stagedLibrary;
@@ -43,7 +48,7 @@ public class DriverLibraryStage implements Disposable {
 
     public static DriverLibraryStage create(File library) throws IOException {
         File sourceLibrary = library.getCanonicalFile();
-        List<File> sourceJars = DriverLibraryScanner.getLoadableJars(sourceLibrary);
+        List<File> sourceJars = getLoadableJars(sourceLibrary);
         if (sourceJars.isEmpty()) throw new IOException("No files found at location");
 
         TemporaryDirectories.Directory temporaryDirectory = TemporaryDirectories.create("jdbc-driver");
@@ -80,12 +85,10 @@ public class DriverLibraryStage implements Disposable {
         FilePermissions.restrictToOwner(target);
     }
 
-    public File getSourceLibrary() {
-        return sourceLibrary;
-    }
-
-    public File getStagedLibrary() {
-        return stagedLibrary;
+    public List<String> getExternalReferences() throws IOException {
+        return findExternalReferences(
+                getLoadableJars(stagedLibrary),
+                temporaryDirectory.getPath());
     }
 
     @Override

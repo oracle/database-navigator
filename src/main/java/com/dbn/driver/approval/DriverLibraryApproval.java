@@ -26,6 +26,7 @@ import lombok.Getter;
 import lombok.SneakyThrows;
 
 import java.io.File;
+import java.util.List;
 import java.util.Set;
 
 import static com.dbn.common.approval.UserApprovalAction.DRIVER_LIBRARY_LOAD;
@@ -37,6 +38,7 @@ public class DriverLibraryApproval implements UserApprovable {
 
     private final DriverLibraryInfo libraryInfo;
     private final String fingerprint;
+    private final List<String> externalReferences;
 
     @SneakyThrows
     public DriverLibraryApproval(DriverLibraryStage stage) {
@@ -46,6 +48,11 @@ public class DriverLibraryApproval implements UserApprovable {
 
         this.fingerprint = Measured.call("calculating checksum for library " + library,
                 () -> FileContentSignature.fromFiles(libraryInfo.getJars()));
+        this.externalReferences = stage.getExternalReferences();
+    }
+
+    public boolean hasExternalReferences() {
+        return !externalReferences.isEmpty();
     }
 
     @SneakyThrows
