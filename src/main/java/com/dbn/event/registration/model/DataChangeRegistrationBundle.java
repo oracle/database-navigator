@@ -23,9 +23,10 @@ import com.dbn.common.ui.table.DBNMutableTableModel;
 import com.dbn.common.ui.table.DBNTableGutterModel;
 import com.dbn.common.ui.table.DBNTableWithGutterModel;
 import com.dbn.connection.ConnectionHandler;
-import com.dbn.connection.ConnectionId;
 import com.dbn.connection.ConnectionRef;
 import com.dbn.connection.context.DatabaseContextBase;
+import com.dbn.event.registration.EventRegistrationCache;
+import com.dbn.event.registration.EventRegistrationManager;
 import com.dbn.event.registration.EventRegistrationUtil;
 import com.dbn.event.registration.filter.EventRegistrationFilter;
 import com.dbn.event.registration.filter.EventRegistrationFilterType;
@@ -47,7 +48,7 @@ public class DataChangeRegistrationBundle extends DBNMutableTableModel<DataChang
     private final ConnectionRef connection;
     private final ListModel gutterModel = new DBNTableGutterModel<>(this);
     private final EventRegistrationFilter filter;
-    private List<DataChangeRegistration> registrations;
+    private volatile List<DataChangeRegistration> registrations;
 
     // Column identifiers
     public static final String COL_REG_ID = txt("app.eventRegistration.column.RegistrationId");
@@ -73,8 +74,7 @@ public class DataChangeRegistrationBundle extends DBNMutableTableModel<DataChang
     public DataChangeRegistrationBundle(ConnectionHandler connection) {
         this.connection = ConnectionRef.of(connection);
 
-        ConnectionId connectionId = connection.getConnectionId();
-        this.filter = new EventRegistrationFilter(connectionId);
+        this.filter = new EventRegistrationFilter();
         this.registrations = FilteredList.stateful(filter);
     }
 
@@ -140,7 +140,11 @@ public class DataChangeRegistrationBundle extends DBNMutableTableModel<DataChang
     public void load() throws SQLException {
         ConnectionHandler connection = getConnection();
 
+        EventRegistrationManager registrationManager = EventRegistrationManager.getInstance(connection.getProject());
+        EventRegistrationCache registrationCache = registrationManager.getRegistrationCache();
+
         List<DataChangeRegistration> registrations = EventRegistrationUtil.fetchRegistrations(connection);
+        registrationCache.updateActiveStatus(connection.getConnectionId(), registrations);
         this.registrations = FilteredList.stateful(filter, registrations);
 
         notifyRowChanges();

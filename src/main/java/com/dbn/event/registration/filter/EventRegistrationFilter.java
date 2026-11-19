@@ -18,9 +18,6 @@ package com.dbn.event.registration.filter;
 
 import com.dbn.common.filter.Filter;
 import com.dbn.common.filter.FilterOption;
-import com.dbn.connection.ConnectionId;
-import com.dbn.event.registration.EventRegistrationCache;
-import com.dbn.event.registration.EventRegistrationManager;
 import com.dbn.event.registration.model.DataChangeRegistration;
 import lombok.Data;
 import org.jetbrains.annotations.Nullable;
@@ -32,14 +29,9 @@ import static com.dbn.event.registration.filter.EventRegistrationFilterType.FILT
 
 @Data // IMPORTANT: "hashCode" needed for the filter signature watchers
 public class EventRegistrationFilter implements Filter<DataChangeRegistration> {
-    private final ConnectionId connectionId;
     private FilterOption user;
     private FilterOption table;
     private FilterOption status;
-
-    public EventRegistrationFilter(ConnectionId connectionId) {
-        this.connectionId = connectionId;
-    }
 
     @Override
     public boolean accepts(DataChangeRegistration registration) {
@@ -60,12 +52,8 @@ public class EventRegistrationFilter implements Filter<DataChangeRegistration> {
     private boolean matchesStatus(DataChangeRegistration registration) {
         if (status == null) return true; // no filter on status
 
-        EventRegistrationManager registrationManager = EventRegistrationManager.getInstance(registration.getProject());
-        EventRegistrationCache registrationCache = registrationManager.getRegistrationCache();
-        boolean active = registrationCache.isActive(connectionId, registration.getRegId());
-
-        if (Objects.equals(FILTER_STATUS_LISTENING, status)) return active;
-        if (Objects.equals(FILTER_STATUS_NOT_LISTENING, status)) return !active;
+        if (Objects.equals(FILTER_STATUS_LISTENING, status)) return registration.isActive();
+        if (Objects.equals(FILTER_STATUS_NOT_LISTENING, status)) return !registration.isActive();
 
         return false;
     }

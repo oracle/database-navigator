@@ -161,6 +161,18 @@ public class DatabaseDriverManager extends ApplicationComponentBase implements P
         return drivers.containsKey(libraryFile);
     }
 
+    /** Returns the cached bundle without loading a driver library. */
+    @Nullable
+    public DriverBundle getLoadedDrivers(File libraryFile) {
+        return drivers.get(libraryFile);
+    }
+
+    /** Returns the cached bundle without loading bundled drivers. */
+    @Nullable
+    public DriverBundle getLoadedBundledDrivers(DatabaseType databaseType) {
+        return bundledDrivers.get(databaseType);
+    }
+
     @SneakyThrows
     public DriverBundle getBundledDrivers(DatabaseType databaseType) {
         return bundledDrivers.computeIfAbsent(databaseType, dt -> loadBundledDrivers(databaseType));
