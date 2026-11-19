@@ -17,6 +17,7 @@
 package com.dbn.common.exception;
 
 import com.dbn.common.lookup.Visitor;
+import com.dbn.common.routine.ThrowableRunnable;
 import lombok.SneakyThrows;
 import org.jetbrains.annotations.Nls;
 import org.jetbrains.annotations.NonNls;
@@ -210,6 +211,24 @@ public class Exceptions {
         //...
 
         return throwable;
+    }
+
+    /**
+     * Runs an action and, if it fails, runs cleanup before rethrowing the original exception.
+     * Any cleanup failure is added as a suppressed exception.
+     */
+    @SneakyThrows
+    public static void withCleanupOnFailure(@NotNull ThrowableRunnable<?> action, @NotNull ThrowableRunnable<?> cleanup) {
+        try {
+            action.run();
+        } catch (Throwable exception) {
+            try {
+                cleanup.run();
+            } catch (Throwable cleanupException) {
+                if (cleanupException != exception) exception.addSuppressed(cleanupException);
+            }
+            throw exception;
+        }
     }
 
     @SneakyThrows

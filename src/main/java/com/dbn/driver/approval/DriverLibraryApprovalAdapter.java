@@ -69,6 +69,11 @@ public class DriverLibraryApprovalAdapter implements UserApprovalAdapter<DriverL
     }
 
     @Override
+    public String getApprovalSignature(DriverLibraryApproval approval) {
+        return approval.getCurrentFingerprint();
+    }
+
+    @Override
     public UserApprovalOption[] getApprovalOptions(DriverLibraryApproval approvable) {
         return APPROVAL_OPTIONS;
     }

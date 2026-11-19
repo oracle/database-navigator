@@ -112,7 +112,7 @@ public class ConnectionDriverSettingsForm extends DBNFormBase {
         initDriverStatusFields();
         initDriverDownloadFields();
 
-        whenInitialized(() -> loadDrivers());
+        whenInitialized(() -> loadDrivers(false));
     }
 
     private void initDriverSourceFields() {
@@ -152,10 +152,10 @@ public class ConnectionDriverSettingsForm extends DBNFormBase {
     }
 
     private void reloadDrivers() {
-        loadDrivers();
+        loadDrivers(true);
     }
 
-    private void loadDrivers() {
+    private void loadDrivers(boolean force) {
         if (!isExternalDriver()) return;
 
         if (loadingDrivers) return;
@@ -164,11 +164,11 @@ public class ConnectionDriverSettingsForm extends DBNFormBase {
         updateFieldAvailability();
 
         async(mainPanel,
-                () -> loadDriverBundle(),
+                () -> loadDriverBundle(force),
                 r -> applyDriverBundle(r));
     }
 
-    private Result<DriverBundle> loadDriverBundle() {
+    private Result<DriverBundle> loadDriverBundle(boolean force) {
         try {
             Threads.sleep(500);
             String error = verifyDriverLibrary();
@@ -180,7 +180,7 @@ public class ConnectionDriverSettingsForm extends DBNFormBase {
             if (driverLibrary == null) return new Result<>(null);
 
             DatabaseDriverManager driverManager = DatabaseDriverManager.getInstance();
-            DriverBundle driverBundle = driverManager.loadDrivers(driverLibrary, true);
+            DriverBundle driverBundle = driverManager.loadDrivers(driverLibrary, force);
             return new Result<>(driverBundle);
         } catch (Exception e) {
             conditionallyLog(e);

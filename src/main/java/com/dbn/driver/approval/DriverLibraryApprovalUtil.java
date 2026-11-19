@@ -16,8 +16,10 @@
 
 package com.dbn.driver.approval;
 
+import com.dbn.common.approval.UserApprovalCancelledException;
 import com.dbn.common.approval.UserApprovalManager;
 import com.dbn.common.util.Files;
+import com.dbn.driver.DriverLibraryStage;
 import com.dbn.driver.download.PackageChecksumData;
 import lombok.SneakyThrows;
 import lombok.experimental.UtilityClass;
@@ -33,21 +35,24 @@ public class DriverLibraryApprovalUtil {
 
     @Nullable
     @SneakyThrows
-    public static DriverLibraryApproval createApproval(@Nullable File libraryFile) {
-        if (libraryFile == null) return null;
-        if (!libraryFile.exists()) return null;
+    public static DriverLibraryStage ensureApproved(@Nullable File libraryFile) {
+        if (libraryFile == null || !libraryFile.exists()) return null;
         if (isManagedDriverLibrary(libraryFile)) return null;
 
-        return new DriverLibraryApproval(libraryFile);
-    }
-
-    @SneakyThrows
-    public static void ensureApproved(File libraryFile) {
-        DriverLibraryApproval approval = createApproval(libraryFile);
-        if (approval == null) return;
-
-        UserApprovalManager approvalManager = UserApprovalManager.getInstance();
-        approvalManager.ensureApproved(DRIVER_LIBRARY_LOAD, approval);
+        DriverLibraryStage stage = DriverLibraryStage.create(libraryFile);
+        boolean approved = false;
+        try {
+            DriverLibraryApproval approval = new DriverLibraryApproval(stage);
+            UserApprovalManager approvalManager = UserApprovalManager.getInstance();
+            approvalManager.ensureApproved(DRIVER_LIBRARY_LOAD, approval);
+            if (!approval.getFingerprint().equals(approval.getCurrentFingerprint())) {
+                throw new UserApprovalCancelledException("Driver library changed during approval");
+            }
+            approved = true;
+            return stage;
+        } finally {
+            if (!approved) stage.dispose();
+        }
     }
 
     private boolean isManagedDriverLibrary(File libraryFile) throws Exception {

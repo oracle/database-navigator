@@ -96,9 +96,22 @@ public class DatabaseDriverManager extends ApplicationComponentBase implements P
         }
     }
 
+    @SneakyThrows
     private DriverBundle createDriverBundle(File libraryFile) {
-        DriverLibraryApprovalUtil.ensureApproved(libraryFile);
-        return new DriverBundle(libraryFile);
+        DriverLibraryStage stage = DriverLibraryApprovalUtil.ensureApproved(libraryFile);
+        try {
+            return new DriverBundle(libraryFile, stage);
+        } catch (Throwable e) {
+            if (stage != null) stage.dispose();
+            throw e;
+        }
+    }
+
+    @Override
+    public void disposeInner() {
+        Disposer.disposeCollection(drivers.values());
+        bundledDrivers.clear();
+        super.disposeInner();
     }
 
     @Nullable
