@@ -19,13 +19,13 @@ package com.dbn.debugger.common.process;
 import com.dbn.common.compatibility.Compatibility;
 import com.dbn.common.event.ProjectEvents;
 import com.dbn.common.exception.Exceptions;
-import com.dbn.common.notification.NotificationSupport;
 import com.dbn.common.operation.DatabaseOperation;
 import com.dbn.common.thread.Dispatch;
 import com.dbn.common.thread.Progress;
 import com.dbn.common.util.Modality;
 import com.dbn.connection.ConnectionHandler;
 import com.dbn.connection.config.ConnectionDebuggerSettings;
+import com.dbn.debugger.DBDebugOperation;
 import com.dbn.debugger.DBDebuggerType;
 import com.dbn.debugger.DatabaseDebuggerManager;
 import com.dbn.debugger.common.config.DBRunConfig;
@@ -65,7 +65,9 @@ import java.util.List;
 import java.util.Objects;
 
 import static com.dbn.common.Reflection.invokeMethod;
+import static com.dbn.common.dispose.Checks.allValid;
 import static com.dbn.common.notification.NotificationCategory.DEBUGGER;
+import static com.dbn.common.notification.NotificationSupport.*;
 import static com.dbn.common.util.Unsafe.cast;
 import static com.dbn.debugger.DBDebugUtil.isToolwindowSplit;
 import static com.dbn.diagnostics.Diagnostics.conditionallyLog;
@@ -205,37 +207,58 @@ public abstract class DBProgramRunner<T extends ExecutionInput> extends GenericP
         Project project = environment.getProject();
 
         DBDebugProcessStarter processStarter = createProcessStarter(connection);
+        DBDebugOperation.run(project,
+                txt("ntf.debugger.token.Operation_INITIALIZE_ENVIRONMENT"),
+                () -> startDebugSession(environment, project, connection, processStarter));
+    }
+
+    private void startDebugSession(ExecutionEnvironment environment, Project project, ConnectionHandler connection, DBDebugProcessStarter processStarter) {
+        if (!allValid(project, connection)) return;
+
+        boolean sessionStarted = false;
         try {
-            RunContentDescriptor descriptor = startSession(project, environment, processStarter);
+            processStarter.prepare();
+            RunContentDescriptor descriptor = Dispatch.call(() -> {
+                if (!allValid(project, connection)) return null;
+                return startSession(project, environment, processStarter);
+            });
             if (descriptor == null) return;
 
-            Executor executor = environment.getExecutor();
-            // TODO check why this was conditional before (remove "always-true" condition)
-            if (true /*LocalHistoryConfiguration.getInstance().ADD_LABEL_ON_RUNNING*/) {
-                RunProfile runProfile = environment.getRunProfile();
-                LocalHistory.getInstance().putSystemLabel(project, executor.getId() + " " + runProfile.getName());
-            }
-
-            ExecutionManager executionManager = ExecutionManager.getInstance(project);
-            RunContentManager contentManager = executionManager.getContentManager();
-            // Split debugger shows the frontend tab itself; manually showing the returned descriptor exposes the backend mock tab.
-            if (!isToolwindowSplit()) {
-                contentManager.showRunContent(executor, descriptor);
-
-                ProcessHandler processHandler = descriptor.getProcessHandler();
-                if (processHandler == null) return;
-                if (!processHandler.isStartNotified()) processHandler.startNotify();
-
-                ExecutionConsole executionConsole = descriptor.getExecutionConsole();
-                if (executionConsole instanceof ConsoleView consoleView) {
-                    consoleView.attachToProcess(processHandler);
-                }
-            }
-
+            sessionStarted = true;
+            Dispatch.run(Modality.nonModal(), () -> {
+                if (allValid(project, connection)) showRunContent(environment, descriptor);
+            });
         } catch (ExecutionException e) {
             conditionallyLog(e);
-            NotificationSupport.sendErrorNotification(project, DEBUGGER,
-                    txt("ntf.debugger.error.ErrorInitializingEnvironment", e));
+            sendErrorNotification(project, DEBUGGER, txt("ntf.debugger.error.ErrorInitializingEnvironment", e));
+        } finally {
+            if (!sessionStarted) processStarter.cancelPreparation();
+        }
+    }
+
+    private void showRunContent(ExecutionEnvironment environment, RunContentDescriptor descriptor) {
+        Project project = environment.getProject();
+        Executor executor = environment.getExecutor();
+        // TODO check why this was conditional before (remove "always-true" condition)
+        if (true /*LocalHistoryConfiguration.getInstance().ADD_LABEL_ON_RUNNING*/) {
+            RunProfile runProfile = environment.getRunProfile();
+            LocalHistory.getInstance().putSystemLabel(project, executor.getId() + " " + runProfile.getName());
+        }
+
+        ExecutionManager executionManager = ExecutionManager.getInstance(project);
+        RunContentManager contentManager = executionManager.getContentManager();
+        // Split debugger shows the frontend tab itself; manually showing the returned descriptor exposes the backend mock tab.
+        if (!isToolwindowSplit()) {
+            contentManager.showRunContent(executor, descriptor);
+
+            ProcessHandler processHandler = descriptor.getProcessHandler();
+            if (processHandler == null) return;
+            if (!processHandler.isStartNotified()) processHandler.startNotify();
+
+            ExecutionConsole executionConsole = descriptor.getExecutionConsole();
+            if (executionConsole instanceof ConsoleView consoleView) {
+                consoleView.attachToProcess(processHandler);
+            }
         }
     }
 

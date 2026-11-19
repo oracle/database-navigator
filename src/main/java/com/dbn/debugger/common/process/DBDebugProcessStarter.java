@@ -18,6 +18,7 @@ package com.dbn.debugger.common.process;
 
 import com.dbn.connection.ConnectionHandler;
 import com.dbn.connection.ConnectionRef;
+import com.intellij.execution.ExecutionException;
 import com.intellij.xdebugger.XDebugProcessStarter;
 
 public abstract class DBDebugProcessStarter extends XDebugProcessStarter {
@@ -30,4 +31,10 @@ public abstract class DBDebugProcessStarter extends XDebugProcessStarter {
     public ConnectionHandler getConnection() {
         return connection.ensure();
     }
+
+    /** Prepares resources on the database debugger executor before session creation. */
+    public void prepare() throws ExecutionException {}
+
+    /** Releases prepared resources on the debugger executor if session creation fails or is abandoned. */
+    public void cancelPreparation() {}
 }
