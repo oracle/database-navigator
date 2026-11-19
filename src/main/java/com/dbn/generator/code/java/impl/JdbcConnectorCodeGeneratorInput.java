@@ -19,12 +19,14 @@ package com.dbn.generator.code.java.impl;
 import com.dbn.connection.context.DatabaseContext;
 import com.dbn.generator.code.java.JavaCodeGeneratorInput;
 import lombok.Getter;
-import lombok.Setter;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
-@Setter
 public class JdbcConnectorCodeGeneratorInput extends JavaCodeGeneratorInput {
-    private boolean embedSensitiveValues;
+    private final List<JdbcConnectorProperty> authenticationProperties = new ArrayList<>();
+    private final List<JdbcConnectorProperty> connectionProperties = new ArrayList<>();
 
     protected JdbcConnectorCodeGeneratorInput(DatabaseContext databaseContext) {
         super(databaseContext);
