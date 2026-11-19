@@ -21,6 +21,7 @@ import com.dbn.assistant.DatabaseAssistantManager;
 import com.dbn.browser.DatabaseBrowserManager;
 import com.dbn.common.compatibility.Compatibility;
 import com.dbn.common.state.StateEncryption;
+import com.dbn.common.util.TemporaryDirectories;
 import com.dbn.connection.config.ConnectionBundleSettings;
 import com.dbn.connection.console.DatabaseConsoleManager;
 import com.dbn.options.ProjectWorkspaceSettingsManager;
@@ -42,6 +43,7 @@ public class ProjectStartupActivity implements ProjectActivity {
     @Nullable
     @Override
     public Object execute(@NotNull Project project, @NotNull Continuation<? super Unit> continuation) {
+        TemporaryDirectories.initialize();
         DatabaseNavigator.getInstance();
         ConnectionBundleSettings.getInstance(project);
         DatabaseConsoleManager.getInstance(project);

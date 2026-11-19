@@ -123,8 +123,8 @@ public class DatabaseDriverManager extends ApplicationComponentBase implements P
         driverMetadata.put(library, metadata);
     }
 
-    public void resetDriverMetadata(File library) {
-        driverMetadata.remove(library);
+    public void resetDriverMetadata(DriverBundleMetadata metadata) {
+        driverMetadata.remove(metadata.getLibrary(), metadata);
     }
 
     @Nullable

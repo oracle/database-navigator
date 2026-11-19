@@ -18,8 +18,8 @@ package com.dbn.driver;
 
 import com.dbn.common.util.FilePermissions;
 import com.dbn.common.util.LinkRejectingFiles;
+import com.dbn.common.util.TemporaryDirectories;
 import com.intellij.openapi.Disposable;
-import lombok.extern.slf4j.Slf4j;
 
 import java.io.File;
 import java.io.IOException;
@@ -27,21 +27,18 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-import static com.dbn.diagnostics.Diagnostics.conditionallyLog;
-
 /**
  * Private copy of an external driver library used for both approval and class loading.
  */
-@Slf4j
 public class DriverLibraryStage implements Disposable {
     private final File sourceLibrary;
     private final File stagedLibrary;
-    private final Path stagingDirectory;
+    private final TemporaryDirectories.Directory temporaryDirectory;
 
-    private DriverLibraryStage(File sourceLibrary, File stagedLibrary, Path stagingDirectory) {
+    private DriverLibraryStage(File sourceLibrary, File stagedLibrary, TemporaryDirectories.Directory temporaryDirectory) {
         this.sourceLibrary = sourceLibrary;
         this.stagedLibrary = stagedLibrary;
-        this.stagingDirectory = stagingDirectory;
+        this.temporaryDirectory = temporaryDirectory;
     }
 
     public static DriverLibraryStage create(File library) throws IOException {
@@ -49,9 +46,8 @@ public class DriverLibraryStage implements Disposable {
         List<File> sourceJars = DriverLibraryScanner.getLoadableJars(sourceLibrary);
         if (sourceJars.isEmpty()) throw new IOException("No files found at location");
 
-        File temporaryDirectory = new File(System.getProperty("java.io.tmpdir")).getCanonicalFile();
-        Path stagingDirectory = FilePermissions.createOwnerOnlyTempDirectory(
-                temporaryDirectory.toPath(), "dbn-jdbc-driver-");
+        TemporaryDirectories.Directory temporaryDirectory = TemporaryDirectories.create("jdbc-driver");
+        Path stagingDirectory = temporaryDirectory.getPath();
 
         try {
             File stagedLibrary;
@@ -72,13 +68,9 @@ public class DriverLibraryStage implements Disposable {
             }
 
             FilePermissions.restrictToOwner(stagingDirectory);
-            return new DriverLibraryStage(sourceLibrary, stagedLibrary, stagingDirectory);
+            return new DriverLibraryStage(sourceLibrary, stagedLibrary, temporaryDirectory);
         } catch (IOException | RuntimeException | Error e) {
-            try {
-                LinkRejectingFiles.deleteTreeNoFollow(stagingDirectory);
-            } catch (Throwable cleanupException) {
-                e.addSuppressed(cleanupException);
-            }
+            temporaryDirectory.dispose();
             throw e;
         }
     }
@@ -98,11 +90,6 @@ public class DriverLibraryStage implements Disposable {
 
     @Override
     public void dispose() {
-        try {
-            LinkRejectingFiles.deleteTreeNoFollow(stagingDirectory);
-        } catch (Throwable e) {
-            conditionallyLog(e);
-            log.warn("Failed to remove staged JDBC driver library", e);
-        }
+        temporaryDirectory.dispose();
     }
 }

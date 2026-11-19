@@ -37,6 +37,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static com.dbn.common.component.ApplicationMonitor.isAppExiting;
+import static com.dbn.common.component.Components.optionalApplicationService;
+import static com.dbn.common.dispose.Checks.isNotValid;
 import static com.dbn.common.exception.Exceptions.withCleanupOnFailure;
 import static com.dbn.common.util.Commons.nvl;
 import static com.dbn.common.util.Unsafe.cast;
@@ -186,9 +189,17 @@ class DriverClassLoaderImpl extends URLClassLoader implements DriverClassLoader 
         try {
             super.close();
         } finally {
-            DatabaseDriverManager driverManager = DatabaseDriverManager.getInstance();
-            driverManager.resetDriverMetadata(getLibrary());
+            resetDriverMetadata();
         }
+    }
+
+    private void resetDriverMetadata() {
+        if (isAppExiting()) return;
+
+        DatabaseDriverManager driverManager = optionalApplicationService(DatabaseDriverManager.class);
+        if (isNotValid(driverManager)) return;
+
+        driverManager.resetDriverMetadata(metadata);
     }
 
     @SneakyThrows

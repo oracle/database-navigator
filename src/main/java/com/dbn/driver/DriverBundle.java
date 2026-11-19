@@ -17,6 +17,7 @@
 package com.dbn.driver;
 
 import com.dbn.common.ref.WeakRefCache;
+import com.dbn.common.thread.Background;
 import com.dbn.common.thread.Threads;
 import com.dbn.connection.ConnectionId;
 import com.intellij.openapi.Disposable;
@@ -52,14 +53,16 @@ public class DriverBundle implements Disposable {
 
     @Override
     public void dispose() {
-        try {
-            classLoader.close();
-        } catch (Throwable e) {
-            conditionallyLog(e);
-            log.warn("Failed to dispose class loader", e);
-        } finally {
-            if (stage != null) stage.dispose();
-        }
+        Background.run(() -> {
+            try {
+                classLoader.close();
+            } catch (Throwable e) {
+                conditionallyLog(e);
+                log.warn("Failed to dispose class loader", e);
+            } finally {
+                if (stage != null) stage.dispose();
+            }
+        });
     }
 
     @Nullable
