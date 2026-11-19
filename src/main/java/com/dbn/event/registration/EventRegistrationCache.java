@@ -18,18 +18,22 @@ package com.dbn.event.registration;
 
 import com.dbn.connection.ConnectionHandler;
 import com.dbn.connection.ConnectionId;
-import com.dbn.connection.ConnectionUtil;
+import com.dbn.connection.DatabaseType;
 import com.dbn.connection.config.ConnectionDatabaseSettings;
+import com.dbn.driver.DatabaseDriverManager;
+import com.dbn.driver.DriverBundle;
+import com.dbn.driver.DriverSource;
 import com.dbn.event.model.DatabaseChangeRegistration;
+import com.dbn.event.registration.model.DataChangeRegistration;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.io.File;
 import java.sql.Driver;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import static com.dbn.common.util.Unsafe.warned;
 import static com.intellij.util.containers.CollectionFactory.createConcurrentWeakMap;
 import static java.util.Collections.emptyList;
 
@@ -81,6 +85,15 @@ public class EventRegistrationCache {
         return registrationData.isRegistrationPresent(regId);
     }
 
+    public void updateActiveStatus(ConnectionId connectionId, List<DataChangeRegistration> registrations) {
+        EventRegistrationData registrationData = getRegistrationData(connectionId, false);
+        for (DataChangeRegistration registration : registrations) {
+            long regId = registration.getRegId();
+            boolean active = registrationData != null && registrationData.isRegistrationPresent(regId);
+            registration.setActive(active);
+        }
+    }
+
     @Nullable
     private EventRegistrationData getRegistrationData(ConnectionId connectionId, boolean init) {
         ClassLoader classLoader = getDriverClassLoader(connectionId);
@@ -97,15 +110,26 @@ public class EventRegistrationCache {
         }
     }
 
+    @Nullable
     private static ClassLoader getDriverClassLoader(ConnectionId connectionId) {
         ConnectionHandler connection = ConnectionHandler.get(connectionId);
         if (connection == null) return null;
 
         ConnectionDatabaseSettings databaseSettings = connection.getSettings().getDatabaseSettings();
-        Driver driver = warned(null, () -> ConnectionUtil.resolveDriver(databaseSettings));
-        if (driver == null) return null;
+        DatabaseDriverManager driverManager = DatabaseDriverManager.getInstance();
+        DriverSource driverSource = databaseSettings.getDriverSource();
+        DriverBundle drivers = null;
+        if (driverSource == DriverSource.EXTERNAL) {
+            File libraryFile = databaseSettings.getDriverLibraryFile();
+            if (libraryFile != null) drivers = driverManager.getLoadedDrivers(libraryFile);
+        } else if (driverSource == DriverSource.BUNDLED) {
+            DatabaseType databaseType = databaseSettings.getDatabaseType();
+            if (databaseType != null) drivers = driverManager.getLoadedBundledDrivers(databaseType);
+        }
+        if (drivers == null) return null;
 
-        return driver.getClass().getClassLoader();
+        Class<Driver> driverClass = drivers.getDriverClass(databaseSettings.getDriver());
+        return driverClass == null ? null : driverClass.getClassLoader();
     }
 
 }

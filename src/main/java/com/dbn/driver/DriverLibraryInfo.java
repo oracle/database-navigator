@@ -31,11 +31,16 @@ public class DriverLibraryInfo {
 
     @SneakyThrows
     public DriverLibraryInfo(File library) {
+        this(library, library);
+    }
+
+    @SneakyThrows
+    public DriverLibraryInfo(File library, File libraryContents) {
         this.library = library.getCanonicalFile();
         this.path = this.library.getAbsolutePath();
-        this.directory = this.library.isDirectory();
+        this.directory = libraryContents.isDirectory();
 
-        this.jars = DriverLibraryScanner.getLoadableJars(this.library);
+        this.jars = DriverLibraryScanner.getLoadableJars(libraryContents);
     }
 
     public int getJarCount() {

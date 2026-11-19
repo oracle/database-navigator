@@ -21,10 +21,12 @@ import com.dbn.common.approval.UserApprovalAction;
 import com.dbn.common.checksum.file.FileContentSignature;
 import com.dbn.common.util.Measured;
 import com.dbn.driver.DriverLibraryInfo;
+import com.dbn.driver.DriverLibraryStage;
 import lombok.Getter;
 import lombok.SneakyThrows;
 
 import java.io.File;
+import java.util.List;
 import java.util.Set;
 
 import static com.dbn.common.approval.UserApprovalAction.DRIVER_LIBRARY_LOAD;
@@ -32,17 +34,31 @@ import static com.dbn.common.approval.UserApprovalAction.DRIVER_LIBRARY_LOAD;
 @Getter
 public class DriverLibraryApproval implements UserApprovable {
     private final File library;
+    private final DriverLibraryStage stage;
 
     private final DriverLibraryInfo libraryInfo;
     private final String fingerprint;
+    private final List<String> externalReferences;
 
     @SneakyThrows
-    public DriverLibraryApproval(File library) {
-        this.library = library.getCanonicalFile();
-        this.libraryInfo = new DriverLibraryInfo(library);
+    public DriverLibraryApproval(DriverLibraryStage stage) {
+        this.stage = stage;
+        this.library = stage.getSourceLibrary();
+        this.libraryInfo = new DriverLibraryInfo(library, stage.getStagedLibrary());
 
         this.fingerprint = Measured.call("calculating checksum for library " + library,
                 () -> FileContentSignature.fromFiles(libraryInfo.getJars()));
+        this.externalReferences = stage.getExternalReferences();
+    }
+
+    public boolean hasExternalReferences() {
+        return !externalReferences.isEmpty();
+    }
+
+    @SneakyThrows
+    public String getCurrentFingerprint() {
+        DriverLibraryInfo currentLibraryInfo = new DriverLibraryInfo(library, stage.getStagedLibrary());
+        return FileContentSignature.fromFiles(currentLibraryInfo.getJars());
     }
 
     @Override

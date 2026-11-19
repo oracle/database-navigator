@@ -37,6 +37,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static com.dbn.common.component.ApplicationMonitor.isAppExiting;
+import static com.dbn.common.component.Components.optionalApplicationService;
+import static com.dbn.common.dispose.Checks.isNotValid;
+import static com.dbn.common.exception.Exceptions.withCleanupOnFailure;
 import static com.dbn.common.util.Commons.nvl;
 import static com.dbn.common.util.Unsafe.cast;
 import static com.dbn.diagnostics.Diagnostics.conditionallyLog;
@@ -55,10 +59,10 @@ class DriverClassLoaderImpl extends URLClassLoader implements DriverClassLoader 
     private final Set<String> classNames = new HashSet<>();
     private final Map<String, Class> loadedClasses = new HashMap<>();
 
-    public DriverClassLoaderImpl(DriverBundleMetadata metadata) {
-        super(getUrls(metadata.getLibrary()), getParentClassLoader());
+    public DriverClassLoaderImpl(DriverBundleMetadata metadata, File loadLibrary) {
+        super(getUrls(loadLibrary), getParentClassLoader());
         this.metadata = metadata;
-        load();
+        withCleanupOnFailure(this::load, super::close);
     }
 
     private static ClassLoader getParentClassLoader() {
@@ -88,7 +92,7 @@ class DriverClassLoaderImpl extends URLClassLoader implements DriverClassLoader 
         }
 
         for (DriverLibrary library : libraries) {
-            Measured.run("loading library " + library.getJar(), () -> load(library));
+            Measured.run("loading library " + library.getJar().getName(), () -> load(library));
         }
 
         if (!metadata.isEmpty()) {
@@ -99,7 +103,7 @@ class DriverClassLoaderImpl extends URLClassLoader implements DriverClassLoader 
     }
 
     private void load(DriverLibrary library) {
-        ProgressMonitor.setProgressDetail(library.getJar().getAbsolutePath());
+        ProgressMonitor.setProgressDetail(library.getJar().getName());
         File jar = library.getJar();
         jars.add(jar);
 
@@ -185,9 +189,17 @@ class DriverClassLoaderImpl extends URLClassLoader implements DriverClassLoader 
         try {
             super.close();
         } finally {
-            DatabaseDriverManager driverManager = DatabaseDriverManager.getInstance();
-            driverManager.resetDriverMetadata(getLibrary());
+            resetDriverMetadata();
         }
+    }
+
+    private void resetDriverMetadata() {
+        if (isAppExiting()) return;
+
+        DatabaseDriverManager driverManager = optionalApplicationService(DatabaseDriverManager.class);
+        if (isNotValid(driverManager)) return;
+
+        driverManager.resetDriverMetadata(metadata);
     }
 
     @SneakyThrows

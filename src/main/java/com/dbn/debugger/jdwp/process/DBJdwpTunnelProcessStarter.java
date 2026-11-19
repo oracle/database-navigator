@@ -71,6 +71,7 @@ public abstract class DBJdwpTunnelProcessStarter extends DBJdwpProcessStarter{
 
     public static final byte[] HANDSHAKE_SIGNATURE = "JDWP-Handshake".getBytes(StandardCharsets.UTF_8);
     private static final Object CONNECTOR_PATCH_LOCK = new Object();
+    private final ConnectionDebuggerSettings debuggerSettings;
     private String jdwpHostPort = null;
     private NSTunnelConnectionProxy debugConnection = null;
     private final ByteBuffer readBuffer = ByteBuffer.allocate(JdwpPacketReader.BUFFER_SIZE);
@@ -79,10 +80,12 @@ public abstract class DBJdwpTunnelProcessStarter extends DBJdwpProcessStarter{
 
     DBJdwpTunnelProcessStarter(ConnectionHandler connection) {
         super(connection);
+        debuggerSettings = connection.getSettings().getDebuggerSettings();
         packetReader = new JdwpPacketReader(readBuffer, () -> debugConnection, this::closeDebugConnection);
     }
 
-    void connect() throws ExecutionException {
+    @Override
+    public void prepare() throws ExecutionException {
         closeDebugConnection();
 
         Properties props = new Properties();
@@ -106,11 +109,16 @@ public abstract class DBJdwpTunnelProcessStarter extends DBJdwpProcessStarter{
 
             jdwpHostPort = debugConnection.tunnelAddress();
 
-            getDebuggerSettings().setJdwpHostPort(jdwpHostPort);
+            debuggerSettings.setJdwpHostPort(jdwpHostPort);
 
         } catch (Throwable e) {
             throw new ExecutionException(txt("msg.debugger.error.FailedToConnectDebugger", e.getMessage()), e);
         }
+    }
+
+    @Override
+    public void cancelPreparation() {
+        closeDebugConnection();
     }
 
     private boolean isDebugConnectionOpen() {
@@ -132,15 +140,10 @@ public abstract class DBJdwpTunnelProcessStarter extends DBJdwpProcessStarter{
         } catch (Throwable e) {
             log.warn("Failed to close existing debug connection", e);
         } finally {
-            getDebuggerSettings().consumeJdwpHostPort();
+            debuggerSettings.consumeJdwpHostPort();
             debugConnection = null;
         }
     }
-
-    private ConnectionDebuggerSettings getDebuggerSettings() {
-        return getConnection().getSettings().getDebuggerSettings();
-    }
-
 
     /**
      * JDWP tunnel implementation: use the attach connector and reflection to override the attach
@@ -151,8 +154,6 @@ public abstract class DBJdwpTunnelProcessStarter extends DBJdwpProcessStarter{
     @NotNull
     @Override
     public XDebugProcess start(@NotNull XDebugSession session) throws ExecutionException {
-        connect();
-
         Executor executor = DefaultDebugExecutor.getDebugExecutorInstance();
         RunProfile runProfile = session.getRunProfile();
         assertNotNull(runProfile, txt("msg.debugger.error.InvalidRunProfile"));
