@@ -20,6 +20,7 @@ import com.dbn.common.database.AuthenticationInfo;
 import com.dbn.common.database.DatabaseInfo;
 import com.dbn.common.outcome.OutcomeType;
 import com.dbn.common.util.Chars;
+import com.dbn.common.util.Dialogs;
 import com.dbn.connection.AuthenticationTokenType;
 import com.dbn.connection.AuthenticationType;
 import com.dbn.connection.ConnectionHandler;
@@ -29,12 +30,14 @@ import com.dbn.connection.config.EasyConnectParameters;
 import com.dbn.connection.context.DatabaseContext;
 import com.dbn.generator.code.CodeGeneratorType;
 import com.dbn.generator.code.java.JavaCodeGenerator;
+import com.dbn.generator.code.java.ui.JdbcConnectorPropertiesDialog;
 import com.intellij.ide.fileTemplates.FileTemplate;
 import com.intellij.ide.fileTemplates.FileTemplateManager;
 import com.intellij.ide.fileTemplates.FileTemplateUtil;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.options.ConfigurationException;
 import com.intellij.openapi.project.Project;
+import com.intellij.openapi.ui.DialogWrapper;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.psi.PsiDirectory;
 import com.intellij.psi.PsiElement;
@@ -42,21 +45,19 @@ import org.jetbrains.annotations.NonNls;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.stream.Collectors;
 
 import static com.dbn.common.util.JdbcUrls.redactSensitiveParameters;
-import static com.dbn.common.util.Messages.options;
-import static com.dbn.common.util.Messages.showAcknowledgementDialog;
 import static com.dbn.common.util.Parameters.toParameterString;
 import static com.dbn.common.util.Strings.isEmpty;
 import static com.dbn.common.util.Strings.isNotEmpty;
 import static com.dbn.nls.NlsResources.txt;
 
 public class JdbcConnectorCodeGenerator extends JavaCodeGenerator<JdbcConnectorCodeGeneratorInput, JdbcConnectorCodeGeneratorResult> {
+    private static final @NonNls String PLACEHOLDER_PROPERTY_VALUE = "<configure-value>";
     private static final @NonNls String PLACEHOLDER_USER_NAME = "<user-name>";
     private static final @NonNls String PLACEHOLDER_TOKEN_CONFIG_FILE = "<oci-token-config-file>";
     private static final @NonNls String PLACEHOLDER_TOKEN_PROFILE = "<oci-token-profile>";
@@ -89,11 +90,10 @@ public class JdbcConnectorCodeGenerator extends JavaCodeGenerator<JdbcConnectorC
         boolean destinationPrepared = super.prepareDestination(input);
         if (!destinationPrepared) return false;
 
-        Boolean embedSensitiveValues = promptSensitiveValueHandling(input);
-        if (embedSensitiveValues == null) return false;
+        initSelectableProperties(input);
+        if (input.getAuthenticationProperties().isEmpty() && input.getConnectionProperties().isEmpty()) return true;
 
-        input.setEmbedSensitiveValues(embedSensitiveValues);
-        return true;
+        return Dialogs.prompt(() -> new JdbcConnectorPropertiesDialog(input)) == DialogWrapper.OK_EXIT_CODE;
     }
 
     @Nullable
@@ -174,13 +174,10 @@ public class JdbcConnectorCodeGenerator extends JavaCodeGenerator<JdbcConnectorC
         addProperty(properties, "AUTH_TOKEN_TYPE", authTokenType);
         addProperty(properties, "AUTH_TOKEN_TYPE_NAME", authTokenType == null ? null : authTokenType.getName());
 
-        addSensitiveProperty(properties, "USER_NAME", authenticationInfo.getUser(), PLACEHOLDER_USER_NAME, input.isEmbedSensitiveValues());
-        // TODO add toggle in the input form, allowing the user to decide whether passwords are allowed to be propagated to the generated code
-        //addProperty(properties, "PASSWORD", authenticationInfo.getPassword());
-        addSensitiveProperty(properties, "TOKEN_CONFIG_FILE", authenticationInfo.getTokenConfigFile(), PLACEHOLDER_TOKEN_CONFIG_FILE, input.isEmbedSensitiveValues());
-        addSensitiveProperty(properties, "TOKEN_PROFILE", authenticationInfo.getTokenProfile(), PLACEHOLDER_TOKEN_PROFILE, input.isEmbedSensitiveValues());
-        addSensitiveProperty(properties, "OCI_COMPARTMENT", authenticationInfo.getCompartmentOcid(), PLACEHOLDER_OCI_COMPARTMENT, input.isEmbedSensitiveValues());
-        addSensitiveProperty(properties, "OCI_DATABASE", authenticationInfo.getDatabaseOcid(), PLACEHOLDER_OCI_DATABASE, input.isEmbedSensitiveValues());
+        for (JdbcConnectorProperty property : input.getAuthenticationProperties()) {
+            addProperty(properties, property.getName(), property.getGeneratedValue());
+        }
+        // The database login password is never generated.
 
         // add AZURE token properties
         addProperty(properties, "AZURE_TOKEN_CLIENT_ID", authenticationInfo.getAzureClientId());
@@ -193,58 +190,34 @@ public class JdbcConnectorCodeGenerator extends JavaCodeGenerator<JdbcConnectorC
         }
         addProperty(properties, "AZURE_TOKEN_CLIENT_SECRET_TOKEN", authenticationInfo.getAzureClientSecret());
 
-        Map<String, String> props = settings.getPropertiesSettings().getProperties();
-        addRawProperty(properties, "PROPERTIES", toPropertiesSource(props));
+        addRawProperty(properties, "PROPERTIES", toPropertiesSource(input.getConnectionProperties()));
     }
 
-    @Nullable
-    private static Boolean promptSensitiveValueHandling(JdbcConnectorCodeGeneratorInput input) {
-        AuthenticationInfo authenticationInfo = getAuthenticationInfo(input);
-        List<String> sensitiveValueNames = getSensitiveValueNames(authenticationInfo);
-        if (sensitiveValueNames.isEmpty()) return false;
-
-        Project project = input.getProject();
-        String valueList = sensitiveValueNames.stream().map(value -> " - " + value).collect(Collectors.joining("\n"));
-
-        int option = showAcknowledgementDialog(project,
-                txt("msg.codeGenerator.title.JdbcConnectorSensitiveValues"),
-                txt("msg.codeGenerator.question.JdbcConnectorSensitiveValues", valueList),
-                options(
-                        txt("msg.codeGenerator.button.UsePlaceholders"),
-                        txt("msg.codeGenerator.button.EmbedActualValues"),
-                        txt("msg.shared.button.Cancel")), 0, null);
-
-        return switch (option) {
-            case 0 -> false;
-            case 1 -> true;
-            default -> null;
-        };
-    }
-
-    private static AuthenticationInfo getAuthenticationInfo(JdbcConnectorCodeGeneratorInput input) {
+    private static void initSelectableProperties(JdbcConnectorCodeGeneratorInput input) {
         ConnectionHandler connection = input.getDatabaseContext().ensureConnection();
         ConnectionSettings settings = connection.getSettings();
-        ConnectionDatabaseSettings databaseSettings = settings.getDatabaseSettings();
-        return databaseSettings.getAuthenticationInfo();
+        AuthenticationInfo authenticationInfo = settings.getDatabaseSettings().getAuthenticationInfo();
+
+        List<JdbcConnectorProperty> authenticationProperties = input.getAuthenticationProperties();
+        authenticationProperties.clear();
+        addSelectableProperty(authenticationProperties, "USER_NAME", authenticationInfo.getUser(), PLACEHOLDER_USER_NAME);
+        addSelectableProperty(authenticationProperties, "TOKEN_CONFIG_FILE", authenticationInfo.getTokenConfigFile(), PLACEHOLDER_TOKEN_CONFIG_FILE);
+        addSelectableProperty(authenticationProperties, "TOKEN_PROFILE", authenticationInfo.getTokenProfile(), PLACEHOLDER_TOKEN_PROFILE);
+        addSelectableProperty(authenticationProperties, "OCI_COMPARTMENT", authenticationInfo.getCompartmentOcid(), PLACEHOLDER_OCI_COMPARTMENT);
+        addSelectableProperty(authenticationProperties, "OCI_DATABASE", authenticationInfo.getDatabaseOcid(), PLACEHOLDER_OCI_DATABASE);
+
+        List<JdbcConnectorProperty> connectionProperties = input.getConnectionProperties();
+        connectionProperties.clear();
+        settings.getPropertiesSettings().getProperties().entrySet().stream()
+                .filter(e -> isNotEmpty(e.getKey()))
+                .filter(e -> isNotEmpty(e.getValue()))
+                .sorted(Map.Entry.comparingByKey())
+                .forEach(e -> addSelectableProperty(connectionProperties, e.getKey(), e.getValue(), PLACEHOLDER_PROPERTY_VALUE));
     }
 
-    private static List<String> getSensitiveValueNames(AuthenticationInfo authenticationInfo) {
-        List<String> valueNames = new ArrayList<>();
-        addSensitiveValueName(valueNames, authenticationInfo.getUser(), "USER_NAME");
-        addSensitiveValueName(valueNames, authenticationInfo.getTokenConfigFile(), "TOKEN_CONFIG_FILE");
-        addSensitiveValueName(valueNames, authenticationInfo.getTokenProfile(), "TOKEN_PROFILE");
-        addSensitiveValueName(valueNames, authenticationInfo.getCompartmentOcid(), "OCI_COMPARTMENT");
-        addSensitiveValueName(valueNames, authenticationInfo.getDatabaseOcid(), "OCI_DATABASE");
-        return valueNames;
-    }
-
-    private static void addSensitiveValueName(List<String> valueNames, @Nullable String value, @NonNls String name) {
-        if (isNotEmpty(value)) valueNames.add(name);
-    }
-
-    private static void addSensitiveProperty(Properties properties, @NonNls String key, @Nullable String value, @NonNls String placeholder, boolean embedValue) {
+    private static void addSelectableProperty(List<JdbcConnectorProperty> properties, @NonNls String key, @Nullable String value, @NonNls String placeholder) {
         if (isEmpty(value)) return;
-        addProperty(properties, key, embedValue ? value : placeholder);
+        properties.add(new JdbcConnectorProperty(key, value, placeholder));
     }
 
     private static void addProperty(Properties properties, @NonNls String key, Object value) {
@@ -266,14 +239,12 @@ public class JdbcConnectorCodeGenerator extends JavaCodeGenerator<JdbcConnectorC
     }
 
     @NotNull
-    static String toPropertiesSource(@NotNull Map<String, String> properties) {
-        return properties.entrySet().stream()
-                .filter(e -> isNotEmpty(e.getKey()))
-                .filter(e -> isNotEmpty(e.getValue()))
-                .map(e -> "properties.put(\"" +
-                          toJavaStringLiteralContent(e.getKey()) +
+    static String toPropertiesSource(@NotNull List<JdbcConnectorProperty> properties) {
+        return properties.stream()
+                .map(property -> "properties.put(\"" +
+                          toJavaStringLiteralContent(property.getName()) +
                           "\", \"" +
-                          toJavaStringLiteralContent(e.getValue()) +
+                          toJavaStringLiteralContent(property.getGeneratedValue()) +
                           "\");")
                 .collect(Collectors.joining("\n"));
     }
