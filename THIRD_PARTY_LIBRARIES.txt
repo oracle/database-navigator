@@ -1,4 +1,4 @@
-# libraries present in the distribution package (as of DBN 4.1.0)
+# libraries present in the distribution package (as of DBN 4.1.1)
 commons-collections4-4.4.jar
 commons-compress-1.27.1.jar
 commons-io-2.18.0.jar
@@ -7,13 +7,13 @@ hk2-api-2.6.1.jar
 hk2-locator-2.6.1.jar
 hk2-utils-2.6.1.jar
 jackson-annotations-2.22.jar
-jackson-core-2.22.2.jar
-jackson-databind-2.22.2.jar
-jackson-datatype-jdk8-2.22.2.jar
-jackson-datatype-joda-2.22.2.jar
-jackson-datatype-jsr310-2.22.2.jar
-jackson-module-jaxb-annotations-2.22.2.jar
-jackson-module-kotlin-2.22.2.jar
+jackson-core-2.22.4.jar
+jackson-databind-2.22.4.jar
+jackson-datatype-jdk8-2.22.4.jar
+jackson-datatype-joda-2.22.4.jar
+jackson-datatype-jsr310-2.22.4.jar
+jackson-module-jaxb-annotations-2.22.4.jar
+jackson-module-kotlin-2.22.4.jar
 jakarta.inject-2.6.1.jar
 jakarta.ws.rs-api-2.1.6.jar
 javax.inject-1.jar
@@ -48,15 +48,15 @@ maven-resolver-provider-3.9.16.jar
 maven-resolver-spi-1.9.27.jar
 maven-resolver-util-1.9.27.jar
 maven-shared-utils-3.4.2.jar
-oci-java-sdk-artifacts-3.76.1.jar
-oci-java-sdk-circuitbreaker-3.76.1.jar
-oci-java-sdk-common-3.76.1.jar
-oci-java-sdk-common-httpclient-3.76.1.jar
-oci-java-sdk-common-httpclient-jersey-3.76.1.jar
-oci-java-sdk-databasetools-3.76.1.jar
-oci-java-sdk-generativeai-3.76.1.jar
-oci-java-sdk-generativeaiinference-3.76.1.jar
-oci-java-sdk-identity-3.76.1.jar
+oci-java-sdk-artifacts-3.86.2.jar
+oci-java-sdk-circuitbreaker-3.86.2.jar
+oci-java-sdk-common-3.86.2.jar
+oci-java-sdk-common-httpclient-3.86.2.jar
+oci-java-sdk-common-httpclient-jersey-3.86.2.jar
+oci-java-sdk-databasetools-3.86.2.jar
+oci-java-sdk-generativeai-3.86.2.jar
+oci-java-sdk-generativeaiinference-3.86.2.jar
+oci-java-sdk-identity-3.86.2.jar
 opencsv-5.12.0.jar
 org.eclipse.sisu.inject-0.9.0.M3.jar
 plexus-interpolation-1.27.jar
@@ -66,7 +66,7 @@ poi-ooxml-5.4.1.jar
 poi-ooxml-lite-5.4.1.jar
 resilience4j-circuitbreaker-1.7.1.jar
 resilience4j-core-1.7.1.jar
-sshd-common-2.16.0.jar
-sshd-core-2.16.0.jar
+sshd-common-2.20.0.jar
+sshd-core-2.20.0.jar
 vavr-0.10.2.jar
 xmlbeans-5.3.0.jar
