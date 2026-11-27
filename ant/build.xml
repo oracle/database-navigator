@@ -85,13 +85,13 @@
     <patternset id="libraries.project">
         <include name="joda-time-2.14.2.jar"/>
         <include name="jackson-annotations-2.22.jar"/>
-        <include name="jackson-core-2.22.3.jar"/>
-        <include name="jackson-databind-2.22.3.jar"/>
-        <include name="jackson-datatype-jsr310-2.22.3.jar"/>
-        <include name="jackson-datatype-joda-2.22.3.jar"/>
-        <include name="jackson-datatype-jdk8-2.22.3.jar"/>
-        <include name="jackson-module-jaxb-annotations-2.22.3.jar"/>
-        <include name="jackson-module-kotlin-2.22.3.jar"/>
+        <include name="jackson-core-2.22.4.jar"/>
+        <include name="jackson-databind-2.22.4.jar"/>
+        <include name="jackson-datatype-jsr310-2.22.4.jar"/>
+        <include name="jackson-datatype-joda-2.22.4.jar"/>
+        <include name="jackson-datatype-jdk8-2.22.4.jar"/>
+        <include name="jackson-module-jaxb-annotations-2.22.4.jar"/>
+        <include name="jackson-module-kotlin-2.22.4.jar"/>
         <include name="oci-java-sdk-artifacts-3.76.1.jar"/>
         <include name="oci-java-sdk-circuitbreaker-3.76.1.jar"/>
         <include name="oci-java-sdk-databasetools-3.76.1.jar"/>
@@ -157,10 +157,10 @@
     </patternset>
     <patternset id="libraries.jdbc">
         <include name="ext/bundled-jdbc-oracle/jackson-annotations-2.22.jar"/>
-        <include name="ext/bundled-jdbc-oracle/jackson-core-2.22.3.jar"/>
-        <include name="ext/bundled-jdbc-oracle/jackson-databind-2.22.3.jar"/>
-        <include name="ext/bundled-jdbc-oracle/jackson-datatype-jsr310-2.22.3.jar"/>
-        <include name="ext/bundled-jdbc-oracle/jackson-module-jaxb-annotations-2.22.3.jar"/>
+        <include name="ext/bundled-jdbc-oracle/jackson-core-2.22.4.jar"/>
+        <include name="ext/bundled-jdbc-oracle/jackson-databind-2.22.4.jar"/>
+        <include name="ext/bundled-jdbc-oracle/jackson-datatype-jsr310-2.22.4.jar"/>
+        <include name="ext/bundled-jdbc-oracle/jackson-module-jaxb-annotations-2.22.4.jar"/>
         <include name="ext/bundled-jdbc-oracle/ons-23.26.1.0.0.jar"/>
         <include name="ext/bundled-jdbc-oracle/simplefan-23.26.1.0.0.jar"/>
         <include name="ext/bundled-jdbc-oracle/ojdbc-provider-common-1.1.0.jar"/>
