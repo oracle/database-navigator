@@ -25,45 +25,52 @@
             </urls>
             <models>
                 <!-- 2026 -->
-                <model id="GPT_5_5"      api-name="gpt-5.5"      max-output-tokens="128000"/>
-                <model id="GPT_5_4"      api-name="gpt-5.4"      max-output-tokens="128000"/>
-                <model id="GPT_5_4_MINI" api-name="gpt-5.4-mini" max-output-tokens="128000"/>
-                <model id="GPT_5_4_NANO" api-name="gpt-5.4-nano" max-output-tokens="128000"/>
+                <model id="GPT_6_2_ASTRA" api-name="gpt-6.2-astra" max-output-tokens="128000"/>
+                <model id="GPT_6_2_SOL"   api-name="gpt-6.2-sol"   max-output-tokens="128000"/>
+                <model id="GPT_6_1_TERRA" api-name="gpt-6.1-terra" max-output-tokens="128000"/>
+                <model id="GPT_6_LUNA"    api-name="gpt-6-luna"    max-output-tokens="128000"/>
+                <model id="GPT_5_6_SOL"   api-name="gpt-5.6-sol"   max-output-tokens="128000"/>
+                <model id="GPT_5_6_TERRA" api-name="gpt-5.6-terra" max-output-tokens="128000"/>
+                <model id="GPT_5_6_LUNA"  api-name="gpt-5.6-luna"  max-output-tokens="128000"/>
+                <model id="GPT_5_5"       api-name="gpt-5.5"       max-output-tokens="128000"/>
+                <model id="GPT_5_4"       api-name="gpt-5.4"       max-output-tokens="128000"/>
+                <model id="GPT_5_4_MINI"  api-name="gpt-5.4-mini"  max-output-tokens="128000"/>
+                <model id="GPT_5_4_NANO"  api-name="gpt-5.4-nano"  max-output-tokens="128000" status="DEPRECATED"/>
 
                 <!-- 2025 -->
                 <model id="GPT_5_2"    api-name="gpt-5.2"    max-output-tokens="128000"/>
-                <model id="GPT_5_1"    api-name="gpt-5.1"    max-output-tokens="128000"/>
-                <model id="GPT_5"      api-name="gpt-5"      max-output-tokens="128000"/>
-                <model id="GPT_5_MINI" api-name="gpt-5-mini" max-output-tokens="128000"/>
-                <model id="GPT_5_NANO" api-name="gpt-5-nano" max-output-tokens="128000"/>
+                <model id="GPT_5_1"    api-name="gpt-5.1"    max-output-tokens="128000" status="DEPRECATED"/>
+                <model id="GPT_5"      api-name="gpt-5"      max-output-tokens="128000" status="DEPRECATED"/>
+                <model id="GPT_5_MINI" api-name="gpt-5-mini" max-output-tokens="128000" status="DEPRECATED"/>
+                <model id="GPT_5_NANO" api-name="gpt-5-nano" max-output-tokens="128000" status="DEPRECATED"/>
 
-                <model id="GPT_4_1"      api-name="gpt-4.1"      max-tokens="32768"/>
-                <model id="GPT_4_1_MINI" api-name="gpt-4.1-mini" max-tokens="32768"/>
-                <model id="GPT_4_1_NANO" api-name="gpt-4.1-nano" max-tokens="32768" status="DEPRECATED"/>
+                <model id="GPT_4_1"      api-name="gpt-4.1"      max-tokens="32768" status="DEPRECATED"/>
+                <model id="GPT_4_1_MINI" api-name="gpt-4.1-mini" max-tokens="32768" status="DEPRECATED"/>
+                <model id="GPT_4_1_NANO" api-name="gpt-4.1-nano" max-tokens="32768" status="DISCONTINUED"/>
 
-                <model id="O3_PRO"  api-name="o3-pro"  max-output-tokens="100000"/>
-                <model id="O3"      api-name="o3"      max-output-tokens="100000"/>
-                <model id="O3_MINI" api-name="o3-mini" max-output-tokens="100000" status="DEPRECATED"/>
-                <model id="O4_MINI" api-name="o4-mini" max-output-tokens="100000" status="DEPRECATED"/>
+                <model id="O3_PRO"  api-name="o3-pro"  max-output-tokens="100000" status="DEPRECATED"/>
+                <model id="O3"      api-name="o3"      max-output-tokens="100000" status="DEPRECATED"/>
+                <model id="O3_MINI" api-name="o3-mini" max-output-tokens="100000" status="DISCONTINUED"/>
+                <model id="O4_MINI" api-name="o4-mini" max-output-tokens="100000" status="DISCONTINUED"/>
 
                 <!-- 2024 -->
-                <model id="O1_PRO"  api-name="o1-pro"  max-output-tokens="100000" status="DEPRECATED"/>
-                <model id="O1"      api-name="o1"      max-output-tokens="100000" status="DEPRECATED"/>
-                <model id="O1_MINI" api-name="o1-mini" max-output-tokens="65536"/>
+                <model id="O1_PRO"  api-name="o1-pro"  max-output-tokens="100000" status="DISCONTINUED"/>
+                <model id="O1"      api-name="o1"      max-output-tokens="100000" status="DISCONTINUED"/>
+                <model id="O1_MINI" api-name="o1-mini" max-output-tokens="65536" status="DISCONTINUED"/>
 
-                <model id="GPT_4O_MINI" api-name="gpt-4o-mini" max-tokens="16384"/>
-                <model id="GPT_4O"      api-name="gpt-4o"      max-tokens="16384"/>
+                <model id="GPT_4O_MINI" api-name="gpt-4o-mini" max-tokens="16384" status="DEPRECATED"/>
+                <model id="GPT_4O"      api-name="gpt-4o"      max-tokens="16384" status="DEPRECATED"/>
 
                 <!-- 2023 -->
                 <model id="GPT_4_32K_0613" api-name="gpt-4-32k-0613" max-tokens="8192" status="DISCONTINUED"/>
                 <model id="GPT_4_32K"      api-name="gpt-4-32k"      max-tokens="8192" status="DISCONTINUED"/>
-                <model id="GPT_4_0613"     api-name="gpt-4-0613"     max-tokens="8192" status="DEPRECATED"/>
-                <model id="GPT_4"          api-name="gpt-4"          max-tokens="8192" status="DEPRECATED"/>
+                <model id="GPT_4_0613"     api-name="gpt-4-0613"     max-tokens="8192" status="DISCONTINUED"/>
+                <model id="GPT_4"          api-name="gpt-4"          max-tokens="8192" status="DISCONTINUED"/>
 
                 <model id="GPT_3_5_TURBO_16K_0613" api-name="gpt-3.5-turbo-16k-0613" max-tokens="4096" status="DISCONTINUED"/>
                 <model id="GPT_3_5_TURBO_16K"      api-name="gpt-3.5-turbo-16k"      max-tokens="4096" status="DISCONTINUED"/>
                 <model id="GPT_3_5_TURBO_0613"     api-name="gpt-3.5-turbo-0613"     max-tokens="4096" status="DISCONTINUED"/>
-                <model id="GPT_3_5_TURBO"          api-name="gpt-3.5-turbo"          max-tokens="4096" status="DEPRECATED"/>
+                <model id="GPT_3_5_TURBO"          api-name="gpt-3.5-turbo"          max-tokens="4096" status="DISCONTINUED"/>
             </models>
         </provider>
 
@@ -85,9 +92,9 @@
                 <model id="COMMAND_R_PLUS"         api-name="command-r-plus"         short-name="command-r-plus"    max-tokens="4096" status="DEPRECATED"/>
                 <model id="COMMAND_R"              api-name="command-r"              short-name="command"           max-tokens="4096" status="DEPRECATED"/>
 
-                <model id="COMMAND_LIGHT_NIGHTLY" api-name="command-light-nightly" short-name="command-light-nightly" max-tokens="4096"/>
+                <model id="COMMAND_LIGHT_NIGHTLY" api-name="command-light-nightly" short-name="command-light-nightly" max-tokens="4096" status="DEPRECATED"/>
                 <model id="COMMAND_LIGHT"         api-name="command-light"         short-name="command-light"         max-tokens="4096" status="DEPRECATED"/>
-                <model id="COMMAND_NIGHTLY"       api-name="command-nightly"       short-name="command-nightly"       max-tokens="4096"/>
+                <model id="COMMAND_NIGHTLY"       api-name="command-nightly"       short-name="command-nightly"       max-tokens="4096" status="DEPRECATED"/>
                 <model id="COMMAND"               api-name="command"               short-name="command"               max-tokens="4096" status="DEPRECATED"/>
             </models>
         </provider>
@@ -98,9 +105,9 @@
             </urls>
             <models>
                 <model id="META_LLAMA_3_1_70B_INSTRUCT"                 api-name="meta.llama-3.1-70b-instruct"                 short-name="llama-3.1-instruct"     max-tokens="4096" base-provider-id="META" status="DISCONTINUED"/>
-                <model id="META_LLAMA_3_1_405B_INSTRUCT"                api-name="meta.llama-3.1-405b-instruct"                short-name="llama-3.1-instruct"     max-tokens="4096" base-provider-id="META" status="DEPRECATED"/>
-                <model id="META_LLAMA_3_2_11B_VISION_INSTRUCT"          api-name="meta.llama-3.2-11b-vision-instruct"          short-name="llama-3.2-vision-instr" max-tokens="4096" base-provider-id="META" status="DEPRECATED"/>
-                <model id="META_LLAMA_3_2_90B_VISION_INSTRUCT"          api-name="meta.llama-3.2-90b-vision-instruct"          short-name="llama-3.2-vision-instr" max-tokens="4096" base-provider-id="META" status="DEPRECATED"/>
+                <model id="META_LLAMA_3_1_405B_INSTRUCT"                api-name="meta.llama-3.1-405b-instruct"                short-name="llama-3.1-instruct"     max-tokens="4096" base-provider-id="META" status="DISCONTINUED"/>
+                <model id="META_LLAMA_3_2_11B_VISION_INSTRUCT"          api-name="meta.llama-3.2-11b-vision-instruct"          short-name="llama-3.2-vision-instr" max-tokens="4096" base-provider-id="META" status="DISCONTINUED"/>
+                <model id="META_LLAMA_3_2_90B_VISION_INSTRUCT"          api-name="meta.llama-3.2-90b-vision-instruct"          short-name="llama-3.2-vision-instr" max-tokens="4096" base-provider-id="META" status="DISCONTINUED"/>
                 <model id="META_LLAMA_3_3_70B_INSTRUCT"                 api-name="meta.llama-3.3-70b-instruct"                 short-name="llama-3.3-instruct"     max-tokens="4096" base-provider-id="META"/>
                 <model id="META_LLAMA_4_MAVERICK_17B_128E_INSTRUCT_FP8" api-name="meta.llama-4-maverick-17b-128e-instruct-fp8" short-name="llama-4-maverick-instr" max-tokens="4096" base-provider-id="META"/>
                 <model id="META_LLAMA_4_SCOUT_17B_16E_INSTRUCT"         api-name="meta.llama-4-scout-17b-16e-instruct"         short-name="llama-4-scout-instr"    max-tokens="4096" base-provider-id="META"/>
@@ -112,13 +119,15 @@
                 <model id="OPENAI_GPT_OSS_120B" api-name="openai.gpt-oss-120b" short-name="gpt-oss-120b" max-tokens="16000" base-provider-id="OPEN_AI"/>
                 <model id="OPENAI_GPT_OSS_20B"  api-name="openai.gpt-oss-20b"  short-name="gpt-oss-20b"  max-tokens="16000" base-provider-id="OPEN_AI"/>
 
-                <model id="COHERE_COMMAND_R_08_2024"      api-name="cohere.command-r-08-2024"      short-name="command-r-08"        max-tokens="4096"  base-provider-id="COHERE" status="DEPRECATED"/>
-                <model id="COHERE_COMMAND_R_PLUS_08_2024" api-name="cohere.command-r-plus-08-2024" short-name="command-r-plus.08"   max-tokens="8192"  base-provider-id="COHERE" status="DEPRECATED"/>
+                <model id="COHERE_COMMAND_R_08_2024"      api-name="cohere.command-r-08-2024"      short-name="command-r-08"        max-tokens="4096"  base-provider-id="COHERE" status="DISCONTINUED"/>
+                <model id="COHERE_COMMAND_R_PLUS_08_2024" api-name="cohere.command-r-plus-08-2024" short-name="command-r-plus.08"   max-tokens="8192"  base-provider-id="COHERE" status="DISCONTINUED"/>
                 <model id="COHERE_COMMAND_A_PLUS_05_2026" api-name="cohere.command-a-plus-05-2026" short-name="command-a-plus"      max-tokens="32768" base-provider-id="COHERE"/>
                 <model id="COHERE_COMMAND_A_03_2025"      api-name="cohere.command-a-03-2025"      short-name="command-a-03"        max-tokens="8192"  base-provider-id="COHERE"/>
                 <model id="COHERE_COMMAND_LATEST"         api-name="cohere.command-latest"         short-name="command-latest"      max-tokens="8192"  base-provider-id="COHERE"/>
                 <model id="COHERE_COMMAND_PLUS_LATEST"    api-name="cohere.command-plus-latest"    short-name="command-plus-latest" max-tokens="8192"  base-provider-id="COHERE"/>
 
+                <model id="XAI_GROK_4_7"                         api-name="xai.grok-4.7"                         short-name="grok-4.7"                    max-tokens="65536" base-provider-id="X_AI"/>
+                <model id="XAI_GROK_4_6"                         api-name="xai.grok-4.6"                         short-name="grok-4.6"                    max-tokens="65536" base-provider-id="X_AI"/>
                 <model id="XAI_GROK_4_3"                         api-name="xai.grok-4.3"                         short-name="grok-4.3"                    max-tokens="65536" base-provider-id="X_AI"/>
                 <model id="XAI_GROK_4_20_REASONING"              api-name="xai.grok-4.20-reasoning"              short-name="grok-4.20-reasoning"         max-tokens="65536" base-provider-id="X_AI"/>
                 <model id="XAI_GROK_4_20_0309_REASONING"         api-name="xai.grok-4.20-0309-reasoning"         short-name="grok-4.20-reasoning"         max-tokens="65536" base-provider-id="X_AI"/>
@@ -126,16 +135,16 @@
                 <model id="XAI_GROK_4_20_MULTI_AGENT_0309"       api-name="xai.grok-4.20-multi-agent-0309"       short-name="grok-4.20-multi-agent"       max-tokens="65536" base-provider-id="X_AI"/>
                 <model id="XAI_GROK_4_20_NON_REASONING"          api-name="xai.grok-4.20-non-reasoning"          short-name="grok-4.20-non-reasoning"     max-tokens="65536" base-provider-id="X_AI"/>
                 <model id="XAI_GROK_4_20_0309_NON_REASONING"     api-name="xai.grok-4.20-0309-non-reasoning"     short-name="grok-4.20-non-reasoning"     max-tokens="65536" base-provider-id="X_AI"/>
-                <model id="XAI_GROK_4_1_FAST_REASONING"          api-name="xai.grok-4-1-fast-reasoning"          short-name="grok-4.1-fast-reasoning"     max-tokens="65536" base-provider-id="X_AI"/>
-                <model id="XAI_GROK_4_1_FAST_NON_REASONING"      api-name="xai.grok-4-1-fast-non-reasoning"      short-name="grok-4.1-fast-non-reasoning" max-tokens="65536" base-provider-id="X_AI"/>
-                <model id="XAI_GROK_4_FAST_REASONING"            api-name="xai.grok-4-fast-reasoning"            short-name="grok-4-fast-reasoning"       max-tokens="65536" base-provider-id="X_AI"/>
-                <model id="XAI_GROK_4_FAST_NON_REASONING"        api-name="xai.grok-4-fast-non-reasoning"        short-name="grok-4-fast-non-reasoning"   max-tokens="65536" base-provider-id="X_AI"/>
-                <model id="XAI_GROK_4"                           api-name="xai.grok-4"                           short-name="grok-4"                      max-tokens="65536" base-provider-id="X_AI" status="DEPRECATED"/>
-                <model id="XAI_GROK_CODE_FAST_1"                 api-name="xai.grok-code-fast-1"                 short-name="grok-code-fast-1"            max-tokens="16384" base-provider-id="X_AI"/>
-                <model id="XAI_GROK_3_FAST"                      api-name="xai.grok-3-fast"                      short-name="grok-3-fast"                 max-tokens="16384" base-provider-id="X_AI" status="DEPRECATED"/>
-                <model id="XAI_GROK_3"                           api-name="xai.grok-3"                           short-name="grok-3"                      max-tokens="16384" base-provider-id="X_AI" status="DEPRECATED"/>
-                <model id="XAI_GROK_3_MINI_FAST"                 api-name="xai.grok-3-mini-fast"                 short-name="grok-3-mini-fast"            max-tokens="8192"  base-provider-id="X_AI" status="DEPRECATED"/>
-                <model id="XAI_GROK_3_MINI"                      api-name="xai.grok-3-mini"                      short-name="grok-3-mini"                 max-tokens="8192"  base-provider-id="X_AI" status="DEPRECATED"/>
+                <model id="XAI_GROK_4_1_FAST_REASONING"          api-name="xai.grok-4-1-fast-reasoning"          short-name="grok-4.1-fast-reasoning"     max-tokens="65536" base-provider-id="X_AI" status="DISCONTINUED"/>
+                <model id="XAI_GROK_4_1_FAST_NON_REASONING"      api-name="xai.grok-4-1-fast-non-reasoning"      short-name="grok-4.1-fast-non-reasoning" max-tokens="65536" base-provider-id="X_AI" status="DISCONTINUED"/>
+                <model id="XAI_GROK_4_FAST_REASONING"            api-name="xai.grok-4-fast-reasoning"            short-name="grok-4-fast-reasoning"       max-tokens="65536" base-provider-id="X_AI" status="DISCONTINUED"/>
+                <model id="XAI_GROK_4_FAST_NON_REASONING"        api-name="xai.grok-4-fast-non-reasoning"        short-name="grok-4-fast-non-reasoning"   max-tokens="65536" base-provider-id="X_AI" status="DISCONTINUED"/>
+                <model id="XAI_GROK_4"                           api-name="xai.grok-4"                           short-name="grok-4"                      max-tokens="65536" base-provider-id="X_AI" status="DISCONTINUED"/>
+                <model id="XAI_GROK_CODE_FAST_1"                 api-name="xai.grok-code-fast-1"                 short-name="grok-code-fast-1"            max-tokens="16384" base-provider-id="X_AI" status="DISCONTINUED"/>
+                <model id="XAI_GROK_3_FAST"                      api-name="xai.grok-3-fast"                      short-name="grok-3-fast"                 max-tokens="16384" base-provider-id="X_AI" status="DISCONTINUED"/>
+                <model id="XAI_GROK_3"                           api-name="xai.grok-3"                           short-name="grok-3"                      max-tokens="16384" base-provider-id="X_AI" status="DISCONTINUED"/>
+                <model id="XAI_GROK_3_MINI_FAST"                 api-name="xai.grok-3-mini-fast"                 short-name="grok-3-mini-fast"            max-tokens="8192"  base-provider-id="X_AI" status="DISCONTINUED"/>
+                <model id="XAI_GROK_3_MINI"                      api-name="xai.grok-3-mini"                      short-name="grok-3-mini"                 max-tokens="8192"  base-provider-id="X_AI" status="DISCONTINUED"/>
             </models>
         </provider>
 
@@ -147,8 +156,14 @@
                 <url type="API">https://generativelanguage.googleapis.com/v1beta/</url>
             </urls>
             <models>
-                <model id="GEMINI_3_5_FLASH"       api-name="gemini-3.5-flash"       max-output-tokens="65536"/>
-                <model id="GEMINI_3_1_FLASH_LITE"  api-name="gemini-3.1-flash-lite"  max-output-tokens="65536"/>
+                <model id="GEMINI_4_HYDROGEN"      api-name="gemini-4-hydrogen"      max-output-tokens="65536"/>
+                <model id="GEMINI_4_NEON"          api-name="gemini-4-neon"          max-output-tokens="65536"/>
+                <model id="GEMINI_4_ARGON"         api-name="gemini-4-argon"         max-output-tokens="65536"/>
+                <model id="GEMINI_4_CARBON"        api-name="gemini-4-carbon"        max-output-tokens="65536"/>
+                <model id="GEMINI_3_8_FLASH"       api-name="gemini-3.8-flash"       max-output-tokens="65536"/>
+                <model id="GEMINI_3_5_FLASH_LITE"  api-name="gemini-3.5-flash-lite"  max-output-tokens="65536"/>
+                <model id="GEMINI_3_5_FLASH"       api-name="gemini-3.5-flash"       max-output-tokens="65536" status="DEPRECATED"/>
+                <model id="GEMINI_3_1_FLASH_LITE"  api-name="gemini-3.1-flash-lite"  max-output-tokens="65536" status="DEPRECATED"/>
                 <model id="GEMINI_3_FLASH_PREVIEW" api-name="gemini-3-flash-preview" max-output-tokens="65536"/>
                 <model id="GEMINI_3_1_PRO_PREVIEW" api-name="gemini-3.1-pro-preview" max-output-tokens="65536"/>
 
@@ -173,6 +188,10 @@
             </urls>
             <models>
                 <!-- 2026 -->
+                <model id="CLAUDE_OPUS_5_5"           api-name="claude-opus-5-5"           short-name="claude-opus-5-5"   max-tokens="128000"/>
+                <model id="CLAUDE_SONNET_5_5"         api-name="claude-sonnet-5-5"         short-name="claude-sonnet-5-5" max-tokens="128000"/>
+                <model id="CLAUDE_HAIKU_5_5"          api-name="claude-haiku-5-5"          short-name="claude-haiku-5-5"  max-tokens="128000"/>
+                <model id="CLAUDE_FABLE_5_2"          api-name="claude-fable-5-2"          short-name="claude-fable-5-2"  max-tokens="128000"/>
                 <model id="CLAUDE_FABLE_5"            api-name="claude-fable-5"            short-name="claude-fable-5"    max-tokens="128000"/>
                 <model id="CLAUDE_MYTHOS_5"           api-name="claude-mythos-5"           short-name="claude-mythos-5"   max-tokens="128000"/>
                 <model id="CLAUDE_OPUS_4_8"           api-name="claude-opus-4-8"           short-name="claude-opus-4-8"   max-tokens="128000"/>
@@ -181,9 +200,9 @@
                 <model id="CLAUDE_HAIKU_4_5_20251001" api-name="claude-haiku-4-5-20251001" short-name="claude-haiku-4-5"  max-tokens="64000"/>
 
                 <!-- 2025 -->
-                <model id="CLAUDE_OPUS_4_1_20250805"   api-name="claude-opus-4-1-20250805"   short-name="claude-opus-4-1"   max-tokens="32000" status="DEPRECATED"/>
-                <model id="CLAUDE_OPUS_4_20250514"     api-name="claude-opus-4-20250514"     short-name="claude-opus-4"     max-tokens="32000" status="DEPRECATED"/>
-                <model id="CLAUDE_SONNET_4_20250514"   api-name="claude-sonnet-4-20250514"   short-name="claude-sonnet-4"   max-tokens="64000" status="DEPRECATED"/>
+                <model id="CLAUDE_OPUS_4_1_20250805"   api-name="claude-opus-4-1-20250805"   short-name="claude-opus-4-1"   max-tokens="32000" status="DISCONTINUED"/>
+                <model id="CLAUDE_OPUS_4_20250514"     api-name="claude-opus-4-20250514"     short-name="claude-opus-4"     max-tokens="32000" status="DISCONTINUED"/>
+                <model id="CLAUDE_SONNET_4_20250514"   api-name="claude-sonnet-4-20250514"   short-name="claude-sonnet-4"   max-tokens="64000" status="DISCONTINUED"/>
                 <model id="CLAUDE_3_7_SONNET_20250219" api-name="claude-3-7-sonnet-20250219" short-name="claude-3-7-sonnet" max-tokens="64000" status="DISCONTINUED"/>
 
                 <!-- 2024 -->
@@ -202,9 +221,10 @@
                 <url type="API">https://router.huggingface.co/v1/</url>
             </urls>
             <models>
+                <model id="DEEPSEEK_AI_DEEPSEEK_R1"              api-name="deepseek-ai/DeepSeek-R1"              max-tokens="8192"/>
                 <model id="MISTRALAI_MIXTRAL_8X7B_INSTRUCT_V0_1" api-name="mistralai/Mixtral-8x7B-Instruct-v0.1" max-tokens="4096"/>
-                <model id="META_LLAMA_META_LLAMA_3_70B_INSTRUCT" api-name="meta-llama/Meta-Llama-3-70B-Instruct" max-tokens="8192"/>
-                <model id="QWEN_QWEN1_5_1_8B"                    api-name="Qwen/Qwen1.5-1.8B"                    max-tokens="2048"/>
+                <model id="META_LLAMA_META_LLAMA_3_70B_INSTRUCT" api-name="meta-llama/Meta-Llama-3-70B-Instruct" max-tokens="8192" status="DEPRECATED"/>
+                <model id="QWEN_QWEN1_5_1_8B"                    api-name="Qwen/Qwen1.5-1.8B"                    max-tokens="2048" status="DEPRECATED"/>
             </models>
         </provider>
 
@@ -216,18 +236,19 @@
                 <url type="API">https://api.mistral.ai/v1/</url>
             </urls>
             <models>
-                <model id="MISTRAL_MEDIUM_2604" api-name="mistral-medium-2604" short-name="mistral-medium" max-tokens="32768"/>
-                <model id="MISTRAL_SMALL_2603"  api-name="mistral-small-2603"  short-name="mistral-small"  max-tokens="32768"/>
-                <model id="DEVSTRAL_2512"       api-name="devstral-2512"       short-name="devstral"       max-tokens="32768" status="DEPRECATED"/>
-                <model id="MISTRAL_LARGE_2512"  api-name="mistral-large-2512"  short-name="mistral-large"  max-tokens="32768"/>
+                <model id="MISTRAL_LARGE_4_0"   api-name="mistral-large-4-0"   short-name="mistral-large-4" max-tokens="32768"/>
+                <model id="MISTRAL_MEDIUM_2604" api-name="mistral-medium-2604" short-name="mistral-medium"  max-tokens="32768" status="DEPRECATED"/>
+                <model id="MISTRAL_SMALL_2603"  api-name="mistral-small-2603"  short-name="mistral-small"   max-tokens="32768"/>
+                <model id="DEVSTRAL_2512"       api-name="devstral-2512"       short-name="devstral"        max-tokens="32768" status="DISCONTINUED"/>
+                <model id="MISTRAL_LARGE_2512"  api-name="mistral-large-2512"  short-name="mistral-large"   max-tokens="32768" status="DEPRECATED"/>
 
                 <!-- 2025-09 -->
-                <model id="MAGISTRAL_MEDIUM_2509" api-name="magistral-medium-2509" short-name="magistral-medium" max-tokens="32768" status="DEPRECATED"/>
-                <model id="MAGISTRAL_SMALL_2509"  api-name="magistral-small-2509"  short-name="magistral-small"  max-tokens="32768" status="DEPRECATED"/>
+                <model id="MAGISTRAL_MEDIUM_2509" api-name="magistral-medium-2509" short-name="magistral-medium" max-tokens="32768" status="DISCONTINUED"/>
+                <model id="MAGISTRAL_SMALL_2509"  api-name="magistral-small-2509"  short-name="magistral-small"  max-tokens="32768" status="DISCONTINUED"/>
 
                 <!-- 2025-08 -->
                 <model id="CODESTRAL_2508"      api-name="codestral-2508"      short-name="codestral"      max-tokens="32768"/>
-                <model id="MISTRAL_MEDIUM_2508" api-name="mistral-medium-2508" short-name="mistral-medium" max-tokens="32768" status="DEPRECATED"/>
+                <model id="MISTRAL_MEDIUM_2508" api-name="mistral-medium-2508" short-name="mistral-medium" max-tokens="32768" status="DISCONTINUED"/>
 
                 <!-- 2025-07 -->
                 <model id="MAGISTRAL_MEDIUM_2507" api-name="magistral-medium-2507" short-name="magistral-medium" max-tokens="32768" status="DISCONTINUED"/>
@@ -237,7 +258,7 @@
 
                 <!-- 2025-06 -->
                 <model id="MAGISTRAL_SMALL_2506" api-name="magistral-small-2506" short-name="magistral-small" max-tokens="32768" status="DISCONTINUED"/>
-                <model id="MISTRAL_SMALL_2506"   api-name="mistral-small-2506"   short-name="mistral-small"   max-tokens="32768" status="DEPRECATED"/>
+                <model id="MISTRAL_SMALL_2506"   api-name="mistral-small-2506"   short-name="mistral-small"   max-tokens="32768" status="DISCONTINUED"/>
             </models>
         </provider>
 
@@ -253,15 +274,17 @@
                 <url type="API">https://api.x.ai/v1/</url>
             </urls>
             <models>
+                <model id="GROK_4_7"                     api-name="grok-4.7"                     short-name="grok-4.7"                max-tokens="65536"/>
+                <model id="GROK_4_6"                     api-name="grok-4.6"                     short-name="grok-4.6"                max-tokens="65536"/>
                 <model id="GROK_4_3"                     api-name="grok-4.3"                     short-name="grok-4.3"                max-tokens="65536"/>
-                <model id="GROK_BUILD_0_1"               api-name="grok-build-0.1"               short-name="grok-build"              max-tokens="16384"/>
+                <model id="GROK_BUILD_0_1"               api-name="grok-build-0.1"               short-name="grok-build"              max-tokens="16384" status="DISCONTINUED"/>
                 <model id="GROK_4_20_0309_REASONING"     api-name="grok-4.20-0309-reasoning"     short-name="grok-4.20-reasoning"     max-tokens="65536" status="DEPRECATED"/>
                 <model id="GROK_4_20_0309_NON_REASONING" api-name="grok-4.20-0309-non-reasoning" short-name="grok-4.20-non-reasoning" max-tokens="65536" status="DEPRECATED"/>
 
                 <!-- 2025 -->
-                <model id="GROK_4_1"                  api-name="grok-4.1"                  short-name="grok-4.1"                  max-tokens="65536" status="DEPRECATED"/>
-                <model id="GROK_4_1_THINKING"         api-name="grok-4.1-thinking"         short-name="grok-4.1-thinking"         max-tokens="65536" status="DEPRECATED"/>
-                <model id="GROK_4_1_NON_THINKING"     api-name="grok-4.1-non-thinking"     short-name="grok-4.1-non-thinking"     max-tokens="65536" status="DEPRECATED"/>
+                <model id="GROK_4_1"                  api-name="grok-4.1"                  short-name="grok-4.1"                  max-tokens="65536" status="DISCONTINUED"/>
+                <model id="GROK_4_1_THINKING"         api-name="grok-4.1-thinking"         short-name="grok-4.1-thinking"         max-tokens="65536" status="DISCONTINUED"/>
+                <model id="GROK_4_1_NON_THINKING"     api-name="grok-4.1-non-thinking"     short-name="grok-4.1-non-thinking"     max-tokens="65536" status="DISCONTINUED"/>
                 <model id="GROK_CODE_FAST_1"          api-name="grok-code-fast-1"          short-name="grok-code-fast"            max-tokens="16384" status="DEPRECATED"/>
                 <model id="GROK_4_FAST_REASONING"     api-name="grok-4-fast-reasoning"     short-name="grok-4-fast-reasoning"     max-tokens="65536" status="DEPRECATED"/>
                 <model id="GROK_4_FAST_NON_REASONING" api-name="grok-4-fast-non-reasoning" short-name="grok-4-fast-non-reasoning" max-tokens="65536" status="DEPRECATED"/>
@@ -283,11 +306,15 @@
                     <url type="GUIDE">https://docs.oracle.com/en-us/iaas/autonomous-database-serverless/doc/manage-ai-profiles.html#ADBSB-GUID-9CD3FF6F-E380-4E17-8AB0-8153D80B73FB</url>
                 </urls>
                 <models>
+                    <model id="COHERE_COMMAND_A_03_2025"/>
+                    <model id="XAI_GROK_4_6"/>
+                    <model id="META_LLAMA_4_MAVERICK_17B_128E_INSTRUCT_FP8"/>
+                    <model id="META_LLAMA_4_SCOUT_17B_16E_INSTRUCT"/>
                     <model id="META_LLAMA_3_1_70B_INSTRUCT"/>
                     <model id="META_LLAMA_3_1_405B_INSTRUCT"/>
                     <model id="META_LLAMA_3_2_11B_VISION_INSTRUCT"/>
                     <model id="META_LLAMA_3_2_90B_VISION_INSTRUCT"/>
-                    <model id="META_LLAMA_3_3_70B_INSTRUCT"/>
+                    <model id="META_LLAMA_3_3_70B_INSTRUCT" default="true"/>
                     <model id="COHERE_COMMAND_R_08_2024"/>
                     <model id="COHERE_COMMAND_R_PLUS_08_2024"/>
                 </models>
@@ -297,6 +324,9 @@
                     <url type="GUIDE">https://docs.oracle.com/en-us/iaas/autonomous-database-serverless/doc/manage-ai-profiles.html#ADBSB-GUID-D9EFE56B-402D-4A8B-90E0-96C99FCF81AD</url>
                 </urls>
                 <models>
+                    <model id="GPT_5_4_MINI" default="true"/>
+                    <model id="GPT_5_5"/>
+                    <model id="GPT_5_4"/>
                     <model id="GPT_4O"/>
                     <model id="GPT_4O_MINI"/>
                     <model id="GPT_4"/>
@@ -314,6 +344,8 @@
                     <url type="GUIDE">https://docs.oracle.com/en-us/iaas/autonomous-database-serverless/doc/manage-ai-profiles.html#ADBSB-GUID-3AA3B2FB-1EEC-481E-940F-832B97187564</url>
                 </urls>
                 <models>
+                    <model id="COMMAND_A_03_2025"      recommended="true"/>
+                    <model id="COMMAND_A_REASONING_08_2025"/>
                     <model id="COMMAND_R_PLUS_08_2024"/>
                     <model id="COMMAND_R_08_2024"      default="true"/>
                     <model id="COMMAND_R_PLUS"/>
@@ -329,8 +361,11 @@
                     <url type="GUIDE">https://docs.oracle.com/en-us/iaas/autonomous-database-serverless/doc/manage-ai-profiles.html#ADBSB-GUID-4FDC2F94-36CD-41C3-AC1A-84F67B161DB2</url>
                 </urls>
                 <models>
+                    <model id="GEMINI_3_FLASH_PREVIEW" default="true" experimental="true"/>
+                    <model id="GEMINI_3_5_FLASH"/>
+                    <model id="GEMINI_3_1_PRO_PREVIEW"                experimental="true"/>
                     <model id="GEMINI_2_5_PRO"/>
-                    <model id="GEMINI_2_5_FLASH"      default="true"/>
+                    <model id="GEMINI_2_5_FLASH"/>
                     <model id="GEMINI_2_5_FLASH_LITE"/>
                     <model id="GEMINI_2_0_FLASH_LITE"/>
                     <model id="GEMINI_2_0_FLASH"/>
@@ -344,6 +379,10 @@
                     <url type="GUIDE">https://docs.oracle.com/en-us/iaas/autonomous-database-serverless/doc/manage-ai-profiles.html#ADBSB-GUID-CD371DA8-6C1B-447F-9420-64F1F01205A0</url>
                 </urls>
                 <models>
+                    <model id="CLAUDE_OPUS_4_6" default="true"/>
+                    <model id="CLAUDE_SONNET_4_6"/>
+                    <model id="CLAUDE_OPUS_4_8"/>
+                    <model id="CLAUDE_HAIKU_4_5_20251001"/>
                     <model id="CLAUDE_3_5_SONNET_20240620"/>
                     <model id="CLAUDE_3_HAIKU_20240307"/>
                     <model id="CLAUDE_3_OPUS_20240229"/>
@@ -355,6 +394,7 @@
                     <url type="GUIDE">https://docs.oracle.com/en-us/iaas/autonomous-database-serverless/doc/select-ai-manage-profiles.html#GUID-7D964B69-2A68-4FB8-BC10-C37C1F5945E0</url>
                 </urls>
                 <models>
+                    <model id="DEEPSEEK_AI_DEEPSEEK_R1"              recommended="true"/>
                     <model id="MISTRALAI_MIXTRAL_8X7B_INSTRUCT_V0_1" default="true"/>
                     <model id="META_LLAMA_META_LLAMA_3_70B_INSTRUCT"/>
                     <model id="QWEN_QWEN1_5_1_8B"/>
@@ -381,7 +421,7 @@
                 <models>
                     <model id="META_LLAMA_3_1_405B_INSTRUCT"/>
                     <model id="META_LLAMA_3_2_90B_VISION_INSTRUCT"/>
-                    <model id="META_LLAMA_3_3_70B_INSTRUCT"/>
+                    <model id="META_LLAMA_3_3_70B_INSTRUCT" default="true"/>
                     <model id="META_LLAMA_4_MAVERICK_17B_128E_INSTRUCT_FP8"/>
                     <model id="META_LLAMA_4_SCOUT_17B_16E_INSTRUCT"/>
 
@@ -399,6 +439,8 @@
                     <model id="COHERE_COMMAND_LATEST"/>
                     <model id="COHERE_COMMAND_PLUS_LATEST"/>
 -->
+                    <model id="XAI_GROK_4_7" recommended="true"/>
+                    <model id="XAI_GROK_4_6"/>
                     <model id="XAI_GROK_4_3"/>
                     <model id="XAI_GROK_4_20_REASONING"/>
                     <model id="XAI_GROK_4_20_0309_REASONING"/>
@@ -423,24 +465,33 @@
                     <field id="API_KEY" required="true"/>
                 </auth>
                 <models>
-                    <model id="GPT_5_5"      recommended="true" features="MEMORY, TOOLS, INSTRUCTIONS"/>
-                    <model id="GPT_5_4"      recommended="true" features="MEMORY, TOOLS, INSTRUCTIONS"/>
-                    <model id="GPT_5_4_MINI" recommended="true" features="MEMORY, TOOLS, INSTRUCTIONS"/>
-                    <model id="GPT_5_4_NANO" recommended="true" features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <!-- GPT-6 tool calling requires Responses or an explicit reasoning effort on Chat Completions. -->
+                    <model id="GPT_6_2_ASTRA"                                   features="MEMORY, INSTRUCTIONS"/>
+                    <model id="GPT_6_2_SOL"                                     features="MEMORY, INSTRUCTIONS"/>
+                    <model id="GPT_6_1_TERRA"                                   features="MEMORY, INSTRUCTIONS"/>
+                    <model id="GPT_6_LUNA"                                      features="MEMORY, INSTRUCTIONS"/>
+                    <model id="GPT_5_6_SOL"                                     features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <model id="GPT_5_6_TERRA"                                   features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <model id="GPT_5_6_LUNA"                                    features="MEMORY, TOOLS, INSTRUCTIONS"/>
 
-                    <model id="GPT_5_2"      features="MEMORY, TOOLS, INSTRUCTIONS"/>
-                    <model id="GPT_5_1"      features="MEMORY, TOOLS, INSTRUCTIONS"/>
-                    <model id="GPT_5"        features="MEMORY, TOOLS, INSTRUCTIONS"/>
-                    <model id="GPT_5_MINI"   features="MEMORY, TOOLS, INSTRUCTIONS"/>
-                    <model id="GPT_5_NANO"   features="MEMORY, TOOLS, INSTRUCTIONS"/>
-                    <model id="GPT_4_1"      status="DEPRECATED"/>
-                    <model id="GPT_4_1_MINI" status="DEPRECATED"/>
-                    <model id="GPT_4_1_NANO" status="DEPRECATED"/>
-                    <model id="O4_MINI"      status="DEPRECATED" features="MEMORY, TOOLS, INSTRUCTIONS"/>
-                    <model id="O3"           status="DEPRECATED" features="MEMORY, TOOLS, INSTRUCTIONS"/>
-                    <model id="O3_MINI"      status="DEPRECATED" features="MEMORY, TOOLS, INSTRUCTIONS"/>
-                    <model id="O1"           status="DEPRECATED" features="MEMORY, TOOLS, INSTRUCTIONS"/>
-                    <model id="GPT_4O"       default="true"/>
+                    <model id="GPT_5_5"       recommended="true"                features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <model id="GPT_5_4"       recommended="true"                features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <model id="GPT_5_4_MINI"  recommended="true" default="true" features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <model id="GPT_5_4_NANO"                                    features="MEMORY, TOOLS, INSTRUCTIONS"/>
+
+                    <model id="GPT_5_2"    features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <model id="GPT_5_1"    features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <model id="GPT_5"      features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <model id="GPT_5_MINI" features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <model id="GPT_5_NANO" features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <model id="GPT_4_1"/>
+                    <model id="GPT_4_1_MINI"/>
+                    <model id="GPT_4_1_NANO"/>
+                    <model id="O4_MINI"    features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <model id="O3"         features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <model id="O3_MINI"    features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <model id="O1"         features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <model id="GPT_4O"/>
                     <model id="GPT_4O_MINI"/>
                 </models>
             </provider>
@@ -449,17 +500,24 @@
                     <field id="API_KEY" required="true"/>
                 </auth>
                 <models>
-                    <model id="GEMINI_3_5_FLASH"      recommended="true" default="true"/>
+                    <model id="GEMINI_4_HYDROGEN"     recommended="true" default="true" features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <model id="GEMINI_4_NEON"         recommended="true"                features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <model id="GEMINI_4_ARGON"        recommended="true"                features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <model id="GEMINI_4_CARBON"       recommended="true"                features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <model id="GEMINI_3_8_FLASH"      recommended="true"                features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <model id="GEMINI_3_5_FLASH_LITE" recommended="true"                features="MEMORY, TOOLS, INSTRUCTIONS"/>
+
+                    <model id="GEMINI_3_5_FLASH"                                        features="MEMORY, TOOLS, INSTRUCTIONS"/>
                     <model id="GEMINI_3_1_FLASH_LITE"/>
 <!--
                     TODO still in preview phase
                     <model id="GEMINI_3_1_PRO_PREVIEW" recommended="true"/>
                     <model id="GEMINI_3_FLASH_PREVIEW" recommended="true"/>
 -->
-                    <model id="GEMINI_2_5_PRO"        status="DEPRECATED"/>
-                    <model id="GEMINI_2_5_FLASH"      status="DEPRECATED"/>
+                    <model id="GEMINI_2_5_PRO"        status="DEPRECATED" features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <model id="GEMINI_2_5_FLASH"      status="DEPRECATED" features="MEMORY, TOOLS, INSTRUCTIONS"/>
                     <model id="GEMINI_2_5_FLASH_LITE" status="DEPRECATED"/>
-                    <model id="GEMINI_FLASH_LATEST"/>
+                    <model id="GEMINI_FLASH_LATEST"                       features="MEMORY, TOOLS, INSTRUCTIONS"/>
                     <model id="GEMINI_2_0_FLASH_LITE" status="DISCONTINUED"/>
                     <model id="GEMINI_2_0_FLASH"      status="DISCONTINUED"/>
                     <model id="GEMINI_1_5_FLASH"      status="DISCONTINUED"/>
@@ -472,16 +530,21 @@
                     <field id="API_KEY" required="true"/>
                 </auth>
                 <models>
-                    <model id="CLAUDE_FABLE_5"            recommended="true"  features="MEMORY, TOOLS, INSTRUCTIONS"/>
-                    <model id="CLAUDE_MYTHOS_5"           experimental="true" features="MEMORY, TOOLS, INSTRUCTIONS"/>
-                    <model id="CLAUDE_OPUS_4_8"           recommended="true"  features="MEMORY, TOOLS, INSTRUCTIONS"/>
-                    <model id="CLAUDE_OPUS_4_6"           recommended="true"/>
-                    <model id="CLAUDE_SONNET_4_6"         recommended="true"/>
-                    <model id="CLAUDE_HAIKU_4_5_20251001" recommended="true"/>
+                    <model id="CLAUDE_OPUS_5_5"   recommended="true"                                    features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <model id="CLAUDE_SONNET_5_5" recommended="true"                     default="true" features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <model id="CLAUDE_HAIKU_5_5"  recommended="true"                                    features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <model id="CLAUDE_FABLE_5_2"  recommended="true"                                    features="MEMORY, TOOLS, INSTRUCTIONS"/>
 
-                    <model id="CLAUDE_OPUS_4_1_20250805"   status="DEPRECATED"/>
-                    <model id="CLAUDE_OPUS_4_20250514"     status="DEPRECATED"/>
-                    <model id="CLAUDE_SONNET_4_20250514"   status="DEPRECATED"/>
+                    <model id="CLAUDE_FABLE_5"                                                          features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <model id="CLAUDE_MYTHOS_5"                      experimental="true"                features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <model id="CLAUDE_OPUS_4_8"                                                         features="MEMORY, TOOLS, INSTRUCTIONS"/>
+                    <model id="CLAUDE_OPUS_4_6"/>
+                    <model id="CLAUDE_SONNET_4_6"/>
+                    <model id="CLAUDE_HAIKU_4_5_20251001"/>
+
+                    <model id="CLAUDE_OPUS_4_1_20250805"/>
+                    <model id="CLAUDE_OPUS_4_20250514"/>
+                    <model id="CLAUDE_SONNET_4_20250514"/>
                     <model id="CLAUDE_3_7_SONNET_20250219" status="DISCONTINUED"/>
                     <model id="CLAUDE_3_5_HAIKU_20241022"  status="DISCONTINUED"/>
                     <model id="CLAUDE_3_HAIKU_20240307"    status="DISCONTINUED"/>
@@ -492,21 +555,22 @@
                     <field id="API_KEY" required="true"/>
                 </auth>
                 <models>
-                    <model id="MISTRAL_MEDIUM_2604" recommended="true" default="true"/>
+                    <model id="MISTRAL_LARGE_4_0"   recommended="true" default="true"/>
+                    <model id="MISTRAL_MEDIUM_2604"/>
                     <model id="MISTRAL_SMALL_2603"  recommended="true"/>
-                    <model id="DEVSTRAL_2512"       status="DEPRECATED"/>
-                    <model id="MISTRAL_LARGE_2512"  recommended="true"/>
+                    <model id="DEVSTRAL_2512"/>
+                    <model id="MISTRAL_LARGE_2512"/>
 
-                    <model id="MAGISTRAL_MEDIUM_2509" status="DEPRECATED"/>
-                    <model id="MAGISTRAL_SMALL_2509"  status="DEPRECATED"/>
+                    <model id="MAGISTRAL_MEDIUM_2509"/>
+                    <model id="MAGISTRAL_SMALL_2509"/>
                     <model id="CODESTRAL_2508"        recommended="true"/>
-                    <model id="MISTRAL_MEDIUM_2508"   status="DEPRECATED"/>
+                    <model id="MISTRAL_MEDIUM_2508"/>
                     <model id="MAGISTRAL_MEDIUM_2507" status="DISCONTINUED"/>
                     <model id="MAGISTRAL_SMALL_2507"  status="DISCONTINUED"/>
                     <model id="VOXTRAL_SMALL_2507"/>
                     <model id="VOXTRAL_MINI_2507"     status="DISCONTINUED"/>
                     <model id="MAGISTRAL_SMALL_2506"  status="DISCONTINUED"/>
-                    <model id="MISTRAL_SMALL_2506"    status="DEPRECATED"/>
+                    <model id="MISTRAL_SMALL_2506"/>
                 </models>
             </provider>
             <provider id="X_AI">
@@ -514,14 +578,16 @@
                     <field id="API_KEY" required="true"/>
                 </auth>
                 <models>
-                    <model id="GROK_4_3"                     recommended="true" default="true"/>
-                    <model id="GROK_BUILD_0_1"               recommended="true"/>
+                    <model id="GROK_4_7"                     recommended="true" default="true"/>
+                    <model id="GROK_4_6"/>
+                    <model id="GROK_4_3"                     recommended="true"/>
+                    <model id="GROK_BUILD_0_1"/>
                     <model id="GROK_4_20_0309_REASONING"     status="DEPRECATED"/>
                     <model id="GROK_4_20_0309_NON_REASONING" status="DEPRECATED"/>
 
-                    <model id="GROK_4_1"                  status="DISCONTINUED"/>
-                    <model id="GROK_4_1_THINKING"         status="DISCONTINUED"/>
-                    <model id="GROK_4_1_NON_THINKING"     status="DISCONTINUED"/>
+                    <model id="GROK_4_1"/>
+                    <model id="GROK_4_1_THINKING"/>
+                    <model id="GROK_4_1_NON_THINKING"/>
                     <model id="GROK_CODE_FAST_1"          status="DEPRECATED"/>
                     <model id="GROK_4_FAST_REASONING"     status="DEPRECATED"/>
                     <model id="GROK_4_FAST_NON_REASONING" status="DEPRECATED"/>
