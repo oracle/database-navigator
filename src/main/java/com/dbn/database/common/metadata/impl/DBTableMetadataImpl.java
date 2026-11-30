@@ -34,11 +34,6 @@ public class DBTableMetadataImpl extends DBObjectMetadataBase implements DBTable
     }
 
     @Override
-    public String getComments() throws SQLException {
-        return getString("COMMENTS");
-    }
-
-    @Override
     public boolean isTemporary() throws SQLException {
         return isYesFlag("IS_TEMPORARY");
     }

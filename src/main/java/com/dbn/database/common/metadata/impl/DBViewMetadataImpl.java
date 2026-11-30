@@ -44,11 +44,6 @@ public class DBViewMetadataImpl extends DBObjectMetadataBase implements DBViewMe
     }
 
     @Override
-    public String getComments() throws SQLException {
-        return getString("COMMENTS");
-    }
-
-    @Override
     public boolean isSystemView() throws SQLException {
         return isYesFlag("IS_SYSTEM_VIEW");
     }

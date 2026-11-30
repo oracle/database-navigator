@@ -78,11 +78,20 @@
         </statement>
     </statement-execution-processor>
 
+    <statement-execution-processor id="object-descriptions">
+        <statement>
+            select TABLE_NAME as PARENT_NAME, null as CHILD_NAME, TABLE_COMMENT as COMMENTS
+            from information_schema.TABLES where TABLE_SCHEMA = {#0} and TABLE_COMMENT != ''
+            union all
+            select TABLE_NAME as PARENT_NAME, COLUMN_NAME as CHILD_NAME, COLUMN_COMMENT as COMMENTS
+            from information_schema.COLUMNS where TABLE_SCHEMA = {#0} and COLUMN_COMMENT != ''
+        </statement>
+    </statement-execution-processor>
+
     <statement-execution-processor id="tables">
         <statement>
             select
                 TABLE_NAME,
-                TABLE_COMMENT as COMMENTS,
                 'N' as IS_TEMPORARY
             from  information_schema.TABLES
             where
@@ -98,7 +107,6 @@
                 TABLE_NAME as VIEW_NAME,
                 null as VIEW_TYPE_OWNER,
                 null as VIEW_TYPE,
-                TABLE_COMMENT as COMMENTS,
                 if (TABLE_TYPE = 'VIEW', 'N', 'Y') as IS_SYSTEM_VIEW,
                 'N' as IS_EDITIONABLE
             from information_schema.TABLES
@@ -115,7 +123,6 @@
                 TABLE_NAME as VIEW_NAME,
                 null as VIEW_TYPE_OWNER,
                 null as VIEW_TYPE,
-                TABLE_COMMENT as COMMENTS,
                 TABLE_SCHEMA as ROOT_TABLE_OWNER,
                 TABLE_NAME as ROOT_TABLE_NAME,
                 null as JSON_COLUMN_NAME,
@@ -139,7 +146,6 @@
                 null as VIEW_NAME,
                 null as VIEW_TYPE_OWNER,
                 null as VIEW_TYPE,
-                null as COMMENTS,
                 null as ROOT_TABLE_OWNER,
                 null as ROOT_TABLE_NAME,
                 null as JSON_COLUMN_NAME,
@@ -228,7 +234,6 @@
             select
                 col.COLUMN_NAME,
                 col.ORDINAL_POSITION as `POSITION`,
-                col.COLUMN_COMMENT as COMMENTS,
                 col.DATA_TYPE as DATA_TYPE_NAME,
                 null as DECL_TYPE_OWNER,
                 null as DECL_TYPE_PROGRAM,
@@ -315,7 +320,6 @@
                 col.COLUMN_NAME,
                 col.TABLE_NAME as DATASET_NAME,
                 col.ORDINAL_POSITION as `POSITION`,
-                col.COLUMN_COMMENT as COMMENTS,
                 col.DATA_TYPE as DATA_TYPE_NAME,
                 null as DECL_TYPE_OWNER,
                 null as DECL_TYPE_PROGRAM,

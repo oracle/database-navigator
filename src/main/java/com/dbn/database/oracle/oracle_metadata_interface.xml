@@ -473,10 +473,19 @@
         </statement>
     </statement-execution-processor>
 
+    <statement-execution-processor id="object-descriptions">
+        <statement prefixes="DBA, ALL">
+            select TABLE_NAME as PARENT_NAME, cast(null as varchar2(128)) as CHILD_NAME, COMMENTS
+            from [PREFIX]_TAB_COMMENTS where OWNER = {#0} and COMMENTS is not null
+            union all
+            select TABLE_NAME as PARENT_NAME, COLUMN_NAME as CHILD_NAME, COMMENTS
+            from [PREFIX]_COL_COMMENTS where OWNER = {#0} and COMMENTS is not null
+        </statement>
+    </statement-execution-processor>
+
     <statement-execution-processor id="tables">
         <statement prefixes="DBA, ALL">
             select t.TABLE_NAME,
-                   null as COMMENTS,
                    t.TEMPORARY as IS_TEMPORARY
             from [PREFIX]_ALL_TABLES t
             where t.OWNER = {#0}
@@ -498,7 +507,6 @@
                 v.VIEW_NAME,
                 v.VIEW_TYPE_OWNER,
                 v.VIEW_TYPE,
-                null as COMMENTS,
                 'N' as IS_SYSTEM_VIEW,
                 o.EDITIONABLE as IS_EDITIONABLE
             from [PREFIX]_VIEWS v
@@ -517,7 +525,6 @@
                 v.VIEW_NAME,
                 v.VIEW_TYPE_OWNER,
                 v.VIEW_TYPE,
-                null as COMMENTS,
                 'N' as IS_SYSTEM_VIEW,
                 o.EDITIONABLE as IS_EDITIONABLE
             from [PREFIX]_VIEWS v
@@ -533,7 +540,6 @@
                 v.VIEW_NAME,
                 v.VIEW_TYPE_OWNER,
                 v.VIEW_TYPE,
-                null as COMMENTS,
                 'N' as IS_SYSTEM_VIEW,
                 o.EDITIONABLE as IS_EDITIONABLE
             from [PREFIX]_VIEWS v
@@ -548,7 +554,6 @@
                 v.VIEW_NAME,
                 v.VIEW_TYPE_OWNER,
                 v.VIEW_TYPE,
-                null as COMMENTS,
                 'N' as IS_SYSTEM_VIEW,
                 'N' as IS_EDITIONABLE
             from [PREFIX]_VIEWS v
@@ -562,7 +567,6 @@
                 v.VIEW_NAME,
                 null as VIEW_TYPE_OWNER,
                 null as VIEW_TYPE,
-                null as COMMENTS,
                 v.ROOT_TABLE_OWNER,
                 v.ROOT_TABlE_NAME,
                 v.JSON_COLUMN_NAME,
@@ -604,7 +608,6 @@
                 null as VIEW_NAME,
                 null as VIEW_TYPE_OWNER,
                 null as VIEW_TYPE,
-                null as COMMENTS,
                 null as ROOT_TABLE_OWNER,
                 null as ROOT_TABlE_NAME,
                 null as JSON_COLUMN_NAME,
@@ -970,7 +973,6 @@
                 mv.MVIEW_NAME as VIEW_NAME,
                 null as VIEW_TYPE_OWNER,
                 null as VIEW_TYPE,
-                null as COMMENTS,
                 'N' as IS_SYSTEM_VIEW,
                 'N' as IS_EDITIONABLE
             from [PREFIX]_MVIEWS mv
@@ -999,7 +1001,6 @@
                 col.TABLE_NAME as DATASET_NAME,
                 col.COLUMN_NAME,
                 col.COLUMN_ID as POSITION,
-                cc.COMMENTS,
                 REGEXP_REPLACE(col.DATA_TYPE, '\([0-9]+\)', '') as DATA_TYPE_NAME,
                 col.DATA_TYPE_OWNER as DECL_TYPE_OWNER,
                 col.DATA_TYPE as DECL_TYPE_NAME,
@@ -1033,10 +1034,6 @@
                          on o.OWNER = col.OWNER
                         and o.OBJECT_NAME = col.TABLE_NAME
                         and o.OBJECT_TYPE in ('TABLE', 'VIEW', 'MATERIALIZED VIEW')
-                  left join [PREFIX]_COL_COMMENTS cc
-                         on cc.OWNER = col.OWNER
-                        and cc.TABLE_NAME = col.TABLE_NAME
-                        and cc.COLUMN_NAME = col.COLUMN_NAME
                   left join DBN_CONSTRAINTS pk
                          on pk.CONSTRAINT_TYPE = 'P'
                         and pk.OWNER = col.OWNER
@@ -1072,7 +1069,6 @@
             select distinct
                 col.COLUMN_NAME,
                 col.COLUMN_ID as POSITION,
-                null as COMMENTS,
                 REGEXP_REPLACE(col.DATA_TYPE, '\([0-9]+\)', '') as DATA_TYPE_NAME,
                 col.DATA_TYPE_OWNER AS DECL_TYPE_OWNER,
                 col.DATA_TYPE as DECL_TYPE_NAME,
@@ -1192,7 +1188,6 @@
                 col.TABLE_NAME as DATASET_NAME,
                 col.COLUMN_NAME,
                 col.COLUMN_ID as POSITION,
-                cc.COMMENTS,
                 REGEXP_REPLACE(col.DATA_TYPE, '\([0-9]+\)', '') as DATA_TYPE_NAME,
                 col.DATA_TYPE_OWNER as DECL_TYPE_OWNER,
                 col.DATA_TYPE as DECL_TYPE_NAME,
@@ -1226,10 +1221,6 @@
                          on o.OWNER = col.OWNER
                         and o.OBJECT_NAME = col.TABLE_NAME
                         and o.OBJECT_TYPE in ('TABLE', 'VIEW', 'MATERIALIZED VIEW')
-                  left join [PREFIX]_COL_COMMENTS cc
-                         on cc.OWNER = col.OWNER
-                       and cc.TABLE_NAME = col.TABLE_NAME
-                       and cc.COLUMN_NAME = col.COLUMN_NAME
                   left join DBN_CONSTRAINTS pk
                          on pk.CONSTRAINT_TYPE = 'P'
                         and pk.OWNER = col.OWNER
@@ -1271,7 +1262,6 @@
                 col.TABLE_NAME as DATASET_NAME,
                 col.COLUMN_NAME,
                 col.COLUMN_ID as POSITION,
-                null as COMMENTS,
                 REGEXP_REPLACE(col.DATA_TYPE, '\([0-9]+\)', '') as DATA_TYPE_NAME,
                 col.DATA_TYPE_OWNER as DECL_TYPE_OWNER,
                 col.DATA_TYPE as DECL_TYPE_NAME,
@@ -1651,7 +1641,6 @@
                 decode(col.DATA_TYPE, 'VECTOR', col.CHAR_LENGTH, col.DATA_LENGTH) as DATA_LENGTH,
                 col.DATA_PRECISION,
                 col.DATA_SCALE,
-                null as COMMENTS,
                 case
                     when col.DATA_TYPE in ('TABLE', 'VARRAY') then 'Y'
                     when exists (
@@ -1697,7 +1686,6 @@
                 col.DATA_LENGTH,
                 col.DATA_PRECISION,
                 col.DATA_SCALE,
-                null as COMMENTS,
                 case
                     when col.DATA_TYPE in ('TABLE', 'VARRAY') then 'Y'
                     when exists (
@@ -1790,7 +1778,6 @@
                 decode(col.DATA_TYPE, 'VECTOR', col.CHAR_LENGTH, col.DATA_LENGTH) as DATA_LENGTH,
                 col.DATA_PRECISION,
                 col.DATA_SCALE,
-                null as COMMENTS,
                 case
                     when col.DATA_TYPE in ('TABLE', 'VARRAY') then 'Y'
                     when exists (
@@ -1835,7 +1822,6 @@
                 col.DATA_LENGTH,
                 col.DATA_PRECISION,
                 col.DATA_SCALE,
-                null as COMMENTS,
                 case
                     when col.DATA_TYPE in ('TABLE', 'VARRAY') then 'Y'
                     when exists (

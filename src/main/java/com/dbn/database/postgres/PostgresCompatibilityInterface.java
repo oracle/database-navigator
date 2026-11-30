@@ -41,6 +41,7 @@ import java.util.List;
 import static com.dbn.database.DatabaseFeature.CHANGE_PASSWORD;
 import static com.dbn.database.DatabaseFeature.CONSTRAINT_MANIPULATION;
 import static com.dbn.database.DatabaseFeature.CURRENT_SCHEMA;
+import static com.dbn.database.DatabaseFeature.OBJECT_DESCRIPTIONS;
 import static com.dbn.database.DatabaseFeature.OBJECT_SOURCE_EDITING;
 import static com.dbn.database.DatabaseFeature.READONLY_CONNECTIVITY;
 import static com.dbn.database.DatabaseFeature.SESSION_BROWSING;
@@ -156,6 +157,7 @@ public class PostgresCompatibilityInterface extends DatabaseCompatibilityInterfa
                 SESSION_CURRENT_SQL,
                 UPDATABLE_RESULT_SETS,
                 OBJECT_SOURCE_EDITING,
+                OBJECT_DESCRIPTIONS,
                 TRANSACTIONAL_DDL,
                 CURRENT_SCHEMA,
                 CHANGE_PASSWORD,

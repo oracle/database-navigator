@@ -167,6 +167,15 @@ public interface DatabaseMetadataInterface extends DatabaseInterface {
     ResultSet loadTables(String ownerName, DBNConnection connection) throws SQLException;
 
     /**
+     * Loads the object descriptions of the given owner<br>
+     * Column names of the returned ResultSet
+     *  <li> PARENT_NAME (char)
+     *  <li> CHILD_NAME (char, null for a parent object)
+     *  <li> COMMENTS (char)
+     */
+    ResultSet loadObjectDescriptions(String ownerName, DBNConnection connection) throws SQLException;
+
+    /**
      * Loads the views of the given owner<br>
      * Column names of the returned ResultSet
      *  <li> VIEW_NAME (char)
@@ -226,7 +235,6 @@ public interface DatabaseMetadataInterface extends DatabaseInterface {
      *  <li> VIEW_NAME (char)
      *  <li> VIEW_TYPE_OWNER (char)
      *  <li> VIEW_TYPE (char)
-     *  <li> COMMENTS (char)
      *  <li> ROOT_TABLE_OWNER (char)
      *  <li> ROOT_TABLE_NAME (char)
      *  <li> JSON_COLUMN_NAME (char)

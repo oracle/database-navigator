@@ -87,11 +87,26 @@
         </statement>
     </statement-execution-processor>
 
+    <statement-execution-processor id="object-descriptions">
+        <statement>
+            select c.relname as PARENT_NAME, a.attname as CHILD_NAME, d.description as COMMENTS
+            from pg_catalog.pg_description d
+            join pg_catalog.pg_class c on c.oid = d.objoid
+            join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+            left join pg_catalog.pg_attribute a on a.attrelid = c.oid and a.attnum = d.objsubid
+            where n.nspname = {#0} and d.classoid = 'pg_catalog.pg_class'::regclass
+              and c.relkind in ('r', 'p', 'v', 'm', 'f')
+              and (d.objsubid = 0 or (a.attnum > 0 and not a.attisdropped))
+              and (pg_has_role(c.relowner, 'USAGE') or
+                   (d.objsubid = 0 and has_table_privilege(c.oid, 'SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER')) or
+                   (d.objsubid > 0 and has_column_privilege(c.oid, a.attnum, 'SELECT, INSERT, UPDATE, REFERENCES')))
+        </statement>
+    </statement-execution-processor>
+
     <statement-execution-processor id="tables">
         <statement>
             select
                 TABLE_NAME,
-                null as COMMENTS,
                 'N' as IS_TEMPORARY
             from  INFORMATION_SCHEMA.TABLES
             where
@@ -107,7 +122,6 @@
                 TABLE_NAME as VIEW_NAME,
                 null as VIEW_TYPE_OWNER,
                 null as VIEW_TYPE,
-                null as COMMENTS,
                 case when TABLE_TYPE = 'VIEW' then 'N' else 'Y' end as IS_SYSTEM_VIEW,
                 'N' as IS_EDITIONABLE
             from INFORMATION_SCHEMA.TABLES
@@ -124,7 +138,6 @@
                 matviewname as VIEW_NAME,
                 null as VIEW_TYPE_OWNER,
                 null as VIEW_TYPE,
-                null as COMMENTS,
                 case when schemaname = 'information_schema' or schemaname like 'pg_%' then 'Y' else 'N' end as IS_SYSTEM_VIEW,
                 'N' as IS_EDITIONABLE
             from pg_catalog.pg_matviews
@@ -138,7 +151,6 @@
             select
                 col.COLUMN_NAME,
                 col.ORDINAL_POSITION as "POSITION",
-                null as COMMENTS,
                 replace(col.DATA_TYPE, '"', '') as DATA_TYPE_NAME,
                 null as DECL_TYPE_OWNER,
                 null as DECL_TYPE_PROGRAM,
@@ -194,7 +206,6 @@
             select
                 a.attname as COLUMN_NAME,
                 a.attnum as "POSITION",
-                col_description(a.attrelid, a.attnum) as COMMENTS,
                 replace(format_type(a.atttypid, a.atttypmod), '"', '') as DATA_TYPE_NAME,
                 null as DECL_TYPE_OWNER,
                 null as DECL_TYPE_PROGRAM,
@@ -234,7 +245,6 @@
                 col.COLUMN_NAME,
                 col.TABLE_NAME as DATASET_NAME,
                 col.ORDINAL_POSITION as "POSITION",
-                null as COMMENTS,
                 replace(col.DATA_TYPE, '"', '') as DATA_TYPE_NAME,
                 null as DECL_TYPE_OWNER,
                 null as DECL_TYPE_PROGRAM,
@@ -290,7 +300,6 @@
                 a.attname as COLUMN_NAME,
                 c.relname as DATASET_NAME,
                 a.attnum as "POSITION",
-                col_description(a.attrelid, a.attnum) as COMMENTS,
                 replace(format_type(a.atttypid, a.atttypmod), '"', '') as DATA_TYPE_NAME,
                 null as DECL_TYPE_OWNER,
                 null as DECL_TYPE_PROGRAM,

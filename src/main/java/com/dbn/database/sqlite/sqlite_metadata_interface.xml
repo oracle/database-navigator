@@ -34,8 +34,7 @@
         <statement>
             select
                 NAME as TABLE_NAME,
-                'N' as IS_TEMPORARY,
-                NULL as COMMENTS
+                'N' as IS_TEMPORARY
             from {@0}.SQLITE_MASTER
             where
                 TYPE = 'table'
@@ -50,8 +49,7 @@
                 null as VIEW_TYPE_OWNER,
                 null as VIEW_TYPE,
                 'N' as IS_SYSTEM_VIEW,
-                'N' as IS_EDITIONABLE,
-                NULL as COMMENTS
+                'N' as IS_EDITIONABLE
             from {@0}.SQLITE_MASTER
             where
                 TYPE = 'view'

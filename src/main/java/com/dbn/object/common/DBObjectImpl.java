@@ -74,6 +74,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+import static com.dbn.common.color.Colors.getContextHelpForeground;
 import static com.dbn.common.dispose.Failsafe.nd;
 import static com.dbn.common.util.Unsafe.cast;
 import static com.dbn.object.common.property.DBObjectProperty.DISPOSED;
@@ -83,6 +84,8 @@ import static com.dbn.object.common.property.DBObjectProperty.REFRESHING;
 import static com.dbn.object.common.property.DBObjectProperty.ROOT_OBJECT;
 import static com.dbn.object.common.property.DBObjectProperty.SCHEMA_OBJECT;
 import static com.dbn.object.type.DBObjectType.SCHEMA;
+import static com.intellij.openapi.util.text.StringUtil.escapeXmlEntities;
+import static com.intellij.ui.ColorUtil.toHex;
 import static java.util.Collections.emptyList;
 
 public abstract class DBObjectImpl<M extends DBObjectMetadata> extends DBObjectTreeNodeBase implements DBObject, ToolTipProvider {
@@ -299,6 +302,12 @@ public abstract class DBObjectImpl<M extends DBObjectMetadata> extends DBObjectT
             @Override
             public void buildToolTip() {
                 DBObjectImpl.this.buildToolTip(this);
+                String comments = DBObjectImpl.this.getComments();
+                if (Strings.isEmptyOrSpaces(comments)) return;
+
+                createEmptyRow();
+                String text = escapeXmlEntities(comments).replace("\r\n", "\n").replace("\r", "\n").replace("\n", "<br>");
+                append(true, text, "-1", "#" + toHex(getContextHelpForeground()), false);
             }
         }.getToolTip();
     }
@@ -512,6 +521,7 @@ public abstract class DBObjectImpl<M extends DBObjectMetadata> extends DBObjectT
 
     @Override
     public final void reload() {
+        refreshObjectComments();
         DBObjectListContainer childObjects = getChildObjects();
         if (childObjects == null) return;
 
@@ -520,6 +530,7 @@ public abstract class DBObjectImpl<M extends DBObjectMetadata> extends DBObjectT
 
     @Override
     public final void refresh() {
+        refreshObjectComments();
         Synchronized.on(this, DBObjectImpl.class, object -> {
             if (object.is(REFRESHING)) return;
             try {
@@ -535,10 +546,17 @@ public abstract class DBObjectImpl<M extends DBObjectMetadata> extends DBObjectT
     }
 
     public final void refresh(@NotNull DBObjectType childObjectType) {
+        refreshObjectComments();
         DBObjectList objects = getChildObjectList(childObjectType);
         if (objects == null) return;
 
         objects.refresh();
+    }
+
+    private void refreshObjectComments() {
+        if (!(this instanceof DBSchema || this instanceof com.dbn.object.DBDataset || this instanceof com.dbn.object.DBColumn)) return;
+        DBSchema schema = getSchema();
+        if (schema != null) schema.refreshObjectComments();
     }
 
     /*********************************************************

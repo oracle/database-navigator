@@ -77,7 +77,7 @@ public abstract class DynamicContentResultSetLoader<E extends DynamicContentElem
 
     private final boolean master;
 
-    private DynamicContentResultSetLoader(
+    protected DynamicContentResultSetLoader(
             String identifier,
             @Nullable DynamicContentType<?> parentContentType,
             @NotNull DynamicContentType<?> contentType,
@@ -122,6 +122,12 @@ public abstract class DynamicContentResultSetLoader<E extends DynamicContentElem
 
     public abstract ResultSet createResultSet(DynamicContent<E> dynamicContent, DBNConnection connection) throws SQLException;
     public abstract E createElement(DynamicContent<E> content, M metadata, LoaderCache cache) throws SQLException;
+
+    protected M createMetadata(DynamicContent<E> content, ResultSet resultSet, DBNConnection connection) {
+        return DBObjectMetadataFactory.INSTANCE.create(content.getContentType(), resultSet, connection);
+    }
+
+    protected void contentLoaded(DynamicContent<E> content) { }
 
     private static class DebugInfo {
         private final String id = UUIDs.compact();
@@ -188,8 +194,7 @@ public abstract class DynamicContentResultSetLoader<E extends DynamicContentElem
                 resultSet = createResultSet(content, conn);
                 String identifier = DBNResultSet.getIdentifier(resultSet);
 
-                DynamicContentType<?> contentType = content.getContentType();
-                M metadata = DBObjectMetadataFactory.INSTANCE.create(contentType, resultSet, conn);
+                M metadata = createMetadata(content, resultSet, conn);
 
                 Diagnostics.databaseLag(QUERY);
                 LoaderCache loaderCache = new LoaderCache();
@@ -237,6 +242,7 @@ public abstract class DynamicContentResultSetLoader<E extends DynamicContentElem
             content.checkDisposed();
             content.setElements(list);
             content.set(DynamicContentProperty.MASTER, master);
+            contentLoaded(content);
 
             postLoadContent(content, debugInfo);
 

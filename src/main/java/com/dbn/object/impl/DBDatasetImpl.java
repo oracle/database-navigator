@@ -43,10 +43,14 @@ import static com.dbn.object.type.DBObjectType.DATASET_TRIGGER;
 
 @Getter
 abstract class DBDatasetImpl<M extends DBObjectMetadata> extends DBSchemaObjectImpl<M> implements DBDataset {
-    protected String comments;
-
     DBDatasetImpl(DBSchema parent, M metadata) throws SQLException {
         super(parent, metadata);
+    }
+
+    @Override
+    public String getComments() {
+        DBSchema schema = getSchema();
+        return schema.getObjectDescription(getName(), null);
     }
 
     @Override

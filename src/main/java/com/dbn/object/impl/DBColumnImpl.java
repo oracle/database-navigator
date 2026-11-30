@@ -26,6 +26,7 @@ import com.dbn.object.DBColumn;
 import com.dbn.object.DBConstraint;
 import com.dbn.object.DBDataset;
 import com.dbn.object.DBIndex;
+import com.dbn.object.DBSchema;
 import com.dbn.object.DBTable;
 import com.dbn.object.DBType;
 import com.dbn.object.common.DBObject;
@@ -66,7 +67,6 @@ import static java.util.Collections.emptyList;
 class DBColumnImpl extends DBObjectImpl<DBColumnMetadata> implements DBColumn {
     private DBDataType dataType;
     private short position;
-    private String comments;
 
     DBColumnImpl(@NotNull DBDataset dataset, DBColumnMetadata metadata) throws SQLException {
         super(dataset, metadata);
@@ -83,10 +83,21 @@ class DBColumnImpl extends DBObjectImpl<DBColumnMetadata> implements DBColumn {
         set(NULLABLE, metadata.isNullable());
         set(HIDDEN, metadata.isHidden());
         position = metadata.getPosition();
-        comments = metadata.getComments();
 
         dataType = DBDataType.get(connection, metadata.getDataType());
         return name;
+    }
+
+    @Override
+    public String getComments() {
+        DBDataset dataset = getDataset();
+        if (dataset == null) return null;
+
+        DBSchema schema = dataset.getSchema();
+        String datasetName = dataset.getName();
+        String columnName = getName();
+
+        return schema.getObjectDescription(datasetName, columnName);
     }
 
     @Override

@@ -19,6 +19,8 @@ package com.dbn.object.impl;
 import com.dbn.browser.DatabaseBrowserUtils;
 import com.dbn.browser.model.BrowserTreeNode;
 import com.dbn.browser.ui.HtmlToolTipBuilder;
+import com.dbn.common.dispose.Disposer;
+import com.dbn.common.dispose.Sticky;
 import com.dbn.common.icon.Icons;
 import com.dbn.common.latent.Latent;
 import com.dbn.common.load.ProgressMonitor;
@@ -61,6 +63,7 @@ import com.dbn.object.DBView;
 import com.dbn.object.common.DBObject;
 import com.dbn.object.common.DBRootObjectImpl;
 import com.dbn.object.common.DBSchemaObject;
+import com.dbn.object.description.DBObjectDescriptionCache;
 import com.dbn.object.common.list.DBObjectList;
 import com.dbn.object.common.list.DBObjectListContainer;
 import com.dbn.object.common.list.DBObjectListVisitor;
@@ -85,6 +88,7 @@ import static com.dbn.common.dispose.Failsafe.nd;
 import static com.dbn.common.util.Commons.coalesce;
 import static com.dbn.common.util.Commons.nvl;
 import static com.dbn.common.util.Unsafe.cast;
+import static com.dbn.database.DatabaseFeature.OBJECT_DESCRIPTIONS;
 import static com.dbn.object.common.property.DBObjectProperty.DEBUGGABLE;
 import static com.dbn.object.common.property.DBObjectProperty.EMPTY_SCHEMA;
 import static com.dbn.object.common.property.DBObjectProperty.INVALIDABLE;
@@ -141,11 +145,32 @@ import static com.dbn.object.type.DBObjectType.TYPE_PROCEDURE;
 import static com.dbn.object.type.DBObjectType.VIEW;
 
 class DBSchemaImpl extends DBRootObjectImpl<DBSchemaMetadata> implements DBSchema {
+    @Sticky
+    private final DBObjectDescriptionCache descriptions = new DBObjectDescriptionCache(this);
     private Latent<List<DBColumn>> primaryKeyColumns;
     private Latent<List<DBColumn>> foreignKeyColumns;
 
     DBSchemaImpl(ConnectionHandler connection, DBSchemaMetadata metadata) throws SQLException {
         super(connection, metadata);
+    }
+
+    @Override
+    public String getObjectDescription(String parentName, String childName) {
+        if (isDisposed()) return null;
+        if (!OBJECT_DESCRIPTIONS.isSupported(this)) return  null;
+
+        return descriptions.getDescription(parentName, childName);
+    }
+
+    @Override
+    public void refreshObjectComments() {
+        if (!isDisposed()) descriptions.invalidate();
+    }
+
+    @Override
+    public void disposeInner() {
+        Disposer.dispose(descriptions);
+        super.disposeInner();
     }
 
     @Override

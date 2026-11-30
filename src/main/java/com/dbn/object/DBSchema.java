@@ -27,6 +27,9 @@ import java.util.List;
 import java.util.Set;
 
 public interface DBSchema extends DBRootObject, com.dbn.api.object.DBSchema {
+    String getObjectDescription(String parentName, String childName);
+    void refreshObjectComments();
+
     boolean isPublicSchema();
     boolean isUserSchema();
     boolean isSystemSchema();

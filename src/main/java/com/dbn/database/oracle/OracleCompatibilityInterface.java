@@ -88,6 +88,7 @@ import static com.dbn.database.DatabaseFeature.OBJECT_DEPENDENCIES;
 import static com.dbn.database.DatabaseFeature.OBJECT_DISABLING;
 import static com.dbn.database.DatabaseFeature.OBJECT_INVALIDATION;
 import static com.dbn.database.DatabaseFeature.OBJECT_REPLACING;
+import static com.dbn.database.DatabaseFeature.OBJECT_DESCRIPTIONS;
 import static com.dbn.database.DatabaseFeature.OBJECT_SOURCE_EDITING;
 import static com.dbn.database.DatabaseFeature.READONLY_CONNECTIVITY;
 import static com.dbn.database.DatabaseFeature.SCHEDULER_JOBS;
@@ -290,6 +291,7 @@ public class OracleCompatibilityInterface extends DatabaseCompatibilityInterface
                 OBJECT_DISABLING,
                 OBJECT_CHANGE_MONITORING,
                 OBJECT_SOURCE_EDITING,
+                OBJECT_DESCRIPTIONS,
                 AUTHID_METHOD_EXECUTION,
                 FUNCTION_OUT_ARGUMENTS,
                 DEBUGGING,

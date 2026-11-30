@@ -35,6 +35,7 @@ import static com.dbn.nls.NlsResources.txt;
 public enum DatabaseFeature {
     OBJECT_REPLACING(txt("app.database.const.DatabaseFeature_OBJECT_REPLACING")),
     OBJECT_DEPENDENCIES(txt("app.database.const.DatabaseFeature_OBJECT_DEPENDENCIES")),
+    OBJECT_DESCRIPTIONS(txt("app.database.const.DatabaseFeature_OBJECT_DESCRIPTIONS")),
     OBJECT_DDL_EXTRACTION(txt("app.database.const.DatabaseFeature_OBJECT_DDL_EXTRACTION")),
     OBJECT_INVALIDATION(txt("app.database.const.DatabaseFeature_OBJECT_INVALIDATION")),
     OBJECT_DISABLING(txt("app.database.const.DatabaseFeature_OBJECT_DISABLING")),

@@ -115,6 +115,10 @@ class DBObjectBundleMonitor implements ObjectChangeListener {
         DBSchema schema = objectBundle.getSchema(ownerId.id());
         if (schema == null) return;
 
+        if (action.isOneOf(CREATE, UPDATE, DELETE, RENAME, UNSPECIFIED)) {
+            schema.refreshObjectComments();
+        }
+
         if (action.isOneOf(CREATE, DELETE, RENAME, UNSPECIFIED)) {
             refreshSchemaObjects(schema, objectType);
         }
