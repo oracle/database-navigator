@@ -112,6 +112,7 @@ import static com.dbn.database.common.DatabaseContentLimits.checkSourceLineCount
 import static com.dbn.database.common.DatabaseContentLimits.checkSourceTextLength;
 import static com.dbn.diagnostics.Diagnostics.conditionallyLog;
 import static com.dbn.nls.NlsResources.txt;
+import static com.dbn.object.event.ObjectChangeAction.COMMENT;
 import static com.dbn.object.type.DBObjectType.DATASOURCE_CONFIG;
 import static com.dbn.object.type.DBObjectType.JAVA_CLASS;
 import static com.dbn.object.type.DBObjectType.JAVA_RESOURCE;
@@ -144,6 +145,8 @@ public class SourceCodeManager extends ProjectComponentBase implements Persisten
 
     private ObjectChangeListener createObjectChangeListener() {
         return e -> {
+            if (e.matches(COMMENT)) return;
+
             DBObject object = e.getObject();
             if (object == null) return;
 

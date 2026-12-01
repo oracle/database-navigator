@@ -29,6 +29,7 @@ import com.dbn.object.type.DBObjectType;
 import lombok.extern.slf4j.Slf4j;
 
 import static com.dbn.common.dispose.Failsafe.nn;
+import static com.dbn.object.event.ObjectChangeAction.COMMENT;
 import static com.dbn.object.event.ObjectChangeAction.CREATE;
 import static com.dbn.object.event.ObjectChangeAction.DELETE;
 import static com.dbn.object.event.ObjectChangeAction.DISABLE;
@@ -50,6 +51,8 @@ class DBObjectBundleMonitor implements ObjectChangeListener {
 
     @Override
     public void objectsChanged(ObjectChangeEvent event) {
+        if (event.matches(COMMENT)) return;
+
         ConnectionId connectionId = getConnectionId();
         if (!event.matches(connectionId)) return;
 

@@ -288,6 +288,7 @@
         <projectService serviceImplementation="com.dbn.connection.console.DatabaseConsoleManager"/>
         <projectService serviceImplementation="com.dbn.oci.config.OciConfigManager"/>
         <projectService serviceImplementation="com.dbn.object.management.DatabaseObjectManager"/>
+        <projectService serviceImplementation="com.dbn.object.comment.DatabaseObjectCommentManager"/>
         <projectService serviceInterface="com.dbn.object.management.ObjectManagementService" serviceImplementation="com.dbn.object.management.ObjectManagementServiceImpl"/>
 
         <fileIconPatcher implementation="com.dbn.vfs.DBFileIconPatcher"/>

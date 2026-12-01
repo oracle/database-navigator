@@ -33,6 +33,7 @@ import com.dbn.common.ui.util.Cursors;
 import com.dbn.common.ui.util.Mouse;
 import com.dbn.common.ui.util.UserInterface;
 import com.dbn.object.common.DBObject;
+import com.dbn.object.event.ObjectChangeListener;
 import com.dbn.object.lookup.DBObjectRef;
 import com.dbn.object.properties.DBObjectCommentProperty;
 import com.dbn.object.properties.DBObjectPropertiesProvider;
@@ -59,6 +60,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static com.dbn.common.util.Strings.isEmptyOrSpaces;
 import static com.dbn.nls.NlsResources.txt;
+import static com.dbn.object.event.ObjectChangeAction.COMMENT;
 
 public class ObjectPropertiesForm extends DBNFormBase {
     private JPanel mainPanel;
@@ -90,6 +92,23 @@ public class ObjectPropertiesForm extends DBNFormBase {
         Project project = ensureProject();
         ProjectEvents.subscribe(project, this, BrowserTreeEventListener.TOPIC, browserTreeEventListener());
         ProjectEvents.subscribe(project, this, EnvironmentManagerListener.TOPIC, environmentManagerListener());
+        ProjectEvents.subscribe(project, this, ObjectChangeListener.TOPIC, objectChangeListener());
+    }
+
+    private @NotNull ObjectChangeListener objectChangeListener() {
+        return event -> {
+            if (!event.matches(COMMENT)) return;
+
+            DBObject changedObject = event.getObject();
+            if (changedObject == null) return;
+
+            DBObjectRef<?> changedRef = DBObjectRef.of(changedObject);
+            dispatch(() -> {
+                if (isDisposed()) return;
+                if (!Objects.equals(object, changedRef)) return;
+                updateObject(changedObject);
+            });
+        };
     }
 
     private MouseListener closeMouseListener() {
@@ -150,6 +169,10 @@ public class ObjectPropertiesForm extends DBNFormBase {
         if (Objects.equals(objectRef, this.object)) return;
 
         this.object = objectRef;
+        updateObject(object);
+    }
+
+    private void updateObject(@Nullable DBObject object) {
         long version = selectionVersion.incrementAndGet();
         PooledThread previous = refreshHandle.get();
         if (previous != null) previous.cancel();

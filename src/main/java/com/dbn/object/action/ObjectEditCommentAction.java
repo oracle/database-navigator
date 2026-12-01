@@ -17,31 +17,15 @@
 package com.dbn.object.action;
 
 import com.dbn.common.icon.Icons;
-import com.dbn.common.thread.Background;
-import com.dbn.common.util.Dialogs;
-import com.dbn.database.interfaces.DatabaseInterfaceInvoker;
-import com.dbn.diagnostics.Diagnostics;
-import com.dbn.object.DBColumn;
-import com.dbn.object.DBDataset;
-import com.dbn.object.DBSchema;
+import com.dbn.object.comment.DatabaseObjectCommentManager;
 import com.dbn.object.common.DBObject;
-import com.dbn.object.lookup.DBObjectRef;
-import com.dbn.object.management.ui.ObjectCommentDialog;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.Presentation;
 import com.intellij.openapi.project.Project;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Objects;
-
-import static com.dbn.common.Priority.HIGHEST;
-import static com.dbn.common.dispose.Checks.isNotValid;
-import static com.dbn.common.util.Messages.showErrorDialog;
-import static com.dbn.database.DatabaseFeature.OBJECT_COMMENT_EDITING;
 import static com.dbn.nls.NlsResources.txt;
-import static com.dbn.object.common.property.DBObjectProperty.READONLY;
-import static com.dbn.object.common.property.DBObjectProperty.SYSTEM_OBJECT;
 
 public class ObjectEditCommentAction extends AnObjectAction<DBObject> {
     public ObjectEditCommentAction(DBObject object) {
@@ -49,11 +33,7 @@ public class ObjectEditCommentAction extends AnObjectAction<DBObject> {
     }
 
     public static boolean isSupported(@Nullable DBObject object) {
-        if (isNotValid(object)) return false;
-        if (!OBJECT_COMMENT_EDITING.isSupported(object)) return false;
-        if (object.is(READONLY) || object.is(SYSTEM_OBJECT)) return false;
-        DBSchema schema = object.getSchema();
-        return schema != null && !schema.isSystemSchema() && !schema.isPublicSchema();
+        return DatabaseObjectCommentManager.isSupported(object);
     }
 
     @Override
@@ -65,43 +45,7 @@ public class ObjectEditCommentAction extends AnObjectAction<DBObject> {
 
     @Override
     protected void actionPerformed(@NotNull AnActionEvent e, @NotNull Project project, @NotNull DBObject object) {
-        if (!isSupported(object)) return;
-        DBObjectRef<DBObject> objectRef = DBObjectRef.of(object);
-        Background.run(() -> {
-            DBObject target = objectRef.get();
-            if (!isSupported(target)) return;
-            if (!target.getSchema().loadObjectComments()) {
-                showErrorDialog(project, txt("msg.objects.title.EditComment"), txt("msg.objects.error.CommentLoadFailed"));
-                return;
-            }
-            String original = target.getComments();
-            if (!isSupported(target)) return;
-            Dialogs.show(() -> new ObjectCommentDialog(target, original), Dialogs.whenOk(dialog -> {
-                String value = dialog.getComment();
-                String comment = value.isEmpty() ? null : value;
-                if (Objects.equals(original, comment)) return;
-                saveComment(objectRef, comment);
-            }));
-        });
-    }
-
-    private static void saveComment(DBObjectRef<DBObject> objectRef, @Nullable String comment) {
-        Background.run(() -> {
-            DBObject object = objectRef.get();
-            if (!isSupported(object)) return;
-            DBDataset dataset = object instanceof DBColumn column ? column.getDataset() : (DBDataset) object;
-            String columnName = object instanceof DBColumn ? object.getName() : null;
-            DBSchema schema = dataset.getSchema();
-            Project project = object.getProject();
-            try {
-                DatabaseInterfaceInvoker.execute(HIGHEST, null, null, project, object.getConnectionId(), schema.getSchemaId(), connection ->
-                        object.getConnection().getDataDefinitionInterface().updateComment(dataset.getObjectType().getTypeId(),
-                                schema.getName(), dataset.getName(), columnName, comment, connection));
-                schema.refreshObjectComments();
-            } catch (Exception exception) {
-                Diagnostics.conditionallyLog(exception);
-                showErrorDialog(project, txt("msg.objects.title.EditComment"), txt("msg.objects.error.CommentSaveFailed"), exception);
-            }
-        });
+        DatabaseObjectCommentManager commentManager = DatabaseObjectCommentManager.getInstance(project);
+        commentManager.editComment(object);
     }
 }

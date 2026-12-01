@@ -33,6 +33,7 @@ public enum ObjectChangeAction implements Constant<ObjectChangeAction> {
     LOCK,
     UNLOCK,
     REFRESH,
+    COMMENT,
 
     UNSPECIFIED, // unspecified change
 }
