@@ -18,6 +18,7 @@ package com.dbn.object.properties.impl;
 
 import com.dbn.object.common.DBObject;
 import com.dbn.object.common.extension.DBObjectExtensionPointBase;
+import com.dbn.object.lookup.DBObjectRef;
 import com.dbn.object.properties.ConnectionPresentableProperty;
 import com.dbn.object.properties.DBObjectPresentableProperty;
 import com.dbn.object.properties.DBObjectPropertiesProvider;
@@ -43,6 +44,18 @@ public class DBGenericObjectPropertiesProvider<T extends DBObject> extends DBObj
         while (parent != null) {
             properties.add(new DBObjectPresentableProperty(parent));
             parent = parent.getParentObject();
+        }
+        properties.add(new ConnectionPresentableProperty(object.getConnection()));
+        return properties;
+    }
+
+    @Override
+    public List<DBObjectProperty> getQuickProperties(T object) {
+        List<DBObjectProperty> properties = new ArrayList<>();
+        DBObjectRef<?> parent = object.ref().getParentRef();
+        while (parent != null) {
+            properties.add(DBObjectPresentableProperty.fromRef(parent));
+            parent = parent.getParentRef();
         }
         properties.add(new ConnectionPresentableProperty(object.getConnection()));
 

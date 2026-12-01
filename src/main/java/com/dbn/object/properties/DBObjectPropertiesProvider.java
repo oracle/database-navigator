@@ -30,6 +30,11 @@ import java.util.List;
 public interface DBObjectPropertiesProvider<T extends DBObject> extends DBObjectExtensionPoint {
     ExtensionPointName<DBObjectPropertiesProvider> EP = ExtensionPointName.create("com.dbn.objectPropertiesProvider");
 
+    /** Returns properties that can be read without loading database metadata. */
+    default List<DBObjectProperty> getQuickProperties(T object) {
+        return List.of();
+    }
+
     /**
      * Returns a list of presentable properties for the given object
      * @param object the object to prepare properties for

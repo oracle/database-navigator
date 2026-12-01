@@ -307,7 +307,7 @@ public abstract class DBObjectImpl<M extends DBObjectMetadata> extends DBObjectT
 
                 createEmptyRow();
                 String text = escapeXmlEntities(comments).replace("\r\n", "\n").replace("\r", "\n").replace("\n", "<br>");
-                append(true, text, "-1", "#" + toHex(getContextHelpForeground()), false);
+                append(true, text, null, "#" + toHex(getContextHelpForeground()), false);
             }
         }.getToolTip();
     }

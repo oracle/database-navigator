@@ -32,13 +32,26 @@ import static com.dbn.nls.NlsResources.txt;
 public class DBObjectPresentableProperty extends DBObjectPropertyBase {
     private final DBObjectRef<?> object;
     private final boolean qualified;
+    private final boolean quick;
     private final String name;
 
 
     public DBObjectPresentableProperty(String name, @Nullable DBObject object, boolean qualified) {
         this.object = DBObjectRef.of(object);
         this.qualified = qualified;
+        this.quick = false;
         this.name = name;
+    }
+
+    private DBObjectPresentableProperty(DBObjectRef<?> object) {
+        this.object = object;
+        this.qualified = false;
+        this.quick = true;
+        this.name = null;
+    }
+
+    public static DBObjectPresentableProperty fromRef(DBObjectRef<?> object) {
+        return new DBObjectPresentableProperty(object);
     }
 
     public DBObjectPresentableProperty(DBObject object) {
@@ -62,6 +75,8 @@ public class DBObjectPresentableProperty extends DBObjectPropertyBase {
     @Override
     public Icon getIcon() {
         if (object == null) return null;
+
+        if (quick) return object.getObjectType().getIcon();
 
         DBObject object = this.object.get();
         return object == null ? null : object.getIcon();

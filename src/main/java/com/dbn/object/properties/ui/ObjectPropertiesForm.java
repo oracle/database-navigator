@@ -38,12 +38,14 @@ import com.dbn.object.properties.DBObjectCommentProperty;
 import com.dbn.object.properties.DBObjectPropertiesProvider;
 import com.dbn.object.properties.DBObjectPropertiesProviderCache;
 import com.dbn.object.properties.DBObjectProperty;
+import com.dbn.object.properties.LoadedPresentableProperty;
 import com.dbn.object.type.DBObjectType;
 import com.dbn.common.ui.util.Tooltips;
 import com.intellij.openapi.project.Project;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import javax.swing.Icon;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -52,6 +54,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static com.dbn.common.util.Strings.isEmptyOrSpaces;
@@ -68,6 +71,7 @@ public class ObjectPropertiesForm extends DBNFormBase {
     private DBObjectRef<?> object;
 
     private final AtomicReference<PooledThread> refreshHandle = new AtomicReference<>();
+    private final AtomicLong selectionVersion = new AtomicLong();
     private final ObjectPropertiesTable objectPropertiesTable;
 
     public ObjectPropertiesForm(DBNForm parent) {
@@ -142,43 +146,57 @@ public class ObjectPropertiesForm extends DBNFormBase {
     }
 
     public void setObject(@Nullable DBObject object) {
-        DBObject localObject = getObject();
-        if (Objects.equals(object, localObject)) return;
+        DBObjectRef<?> objectRef = object == null ? null : DBObjectRef.of(object);
+        if (Objects.equals(objectRef, this.object)) return;
 
-        this.object = object == null ? null : DBObjectRef.of(object);
-        Background.run(refreshHandle, () -> {
+        this.object = objectRef;
+        long version = selectionVersion.incrementAndGet();
+        PooledThread previous = refreshHandle.get();
+        if (previous != null) previous.cancel();
 
-            ObjectPropertiesTableModel tableModel = object == null ?
-                    new ObjectPropertiesTableModel() :
-                    new ObjectPropertiesTableModel(getObjectProperties(object));
-            Disposer.register(ObjectPropertiesForm.this, tableModel);
+        dispatch(() -> {
+            if (isDisposed()) return;
+            if (version != selectionVersion.get()) return;
 
-            dispatch(() -> {
-                if (isDisposed() || !Objects.equals(object, getObject())) {
-                    Disposer.dispose(tableModel);
-                    return;
-                }
-                if (object == null) {
-                    objectTypeLabel.setText(txt("app.object.label.ObjectProperties"));
-                    objectLabel.setText(txt("app.object.label.NoObjectSelected"));
-                    objectLabel.setIcon(null);
-                    UserInterface.setBackgroundRecursive(headerPanel, EnvironmentType.DEFAULT.getColor());
-                } else {
-                    objectLabel.setText(object.getName());
-                    objectLabel.setIcon(object.getIcon());
-                    objectTypeLabel.setText(object.getObjectType().getTitleCasedName() + ":");
-                    UserInterface.setBackgroundRecursive(headerPanel, object.getEnvironmentType().getColor());
-                }
+            if (object == null) {
+                objectTypeLabel.setText(txt("app.object.label.ObjectProperties"));
+                objectLabel.setText(txt("app.object.label.NoObjectSelected"));
+                objectLabel.setIcon(null);
+                UserInterface.setBackgroundRecursive(headerPanel, EnvironmentType.DEFAULT.getColor());
+                setProperties(Collections.emptyList());
+                return;
+            }
 
-                ObjectPropertiesTableModel oldTableModel = (ObjectPropertiesTableModel) objectPropertiesTable.getModel();
-                objectPropertiesTable.setModel(tableModel);
-                objectPropertiesTable.adjustColumnWidths();
-                objectPropertiesTable.revalidate();
+            objectLabel.setText(object.getName());
+            objectLabel.setIcon(object.getObjectType().getIcon());
+            objectTypeLabel.setText(object.getObjectType().getTitleCasedName() + ":");
+            UserInterface.setBackgroundRecursive(headerPanel, object.getEnvironmentType().getColor());
+            DBObjectPropertiesProvider<DBObject> provider = DBObjectPropertiesProviderCache.get(object.getObjectType());
+            setProperties(provider == null ? Collections.emptyList() : provider.getQuickProperties(object));
 
-                UserInterface.repaint(mainPanel);
-                Disposer.dispose(oldTableModel);
+            Background.run(refreshHandle, () -> {
+                List<DBObjectProperty> properties = getObjectProperties(object);
+                Icon icon = object.getIcon();
+                dispatch(() -> {
+                    if (isDisposed()) return;
+                    if (version != selectionVersion.get()) return;
+
+                    objectLabel.setIcon(icon);
+                    setProperties(properties);
+                });
             });
         });
+    }
+
+    private void setProperties(List<DBObjectProperty> properties) {
+        ObjectPropertiesTableModel tableModel = new ObjectPropertiesTableModel(properties);
+        Disposer.register(this, tableModel);
+        ObjectPropertiesTableModel oldTableModel = (ObjectPropertiesTableModel) objectPropertiesTable.getModel();
+        objectPropertiesTable.setModel(tableModel);
+        objectPropertiesTable.adjustColumnWidths();
+        objectPropertiesTable.revalidate();
+        UserInterface.repaint(mainPanel);
+        Disposer.dispose(oldTableModel);
     }
 
     private List<DBObjectProperty> getObjectProperties(DBObject object) {
@@ -186,7 +204,10 @@ public class ObjectPropertiesForm extends DBNFormBase {
         DBObjectPropertiesProvider<DBObject> propertiesProvider = DBObjectPropertiesProviderCache.get(objectType);
         if (propertiesProvider == null) return Collections.emptyList();
 
-        List<DBObjectProperty> properties = new ArrayList<>(propertiesProvider.getProperties(object));
+        List<DBObjectProperty> properties = new ArrayList<>();
+        for (DBObjectProperty property : propertiesProvider.getProperties(object)) {
+            properties.add(property instanceof DBObjectCommentProperty ? property : new LoadedPresentableProperty(property));
+        }
         String comment = object.getComments();
         if (!isEmptyOrSpaces(comment)) {
             properties.add(new DBObjectCommentProperty(comment));

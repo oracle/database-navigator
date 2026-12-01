@@ -21,6 +21,7 @@ import com.dbn.common.icon.Icons;
 import com.dbn.common.ui.table.DBNTableHeaderRenderer;
 import com.dbn.common.ui.util.Borders;
 import com.dbn.common.ui.util.Cursors;
+import com.dbn.common.util.Strings;
 import com.dbn.data.grid.options.DataGridSettings;
 import com.dbn.data.sorting.SortDirection;
 import com.dbn.data.sorting.SortingInstruction;
@@ -35,6 +36,7 @@ import javax.swing.Icon;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTable;
+import javax.swing.UIManager;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FontMetrics;
@@ -42,8 +44,12 @@ import java.awt.FontMetrics;
 import static com.dbn.common.dispose.Failsafe.guarded;
 import static com.dbn.common.ui.util.Tooltips.escapeHtml;
 import static com.dbn.common.ui.util.Tooltips.setHtmlToolTipText;
+import static com.intellij.openapi.util.text.StringUtil.escapeXmlEntities;
+import static com.intellij.ui.ColorUtil.toHex;
 
 public class DatasetEditorTableHeaderRenderer extends DBNTableHeaderRenderer {
+    private static final int COMMENT_TOOLTIP_WIDTH = 400;
+
     private JPanel mainPanel;
     private JLabel nameLabel;
     private JLabel sortingLabel;
@@ -128,6 +134,18 @@ public class DatasetEditorTableHeaderRenderer extends DBNTableHeaderRenderer {
 
                 if (!attributes.isEmpty()) {
                     toolTipText += "<br>" + attributes + "";
+                }
+
+                String comments = column.getComments();
+                if (!Strings.isEmptyOrSpaces(comments)) {
+                    String text = escapeXmlEntities(comments).replace("\r\n", "\n").replace("\r", "\n").replace("\n", "<br>");
+                    FontMetrics metrics = mainPanel.getFontMetrics(UIManager.getFont("ToolTip.font"));
+                    boolean wrap = comments.lines().anyMatch(line -> metrics.stringWidth(line) > COMMENT_TOOLTIP_WIDTH);
+                    String commentHtml = "<font color='#" + toHex(Colors.getContextHelpForeground()) + "'>" + text + "</font>";
+                    if (wrap) {
+                        commentHtml = "<table width='" + COMMENT_TOOLTIP_WIDTH + "' cellspacing='0' cellpadding='0'><tr><td>" + commentHtml + "</td></tr></table>";
+                    }
+                    toolTipText += "<br><br>" + commentHtml;
                 }
 
                 setHtmlToolTipText(mainPanel, toolTipText);
