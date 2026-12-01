@@ -38,7 +38,7 @@ import java.util.Objects;
 import static com.dbn.common.Priority.HIGHEST;
 import static com.dbn.common.dispose.Checks.isNotValid;
 import static com.dbn.common.util.Messages.showErrorDialog;
-import static com.dbn.database.DatabaseFeature.OBJECT_DESCRIPTION_EDITING;
+import static com.dbn.database.DatabaseFeature.OBJECT_COMMENT_EDITING;
 import static com.dbn.nls.NlsResources.txt;
 import static com.dbn.object.common.property.DBObjectProperty.READONLY;
 import static com.dbn.object.common.property.DBObjectProperty.SYSTEM_OBJECT;
@@ -50,7 +50,7 @@ public class ObjectEditCommentAction extends AnObjectAction<DBObject> {
 
     public static boolean isSupported(@Nullable DBObject object) {
         if (isNotValid(object)) return false;
-        if (!OBJECT_DESCRIPTION_EDITING.isSupported(object)) return false;
+        if (!OBJECT_COMMENT_EDITING.isSupported(object)) return false;
         if (object.is(READONLY) || object.is(SYSTEM_OBJECT)) return false;
         DBSchema schema = object.getSchema();
         return schema != null && !schema.isSystemSchema() && !schema.isPublicSchema();
@@ -70,7 +70,7 @@ public class ObjectEditCommentAction extends AnObjectAction<DBObject> {
         Background.run(() -> {
             DBObject target = objectRef.get();
             if (!isSupported(target)) return;
-            if (!target.getSchema().loadObjectDescriptions()) {
+            if (!target.getSchema().loadObjectComments()) {
                 showErrorDialog(project, txt("msg.objects.title.EditComment"), txt("msg.objects.error.CommentLoadFailed"));
                 return;
             }

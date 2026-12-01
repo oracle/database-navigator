@@ -41,7 +41,7 @@ import java.util.List;
 import static com.dbn.database.DatabaseFeature.CHANGE_PASSWORD;
 import static com.dbn.database.DatabaseFeature.CONSTRAINT_MANIPULATION;
 import static com.dbn.database.DatabaseFeature.CURRENT_SCHEMA;
-import static com.dbn.database.DatabaseFeature.OBJECT_DESCRIPTIONS;
+import static com.dbn.database.DatabaseFeature.OBJECT_COMMENTS;
 import static com.dbn.database.DatabaseFeature.OBJECT_SOURCE_EDITING;
 import static com.dbn.database.DatabaseFeature.READONLY_CONNECTIVITY;
 import static com.dbn.database.DatabaseFeature.SESSION_BROWSING;
@@ -152,7 +152,7 @@ public class PostgresCompatibilityInterface extends DatabaseCompatibilityInterfa
     @Override
     public boolean supportsFeature(DatabaseFeature feature, DatabaseObjectTypeId objectTypeId) {
         if (!super.supportsFeature(feature, objectTypeId)) return false;
-        if (feature == DatabaseFeature.OBJECT_DESCRIPTION_EDITING) {
+        if (feature == DatabaseFeature.OBJECT_COMMENT_EDITING) {
             return objectTypeId.isOneOf(DatabaseObjectTypeId.TABLE, DatabaseObjectTypeId.VIEW, DatabaseObjectTypeId.COLUMN);
         }
         return true;
@@ -166,8 +166,8 @@ public class PostgresCompatibilityInterface extends DatabaseCompatibilityInterfa
                 SESSION_CURRENT_SQL,
                 UPDATABLE_RESULT_SETS,
                 OBJECT_SOURCE_EDITING,
-                OBJECT_DESCRIPTIONS,
-                DatabaseFeature.OBJECT_DESCRIPTION_EDITING,
+                OBJECT_COMMENTS,
+                DatabaseFeature.OBJECT_COMMENT_EDITING,
                 TRANSACTIONAL_DDL,
                 CURRENT_SCHEMA,
                 CHANGE_PASSWORD,

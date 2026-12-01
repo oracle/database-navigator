@@ -97,7 +97,7 @@ class DBColumnImpl extends DBObjectImpl<DBColumnMetadata> implements DBColumn {
         String datasetName = dataset.getName();
         String columnName = getName();
 
-        return schema.getObjectDescription(datasetName, columnName);
+        return schema.getObjectComment(datasetName, columnName);
     }
 
     @Override

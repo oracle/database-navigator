@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.dbn.object.description;
+package com.dbn.object.comment;
 
 import com.dbn.common.content.dependency.BasicDependencyAdapter;
 import lombok.Getter;
@@ -24,7 +24,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 @Getter
 @Setter
-class DBObjectDescriptionDependencyAdapter extends BasicDependencyAdapter {
+class DBObjectCommentDependencyAdapter extends BasicDependencyAdapter {
     private final AtomicLong current = new AtomicLong();
     private volatile long version;
 

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.dbn.object.description;
+package com.dbn.object.comment;
 
 import com.dbn.common.content.DynamicContentElement;
 import com.dbn.common.content.DynamicContentType;
@@ -23,11 +23,11 @@ import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
 @Getter
-public class DBObjectDescription extends StatefulDisposableBase implements DynamicContentElement {
+public class DBObjectComment extends StatefulDisposableBase implements DynamicContentElement {
     private final Key key;
     private final String comment;
 
-    DBObjectDescription(Key key, String comment) {
+    DBObjectComment(Key key, String comment) {
         this.key = key;
         this.comment = comment;
     }
@@ -39,19 +39,19 @@ public class DBObjectDescription extends StatefulDisposableBase implements Dynam
 
     @Override
     public DynamicContentType getDynamicContentType() {
-        return Type.DESCRIPTION;
+        return Type.COMMENT;
     }
 
     @Override
     public int compareTo(@NotNull Object other) {
-        return getName().compareTo(((DBObjectDescription) other).getName());
+        return getName().compareTo(((DBObjectComment) other).getName());
     }
 
     @Override
     public void disposeInner() {
     }
 
-    public enum Type implements DynamicContentType<Type> { DESCRIPTION }
+    public enum Type implements DynamicContentType<Type> { COMMENT }
 
     record Key(String parentName, String childName) { }
 }

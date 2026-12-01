@@ -50,7 +50,7 @@ abstract class DBDatasetImpl<M extends DBObjectMetadata> extends DBSchemaObjectI
     @Override
     public String getComments() {
         DBSchema schema = getSchema();
-        return schema.getObjectDescription(getName(), null);
+        return schema.getObjectComment(getName(), null);
     }
 
     @Override

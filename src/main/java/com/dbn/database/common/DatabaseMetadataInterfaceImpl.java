@@ -125,8 +125,8 @@ public abstract class DatabaseMetadataInterfaceImpl extends DatabaseInterfaceBas
     }
 
     @Override
-    public ResultSet loadObjectDescriptions(String ownerName, DBNConnection connection) throws SQLException {
-        return executeQuery(connection, "object-descriptions", ownerName);
+    public ResultSet loadObjectComments(String ownerName, DBNConnection connection) throws SQLException {
+        return executeQuery(connection, "object-comments", ownerName);
     }
 
     @Override

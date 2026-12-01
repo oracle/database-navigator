@@ -88,7 +88,7 @@ import static com.dbn.database.DatabaseFeature.OBJECT_DEPENDENCIES;
 import static com.dbn.database.DatabaseFeature.OBJECT_DISABLING;
 import static com.dbn.database.DatabaseFeature.OBJECT_INVALIDATION;
 import static com.dbn.database.DatabaseFeature.OBJECT_REPLACING;
-import static com.dbn.database.DatabaseFeature.OBJECT_DESCRIPTIONS;
+import static com.dbn.database.DatabaseFeature.OBJECT_COMMENTS;
 import static com.dbn.database.DatabaseFeature.OBJECT_SOURCE_EDITING;
 import static com.dbn.database.DatabaseFeature.READONLY_CONNECTIVITY;
 import static com.dbn.database.DatabaseFeature.SCHEDULER_JOBS;
@@ -291,8 +291,8 @@ public class OracleCompatibilityInterface extends DatabaseCompatibilityInterface
                 OBJECT_DISABLING,
                 OBJECT_CHANGE_MONITORING,
                 OBJECT_SOURCE_EDITING,
-                OBJECT_DESCRIPTIONS,
-                DatabaseFeature.OBJECT_DESCRIPTION_EDITING,
+                OBJECT_COMMENTS,
+                DatabaseFeature.OBJECT_COMMENT_EDITING,
                 AUTHID_METHOD_EXECUTION,
                 FUNCTION_OUT_ARGUMENTS,
                 DEBUGGING,
@@ -329,7 +329,7 @@ public class OracleCompatibilityInterface extends DatabaseCompatibilityInterface
     public boolean supportsFeature(DatabaseFeature feature, DatabaseObjectTypeId objectTypeId) {
         if (!super.supportsFeature(feature, objectTypeId)) return false;
 
-        if (feature == DatabaseFeature.OBJECT_DESCRIPTION_EDITING) {
+        if (feature == DatabaseFeature.OBJECT_COMMENT_EDITING) {
             return objectTypeId.isOneOf(DatabaseObjectTypeId.TABLE, DatabaseObjectTypeId.VIEW, DatabaseObjectTypeId.COLUMN);
         }
 

@@ -54,6 +54,7 @@ import static com.dbn.common.util.Commons.nvl;
 import static com.dbn.common.util.Strings.isNotEmpty;
 import static com.dbn.connection.AuthenticationType.USER;
 import static com.dbn.connection.AuthenticationType.USER_PASSWORD;
+import static com.dbn.database.DatabaseFeature.OBJECT_COMMENT_EDITING;
 import static com.dbn.diagnostics.Diagnostics.conditionallyLog;
 
 @Slf4j
@@ -90,7 +91,7 @@ public abstract class DatabaseCompatibilityInterfaceImpl implements DatabaseComp
     @Override
     public boolean supportsFeature(DatabaseFeature feature, DBObject object) {
         if (!supportsFeature(feature, object.getObjectType().getTypeId())) return false;
-        if (feature == DatabaseFeature.OBJECT_DESCRIPTION_EDITING && object instanceof DBColumn column) {
+        if (feature == OBJECT_COMMENT_EDITING && object instanceof DBColumn column) {
             DBObject dataset = column.getDataset();
             return dataset != null && supportsFeature(feature, dataset);
         }

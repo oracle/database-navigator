@@ -14,13 +14,13 @@
  * limitations under the License.
  */
 
-package com.dbn.object.description;
+package com.dbn.object.comment;
 
 import com.dbn.common.content.DynamicContentBase;
 import com.dbn.common.content.DynamicContentType;
 import com.dbn.common.content.loader.DynamicContentLoader;
 import com.dbn.object.DBSchema;
-import com.dbn.object.description.DBObjectDescription.Key;
+import com.dbn.object.comment.DBObjectComment.Key;
 import com.intellij.openapi.project.Project;
 import org.jetbrains.annotations.NotNull;
 
@@ -32,26 +32,26 @@ import static com.dbn.common.content.DynamicContentProperty.INTERNAL;
 import static com.dbn.common.content.DynamicContentProperty.MASTER;
 
 /** Schema-wide comments, loaded independently of the corresponding DB objects. */
-public class DBObjectDescriptionCache extends DynamicContentBase<DBObjectDescription> {
-    private final DBObjectDescriptionDependencyAdapter revision;
-    private final DBObjectDescriptionLoader loader;
-    private volatile Map<Key, String> descriptions = Map.of();
+public class DBObjectCommentCache extends DynamicContentBase<DBObjectComment> {
+    private final DBObjectCommentDependencyAdapter revision;
+    private final DBObjectCommentLoader loader;
+    private volatile Map<Key, String> comments = Map.of();
 
-    public DBObjectDescriptionCache(DBSchema schema) {
-        this(schema, new DBObjectDescriptionDependencyAdapter());
+    public DBObjectCommentCache(DBSchema schema) {
+        this(schema, new DBObjectCommentDependencyAdapter());
     }
 
-    private DBObjectDescriptionCache(DBSchema schema, DBObjectDescriptionDependencyAdapter revision) {
+    private DBObjectCommentCache(DBSchema schema, DBObjectCommentDependencyAdapter revision) {
         super(schema, revision, INTERNAL, MASTER);
         this.revision = revision;
-        this.loader = new DBObjectDescriptionLoader(revision);
+        this.loader = new DBObjectCommentLoader(revision);
     }
 
-    public String getDescription(String parentName, String childName) {
+    public String getComment(String parentName, String childName) {
         getElements();
         if (!isReady()) return null;
 
-        return descriptions.get(new Key(parentName, childName));
+        return comments.get(new Key(parentName, childName));
     }
 
     public void invalidate() {
@@ -59,25 +59,25 @@ public class DBObjectDescriptionCache extends DynamicContentBase<DBObjectDescrip
     }
 
     @Override
-    public DynamicContentLoader<DBObjectDescription, ?> getLoader() {
+    public DynamicContentLoader<DBObjectComment, ?> getLoader() {
         return loader;
     }
 
     @Override
     protected void afterUpdate() {
         Map<Key, String> index = new HashMap<>();
-        for (DBObjectDescription entry : elements) index.put(entry.getKey(), entry.getComment());
-        descriptions = Map.copyOf(index);
+        for (DBObjectComment entry : elements) index.put(entry.getKey(), entry.getComment());
+        comments = Map.copyOf(index);
     }
 
     @Override
-    protected void sortElements(List<DBObjectDescription> elements) { }
+    protected void sortElements(List<DBObjectComment> elements) { }
 
     @Override
-    public DynamicContentType getContentType() { return DBObjectDescription.Type.DESCRIPTION; }
+    public DynamicContentType getContentType() { return DBObjectComment.Type.COMMENT; }
 
     @Override
-    public @NotNull String getName() { return "Descriptions"; }
+    public @NotNull String getName() { return "Comments"; }
 
     @Override
     public String getContentDescription() { return getName(); }

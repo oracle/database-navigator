@@ -63,7 +63,7 @@ import com.dbn.object.DBView;
 import com.dbn.object.common.DBObject;
 import com.dbn.object.common.DBRootObjectImpl;
 import com.dbn.object.common.DBSchemaObject;
-import com.dbn.object.description.DBObjectDescriptionCache;
+import com.dbn.object.comment.DBObjectCommentCache;
 import com.dbn.object.common.list.DBObjectList;
 import com.dbn.object.common.list.DBObjectListContainer;
 import com.dbn.object.common.list.DBObjectListVisitor;
@@ -89,7 +89,7 @@ import static com.dbn.common.dispose.Failsafe.nd;
 import static com.dbn.common.util.Commons.coalesce;
 import static com.dbn.common.util.Commons.nvl;
 import static com.dbn.common.util.Unsafe.cast;
-import static com.dbn.database.DatabaseFeature.OBJECT_DESCRIPTIONS;
+import static com.dbn.database.DatabaseFeature.OBJECT_COMMENTS;
 import static com.dbn.object.common.property.DBObjectProperty.DEBUGGABLE;
 import static com.dbn.object.common.property.DBObjectProperty.EMPTY_SCHEMA;
 import static com.dbn.object.common.property.DBObjectProperty.INVALIDABLE;
@@ -147,7 +147,7 @@ import static com.dbn.object.type.DBObjectType.VIEW;
 
 class DBSchemaImpl extends DBRootObjectImpl<DBSchemaMetadata> implements DBSchema {
     @Sticky
-    private final DBObjectDescriptionCache descriptions = new DBObjectDescriptionCache(this);
+    private final DBObjectCommentCache comments = new DBObjectCommentCache(this);
     private Latent<List<DBColumn>> primaryKeyColumns;
     private Latent<List<DBColumn>> foreignKeyColumns;
 
@@ -156,28 +156,28 @@ class DBSchemaImpl extends DBRootObjectImpl<DBSchemaMetadata> implements DBSchem
     }
 
     @Override
-    public String getObjectDescription(String parentName, String childName) {
+    public String getObjectComment(String parentName, String childName) {
         if (isDisposed()) return null;
-        if (!OBJECT_DESCRIPTIONS.isSupported(this)) return  null;
+        if (!OBJECT_COMMENTS.isSupported(this)) return  null;
 
-        return descriptions.getDescription(parentName, childName);
+        return comments.getComment(parentName, childName);
     }
 
     @Override
-    public boolean loadObjectDescriptions() {
-        if (isDisposed() || !OBJECT_DESCRIPTIONS.isSupported(this)) return false;
-        descriptions.load();
-        return descriptions.isReady() && descriptions.isNot(ERROR);
+    public boolean loadObjectComments() {
+        if (isDisposed() || !OBJECT_COMMENTS.isSupported(this)) return false;
+        comments.load();
+        return comments.isReady() && comments.isNot(ERROR);
     }
 
     @Override
     public void refreshObjectComments() {
-        if (!isDisposed()) descriptions.invalidate();
+        if (!isDisposed()) comments.invalidate();
     }
 
     @Override
     public void disposeInner() {
-        Disposer.dispose(descriptions);
+        Disposer.dispose(comments);
         super.disposeInner();
     }
 

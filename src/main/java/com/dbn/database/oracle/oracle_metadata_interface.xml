@@ -473,7 +473,7 @@
         </statement>
     </statement-execution-processor>
 
-    <statement-execution-processor id="object-descriptions">
+    <statement-execution-processor id="object-comments">
         <statement prefixes="DBA, ALL">
             select TABLE_NAME as PARENT_NAME, cast(null as varchar2(128)) as CHILD_NAME, COMMENTS
             from [PREFIX]_TAB_COMMENTS where OWNER = {#0} and COMMENTS is not null

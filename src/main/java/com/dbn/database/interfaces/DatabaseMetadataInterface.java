@@ -173,7 +173,7 @@ public interface DatabaseMetadataInterface extends DatabaseInterface {
      *  <li> CHILD_NAME (char, null for a parent object)
      *  <li> COMMENTS (char)
      */
-    ResultSet loadObjectDescriptions(String ownerName, DBNConnection connection) throws SQLException;
+    ResultSet loadObjectComments(String ownerName, DBNConnection connection) throws SQLException;
 
     /**
      * Loads the views of the given owner<br>

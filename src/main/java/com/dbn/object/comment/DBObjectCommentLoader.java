@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.dbn.object.description;
+package com.dbn.object.comment;
 
 import com.dbn.common.content.DynamicContent;
 import com.dbn.common.content.loader.DynamicContentResultSetLoader;
@@ -27,54 +27,54 @@ import java.sql.SQLException;
 import java.sql.SQLTimeoutException;
 
 import static com.dbn.nls.NlsResources.txt;
-import static com.dbn.object.description.DBObjectDescription.Type.DESCRIPTION;
+import static com.dbn.object.comment.DBObjectComment.Type.COMMENT;
 import static com.dbn.object.type.DBObjectType.SCHEMA;
 
-class DBObjectDescriptionLoader extends DynamicContentResultSetLoader<DBObjectDescription, DBObjectDescriptionLoader.DescriptionMetadata> {
-    private final DBObjectDescriptionDependencyAdapter revision;
+class DBObjectCommentLoader extends DynamicContentResultSetLoader<DBObjectComment, DBObjectCommentLoader.CommentMetadata> {
+    private final DBObjectCommentDependencyAdapter revision;
     private long loadVersion;
     private boolean loaded;
 
-    DBObjectDescriptionLoader(DBObjectDescriptionDependencyAdapter revision) {
-        super("OBJECT_DESCRIPTIONS", SCHEMA, DESCRIPTION, false, true);
+    DBObjectCommentLoader(DBObjectCommentDependencyAdapter revision) {
+        super("OBJECT_COMMENTS", SCHEMA, COMMENT, false, true);
         this.revision = revision;
     }
 
     @Override
-    public void loadContent(DynamicContent<DBObjectDescription> content) throws SQLException {
+    public void loadContent(DynamicContent<DBObjectComment> content) throws SQLException {
         loaded = false;
         super.loadContent(content);
         if (!loaded) throw new SQLTimeoutException(txt("msg.shared.exception.LoadProcessCanceled"));
     }
 
     @Override
-    public ResultSet createResultSet(DynamicContent<DBObjectDescription> content, DBNConnection connection) throws SQLException {
+    public ResultSet createResultSet(DynamicContent<DBObjectComment> content, DBNConnection connection) throws SQLException {
         loadVersion = revision.getCurrent().get();
         DBSchema schema = content.ensureParentEntity();
-        return content.getMetadataInterface().loadObjectDescriptions(schema.getName(), connection);
+        return content.getMetadataInterface().loadObjectComments(schema.getName(), connection);
     }
 
     @Override
-    protected DescriptionMetadata createMetadata(DynamicContent<DBObjectDescription> content, ResultSet resultSet, DBNConnection connection) {
-        return new DescriptionMetadata(resultSet);
+    protected CommentMetadata createMetadata(DynamicContent<DBObjectComment> content, ResultSet resultSet, DBNConnection connection) {
+        return new CommentMetadata(resultSet);
     }
 
     @Override
-    public DBObjectDescription createElement(DynamicContent<DBObjectDescription> content, DescriptionMetadata metadata, LoaderCache cache) throws SQLException {
+    public DBObjectComment createElement(DynamicContent<DBObjectComment> content, CommentMetadata metadata, LoaderCache cache) throws SQLException {
         ResultSet resultSet = metadata.resultSet();
         String parentName = resultSet.getString("PARENT_NAME");
         String comment = resultSet.getString("COMMENTS");
         if (parentName == null || comment == null) return null;
 
         String childName = resultSet.getString("CHILD_NAME");
-        return new DBObjectDescription(new DBObjectDescription.Key(parentName, childName), comment);
+        return new DBObjectComment(new DBObjectComment.Key(parentName, childName), comment);
     }
 
     @Override
-    protected void contentLoaded(DynamicContent<DBObjectDescription> content) {
+    protected void contentLoaded(DynamicContent<DBObjectComment> content) {
         revision.setVersion(loadVersion);
         loaded = true;
     }
 
-    record DescriptionMetadata(ResultSet resultSet) implements DBObjectMetadata { }
+    record CommentMetadata(ResultSet resultSet) implements DBObjectMetadata { }
 }

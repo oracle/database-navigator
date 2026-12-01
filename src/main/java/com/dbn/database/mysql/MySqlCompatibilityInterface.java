@@ -49,7 +49,7 @@ import static com.dbn.database.DatabaseFeature.CURRENT_SCHEMA;
 import static com.dbn.database.DatabaseFeature.OBJECT_CHANGE_MONITORING;
 import static com.dbn.database.DatabaseFeature.OBJECT_DDL_EXTRACTION;
 import static com.dbn.database.DatabaseFeature.OBJECT_DISABLING;
-import static com.dbn.database.DatabaseFeature.OBJECT_DESCRIPTIONS;
+import static com.dbn.database.DatabaseFeature.OBJECT_COMMENTS;
 import static com.dbn.database.DatabaseFeature.OBJECT_SOURCE_EDITING;
 import static com.dbn.database.DatabaseFeature.READONLY_CONNECTIVITY;
 import static com.dbn.database.DatabaseFeature.SESSION_BROWSING;
@@ -145,7 +145,7 @@ public class MySqlCompatibilityInterface extends DatabaseCompatibilityInterfaceI
                 OBJECT_CHANGE_MONITORING,
                 OBJECT_DISABLING,
                 OBJECT_SOURCE_EDITING,
-                OBJECT_DESCRIPTIONS,
+                OBJECT_COMMENTS,
                 OBJECT_DDL_EXTRACTION,
                 UPDATABLE_RESULT_SETS,
                 CURRENT_SCHEMA,

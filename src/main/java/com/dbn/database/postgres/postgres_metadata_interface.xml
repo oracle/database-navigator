@@ -87,7 +87,7 @@
         </statement>
     </statement-execution-processor>
 
-    <statement-execution-processor id="object-descriptions">
+    <statement-execution-processor id="object-comments">
         <statement>
             select c.relname as PARENT_NAME, a.attname as CHILD_NAME, d.description as COMMENTS
             from pg_catalog.pg_description d
