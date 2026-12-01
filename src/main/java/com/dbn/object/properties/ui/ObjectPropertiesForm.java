@@ -34,6 +34,7 @@ import com.dbn.common.ui.util.Mouse;
 import com.dbn.common.ui.util.UserInterface;
 import com.dbn.object.common.DBObject;
 import com.dbn.object.lookup.DBObjectRef;
+import com.dbn.object.properties.DBObjectCommentProperty;
 import com.dbn.object.properties.DBObjectPropertiesProvider;
 import com.dbn.object.properties.DBObjectPropertiesProviderCache;
 import com.dbn.object.properties.DBObjectProperty;
@@ -47,11 +48,13 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import java.awt.event.MouseListener;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 
+import static com.dbn.common.util.Strings.isEmptyOrSpaces;
 import static com.dbn.nls.NlsResources.txt;
 
 public class ObjectPropertiesForm extends DBNFormBase {
@@ -151,6 +154,10 @@ public class ObjectPropertiesForm extends DBNFormBase {
             Disposer.register(ObjectPropertiesForm.this, tableModel);
 
             dispatch(() -> {
+                if (isDisposed() || !Objects.equals(object, getObject())) {
+                    Disposer.dispose(tableModel);
+                    return;
+                }
                 if (object == null) {
                     objectTypeLabel.setText(txt("app.object.label.ObjectProperties"));
                     objectLabel.setText(txt("app.object.label.NoObjectSelected"));
@@ -166,7 +173,7 @@ public class ObjectPropertiesForm extends DBNFormBase {
                 ObjectPropertiesTableModel oldTableModel = (ObjectPropertiesTableModel) objectPropertiesTable.getModel();
                 objectPropertiesTable.setModel(tableModel);
                 objectPropertiesTable.adjustColumnWidths();
-
+                objectPropertiesTable.revalidate();
 
                 UserInterface.repaint(mainPanel);
                 Disposer.dispose(oldTableModel);
@@ -179,6 +186,11 @@ public class ObjectPropertiesForm extends DBNFormBase {
         DBObjectPropertiesProvider<DBObject> propertiesProvider = DBObjectPropertiesProviderCache.get(objectType);
         if (propertiesProvider == null) return Collections.emptyList();
 
-        return propertiesProvider.getProperties(object);
+        List<DBObjectProperty> properties = new ArrayList<>(propertiesProvider.getProperties(object));
+        String comment = object.getComments();
+        if (!isEmptyOrSpaces(comment)) {
+            properties.add(new DBObjectCommentProperty(comment));
+        }
+        return properties;
     }
 }
