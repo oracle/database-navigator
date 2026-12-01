@@ -35,6 +35,7 @@ import com.dbn.common.util.Strings;
 import com.dbn.common.util.UserDataUtil;
 import com.dbn.connection.ConnectionAction;
 import com.dbn.connection.ConnectionHandler;
+import com.dbn.connection.DatabaseType;
 import com.dbn.connection.ConnectionId;
 import com.dbn.connection.SchemaId;
 import com.dbn.connection.SessionId;
@@ -525,11 +526,21 @@ public class StatementExecutionManager extends ProjectComponentBase implements P
         return create ? createExecutionProcessor(executionProcessors, executablePsiElement) : null;
     }
 
+    /**
+     * Generic JDBC connections are parsed with the ISO-92 grammar, which often fails to recognize
+     * vendor-specific queries as such. Execute their statements with the cursor processor
+     * (same as executing a text selection), so any result set returned by the driver is displayed.
+     */
+    private static boolean isGenericConnection(@NotNull ExecutablePsiElement executablePsiElement) {
+        ConnectionHandler connection = executablePsiElement.getConnection();
+        return connection != null && connection.getDatabaseType() == DatabaseType.GENERIC;
+    }
+
     private StatementExecutionProcessor createExecutionProcessor(List<StatementExecutionProcessor> executionProcessors, @NotNull ExecutablePsiElement executablePsiElement) {
         Project project = getProject();
         int index = RESULT_SEQUENCE.incrementAndGet();
         StatementExecutionBasicProcessor executionProcessor =
-                executablePsiElement.isQuery() ?
+                executablePsiElement.isQuery() || isGenericConnection(executablePsiElement) ?
                         new StatementExecutionCursorProcessor(project, executablePsiElement, index) :
                         new StatementExecutionBasicProcessor(project, executablePsiElement, index);
         executionProcessors.add(executionProcessor);

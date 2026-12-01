@@ -40,6 +40,7 @@ import com.dbn.connection.DatabaseEntity;
 import com.dbn.connection.SchemaId;
 import com.dbn.connection.security.DatabaseIdentifierCache;
 import com.dbn.database.DatabaseFeature;
+import com.dbn.database.DatabaseIdentifierCase;
 import com.dbn.database.common.metadata.DBObjectMetadata;
 import com.dbn.editor.DBContentType;
 import com.dbn.language.common.DBLanguage;
@@ -233,7 +234,15 @@ public abstract class DBObjectImpl<M extends DBObjectMetadata> extends DBObjectT
                 name.indexOf('.') > 0 ||
                 name.indexOf('#') > 0 ||
                 getLanguageDialect(SQLLanguage.INSTANCE).isReservedWord(name) ||
-                Strings.isMixedCase(name);
+                (Strings.isMixedCase(name) && !preservesIdentifierCase());
+    }
+
+    /**
+     * Databases storing unquoted identifiers as written (e.g. SQL Server, MySQL, SQLite)
+     * do not need mixed-case names to be quoted. Only case-folding databases (Oracle, PostgreSQL) do.
+     */
+    private boolean preservesIdentifierCase() {
+        return getConnection().getCompatibility().getIdentifierCase() == DatabaseIdentifierCase.PRESERVE;
     }
 
     @Override
