@@ -101,6 +101,7 @@ import static com.dbn.database.DatabaseFeature.UPDATABLE_RESULT_SETS;
 import static com.dbn.database.DatabaseFeature.USER_SCHEMA;
 import static com.dbn.database.DatabaseFeature.VECTOR_EMBEDDING;
 import static com.dbn.database.DatabaseFeature.VECTOR_SEARCH;
+import static com.dbn.database.DatabaseObjectTypeId.*;
 import static com.dbn.database.DatabaseObjectTypeId.AI_PROFILE;
 import static com.dbn.database.DatabaseObjectTypeId.CREDENTIAL;
 import static com.dbn.database.DatabaseObjectTypeId.JAVA_CLASS;
@@ -330,7 +331,10 @@ public class OracleCompatibilityInterface extends DatabaseCompatibilityInterface
         if (!super.supportsFeature(feature, objectTypeId)) return false;
 
         if (feature == DatabaseFeature.OBJECT_COMMENT_EDITING) {
-            return objectTypeId.isOneOf(DatabaseObjectTypeId.TABLE, DatabaseObjectTypeId.VIEW, DatabaseObjectTypeId.COLUMN);
+            return objectTypeId.isOneOf(
+                    TABLE,
+                    VIEW,
+                    COLUMN);
         }
 
         if (feature == OBJECT_DDL_EXTRACTION) {
@@ -348,11 +352,11 @@ public class OracleCompatibilityInterface extends DatabaseCompatibilityInterface
     public boolean supportsObjectAction(DatabaseObjectTypeId objectTypeId, ObjectChangeAction action) {
         if (action == ObjectChangeAction.RENAME) {
             return objectTypeId.isOneOf(
-                    DatabaseObjectTypeId.TABLE,
-                    DatabaseObjectTypeId.COLUMN,
-                    DatabaseObjectTypeId.INDEX,
-                    DatabaseObjectTypeId.CONSTRAINT,
-                    DatabaseObjectTypeId.MINING_MODEL);
+                    TABLE,
+                    COLUMN,
+                    INDEX,
+                    CONSTRAINT,
+                    MINING_MODEL);
         }
         if (objectTypeId == DatabaseObjectTypeId.USER && action.isOneOf(LOCK, UNLOCK)) return true;
         if (objectTypeId == MATERIALIZED_VIEW && action == REFRESH) return true;

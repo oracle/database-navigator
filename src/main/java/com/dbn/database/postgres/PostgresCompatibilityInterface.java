@@ -38,6 +38,7 @@ import java.sql.Statement;
 import java.util.Arrays;
 import java.util.List;
 
+import static com.dbn.database.DatabaseFeature.*;
 import static com.dbn.database.DatabaseFeature.CHANGE_PASSWORD;
 import static com.dbn.database.DatabaseFeature.CONSTRAINT_MANIPULATION;
 import static com.dbn.database.DatabaseFeature.CURRENT_SCHEMA;
@@ -49,6 +50,7 @@ import static com.dbn.database.DatabaseFeature.SESSION_CURRENT_SQL;
 import static com.dbn.database.DatabaseFeature.SESSION_KILL;
 import static com.dbn.database.DatabaseFeature.TRANSACTIONAL_DDL;
 import static com.dbn.database.DatabaseFeature.UPDATABLE_RESULT_SETS;
+import static com.dbn.database.DatabaseObjectTypeId.*;
 import static com.dbn.database.DatabaseObjectTypeId.MATERIALIZED_VIEW;
 import static com.dbn.database.DatabaseObjectTypeId.USER;
 import static com.dbn.object.event.ObjectChangeAction.DISABLE;
@@ -81,23 +83,23 @@ public class PostgresCompatibilityInterface extends DatabaseCompatibilityInterfa
     @Override
     public List<DatabaseObjectTypeId> getSupportedObjectTypes() {
         return Arrays.asList(
-                DatabaseObjectTypeId.CONSOLE,
-                DatabaseObjectTypeId.CHARSET,
-                DatabaseObjectTypeId.USER,
-                DatabaseObjectTypeId.SCHEMA,
-                DatabaseObjectTypeId.TABLE,
-                DatabaseObjectTypeId.VIEW,
-                DatabaseObjectTypeId.MATERIALIZED_VIEW,
-                DatabaseObjectTypeId.COLUMN,
-                DatabaseObjectTypeId.CONSTRAINT,
-                DatabaseObjectTypeId.INDEX,
-                DatabaseObjectTypeId.DATASET_TRIGGER,
-                DatabaseObjectTypeId.EVENT_TRIGGER,
-                DatabaseObjectTypeId.FUNCTION,
-                DatabaseObjectTypeId.ARGUMENT,
-                DatabaseObjectTypeId.SEQUENCE,
-                DatabaseObjectTypeId.SYSTEM_PRIVILEGE,
-                DatabaseObjectTypeId.GRANTED_PRIVILEGE);
+                CONSOLE,
+                CHARSET,
+                USER,
+                SCHEMA,
+                TABLE,
+                VIEW,
+                MATERIALIZED_VIEW,
+                COLUMN,
+                CONSTRAINT,
+                INDEX,
+                DATASET_TRIGGER,
+                EVENT_TRIGGER,
+                FUNCTION,
+                ARGUMENT,
+                SEQUENCE,
+                SYSTEM_PRIVILEGE,
+                GRANTED_PRIVILEGE);
     }
 
     @Override
@@ -138,10 +140,10 @@ public class PostgresCompatibilityInterface extends DatabaseCompatibilityInterfa
     public boolean supportsObjectAction(DatabaseObjectTypeId objectTypeId, ObjectChangeAction action) {
         if (action == ObjectChangeAction.RENAME) {
             return objectTypeId.isOneOf(
-                    DatabaseObjectTypeId.TABLE,
-                    DatabaseObjectTypeId.COLUMN,
-                    DatabaseObjectTypeId.INDEX,
-                    DatabaseObjectTypeId.CONSTRAINT);
+                    TABLE,
+                    COLUMN,
+                    INDEX,
+                    CONSTRAINT);
         }
         if (objectTypeId == USER && action.isOneOf(ENABLE, DISABLE)) return true;
         if (objectTypeId == MATERIALIZED_VIEW && action == REFRESH) return true;
@@ -152,8 +154,11 @@ public class PostgresCompatibilityInterface extends DatabaseCompatibilityInterfa
     @Override
     public boolean supportsFeature(DatabaseFeature feature, DatabaseObjectTypeId objectTypeId) {
         if (!super.supportsFeature(feature, objectTypeId)) return false;
-        if (feature == DatabaseFeature.OBJECT_COMMENT_EDITING) {
-            return objectTypeId.isOneOf(DatabaseObjectTypeId.TABLE, DatabaseObjectTypeId.VIEW, DatabaseObjectTypeId.COLUMN);
+        if (feature == OBJECT_COMMENT_EDITING) {
+            return objectTypeId.isOneOf(
+                    TABLE,
+                    VIEW,
+                    COLUMN);
         }
         return true;
     }
@@ -167,7 +172,7 @@ public class PostgresCompatibilityInterface extends DatabaseCompatibilityInterfa
                 UPDATABLE_RESULT_SETS,
                 OBJECT_SOURCE_EDITING,
                 OBJECT_COMMENTS,
-                DatabaseFeature.OBJECT_COMMENT_EDITING,
+                OBJECT_COMMENT_EDITING,
                 TRANSACTIONAL_DDL,
                 CURRENT_SCHEMA,
                 CHANGE_PASSWORD,
