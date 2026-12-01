@@ -113,10 +113,10 @@ public class ObjectActionGroup extends DefaultActionGroup implements DumbAware {
 
     private void addObjectManagementActions(DBObject object) {
         if (ObjectRefreshAction.isSupported(object)) add(new ObjectRefreshAction(object));
-
         if (object instanceof DBSchemaObject schemaObject) {
             if (ObjectEditDataAction.isSupported(object)) add(new ObjectEditDataAction(schemaObject));
             if (ObjectEditCodeAction.isSupported(object)) add(new ObjectEditCodeAction(schemaObject));
+            if (ObjectEditCommentAction.isSupported(object)) add(new ObjectEditCommentAction(object));
             if (CompileActionGroup.isSupported(object)) add(new CompileActionGroup(schemaObject));
             if (ObjectEnableDisableAction.isSupported(object)) add(new ObjectEnableDisableAction(schemaObject));
 
@@ -130,6 +130,7 @@ public class ObjectActionGroup extends DefaultActionGroup implements DumbAware {
                 //add(new TestAction(object));
             }
         } else {
+            if (ObjectEditCommentAction.isSupported(object)) add(new ObjectEditCommentAction(object));
             // connection-root managed objects: edit (when an editor provider is registered) + drop
             ObjectManagementService managementService = ObjectManagementService.getInstance(object.getProject());
             if (managementService.supports(object) && !object.is(SYSTEM_OBJECT)) {

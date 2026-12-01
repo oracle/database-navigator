@@ -17,13 +17,11 @@
 package com.dbn.vector.ui.request;
 
 import com.dbn.common.color.Colors;
-import com.dbn.common.file.FileTypes;
 import com.dbn.common.text.TextContent;
 import com.dbn.common.ui.form.DBNFormBase;
+import com.dbn.common.ui.misc.DBNPlainTextEditor;
 import com.dbn.common.ui.misc.DBNScrollPane;
 import com.dbn.common.ui.util.Borders;
-import com.dbn.common.util.Documents;
-import com.dbn.common.util.Editors;
 import com.dbn.connection.ConnectionHandler;
 import com.dbn.connection.ConnectionRef;
 import com.dbn.connection.jdbc.DBNResultSet;
@@ -33,13 +31,8 @@ import com.dbn.data.record.RecordViewInfo;
 import com.dbn.vector.DatabaseVectorManager;
 import com.dbn.vector.model.request.EmbeddingChunkingConfig;
 import com.intellij.openapi.Disposable;
-import com.intellij.openapi.editor.Document;
-import com.intellij.openapi.editor.EditorSettings;
 import com.intellij.openapi.editor.ex.EditorEx;
-import com.intellij.openapi.fileTypes.PlainTextFileType;
 import com.intellij.openapi.project.Project;
-import com.intellij.openapi.vfs.VirtualFile;
-import com.intellij.testFramework.LightVirtualFile;
 import org.jetbrains.annotations.Nullable;
 
 import javax.swing.JButton;
@@ -72,7 +65,7 @@ public class EmbeddingChunkLabForm extends DBNFormBase {
     private JPanel inputPanel;
     private final ConnectionRef connection;
 
-    private EditorEx inputEditor;
+    private DBNPlainTextEditor inputEditor;
 
     public EmbeddingChunkLabForm(@Nullable Disposable parent, ConnectionHandler connection, EmbeddingChunkingConfig config) {
         super(parent, connection.getProject());
@@ -102,31 +95,15 @@ public class EmbeddingChunkLabForm extends DBNFormBase {
     }
 
     private void initInputTextArea() {
-        Project project = ensureProject();
-        String text = "";
-        PlainTextFileType fileType = FileTypes.getTextFileType();
-        VirtualFile virtualFile = new LightVirtualFile("chunk_lab_input.txt", fileType, text);
-
-        Document document = Documents.createDocument(text);
-        inputEditor = Editors.createEditor(document, project, virtualFile, fileType);
-        inputEditor.setEmbeddedIntoDialogWrapper(false);
-        inputEditor.getContentComponent().setFocusTraversalKeysEnabled(false);
-        inputEditor.setPlaceholder(txt("app.vector.placeholder.ChunkSampleText"));
-        inputEditor.setBorder(null);
-        inputEditor.getComponent().setBorder(null);
-
-        EditorSettings settings = inputEditor.getSettings();
-        settings.setUseSoftWraps(true);
-        settings.setLineMarkerAreaShown(false);
-        settings.setFoldingOutlineShown(false);
-        settings.setLineNumbersShown(false);
-        settings.setRightMarginShown(false);
-        settings.setCaretRowShown(false);
-        settings.setAdditionalLinesCount(2);
-
-        updateEditorScrollPane(inputEditor);
-        installEditorLayoutUpdater(inputEditor, this);
-        restrictEditorHeight(inputEditor, this, 200);
+        inputEditor = new DBNPlainTextEditor(this, "");
+        EditorEx editor = inputEditor.getEditor();
+        editor.setEmbeddedIntoDialogWrapper(false);
+        editor.setPlaceholder(txt("app.vector.placeholder.ChunkSampleText"));
+        editor.setBorder(null);
+        editor.getComponent().setBorder(null);
+        updateEditorScrollPane(editor);
+        installEditorLayoutUpdater(editor, this);
+        restrictEditorHeight(editor, this, 200);
         inputPanel.add(inputEditor.getComponent());
     }
 
@@ -150,7 +127,7 @@ public class EmbeddingChunkLabForm extends DBNFormBase {
     private ResultSetDataModel chunkTextContent() {
         startActivityNotifier();
         // todo recheck
-        String query = inputEditor.getDocument().getText().replace("'", ""); // TODO prepared statement param binding
+        String query = inputEditor.getText().replace("'", ""); // TODO prepared statement param binding
 
         EmbeddingChunkingConfig configuration = getChunkConfiguration();
         ConnectionHandler connection = getConnection();
@@ -199,9 +176,4 @@ public class EmbeddingChunkLabForm extends DBNFormBase {
         return mainPanel;
     }
 
-    @Override
-    public void disposeInner() {
-        Editors.releaseEditor(inputEditor);
-        super.disposeInner();
-    }
 }

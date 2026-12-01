@@ -150,6 +150,15 @@ public class PostgresCompatibilityInterface extends DatabaseCompatibilityInterfa
     }
 
     @Override
+    public boolean supportsFeature(DatabaseFeature feature, DatabaseObjectTypeId objectTypeId) {
+        if (!super.supportsFeature(feature, objectTypeId)) return false;
+        if (feature == DatabaseFeature.OBJECT_DESCRIPTION_EDITING) {
+            return objectTypeId.isOneOf(DatabaseObjectTypeId.TABLE, DatabaseObjectTypeId.VIEW, DatabaseObjectTypeId.COLUMN);
+        }
+        return true;
+    }
+
+    @Override
     public List<DatabaseFeature> getSupportedFeatures() {
         return Arrays.asList(
                 SESSION_BROWSING,
@@ -158,6 +167,7 @@ public class PostgresCompatibilityInterface extends DatabaseCompatibilityInterfa
                 UPDATABLE_RESULT_SETS,
                 OBJECT_SOURCE_EDITING,
                 OBJECT_DESCRIPTIONS,
+                DatabaseFeature.OBJECT_DESCRIPTION_EDITING,
                 TRANSACTIONAL_DDL,
                 CURRENT_SCHEMA,
                 CHANGE_PASSWORD,

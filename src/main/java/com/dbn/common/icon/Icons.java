@@ -324,6 +324,7 @@ public class Icons {
     //public static final Icon OBJECT_COMPILE_KEEP = load("/main.resources.img/CompileKeep.png");
     public static final Icon OBJECT_COMPILE_ASK = load("/img/action/CompileAsk.png");
     public static final Icon OBJECT_EDIT_SOURCE = load("/img/action/EditSource.svg");
+    public static final Icon OBJECT_EDIT_COMMENT = AllIcons.General.Balloon;
     public static final Icon OBJECT_EDIT_DATA = load("/img/action/EditData.svg");
     public static final Icon TABLE_ENABLE_DCN = load("/img/action/DataChangeListenerEnabled.svg");
     public static final Icon TABLE_DISABLE_DCN = load("/img/action/DataChangeListenerDisabled.svg");

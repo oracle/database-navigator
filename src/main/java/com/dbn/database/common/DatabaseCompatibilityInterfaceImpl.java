@@ -35,6 +35,8 @@ import com.dbn.database.DatabaseObjectTypeId;
 import com.dbn.database.JdbcProperty;
 import com.dbn.database.interfaces.DatabaseCompatibilityInterface;
 import com.dbn.language.common.quotes.QuotePair;
+import com.dbn.object.DBColumn;
+import com.dbn.object.common.DBObject;
 import com.dbn.object.event.ObjectChangeAction;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NonNls;
@@ -82,6 +84,16 @@ public abstract class DatabaseCompatibilityInterfaceImpl implements DatabaseComp
         if (!supportsFeature(feature)) return false;
         if (!supportsObjectType(objectTypeId)) return false;
 
+        return true;
+    }
+
+    @Override
+    public boolean supportsFeature(DatabaseFeature feature, DBObject object) {
+        if (!supportsFeature(feature, object.getObjectType().getTypeId())) return false;
+        if (feature == DatabaseFeature.OBJECT_DESCRIPTION_EDITING && object instanceof DBColumn column) {
+            DBObject dataset = column.getDataset();
+            return dataset != null && supportsFeature(feature, dataset);
+        }
         return true;
     }
 

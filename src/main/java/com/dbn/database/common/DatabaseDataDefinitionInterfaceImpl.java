@@ -105,6 +105,16 @@ public abstract class DatabaseDataDefinitionInterfaceImpl extends DatabaseInterf
     }
 
     @Override
+    public void updateComment(DatabaseObjectTypeId objectType, String ownerName, String objectName, String columnName, String comment, DBNConnection connection) throws SQLException {
+        if (columnName != null) {
+            executeUpdate(connection, "comment-column", ownerName, objectName, columnName, comment);
+        } else {
+            String statement = objectType == DatabaseObjectTypeId.VIEW ? "comment-view" : "comment-table";
+            executeUpdate(connection, statement, ownerName, objectName, comment);
+        }
+    }
+
+    @Override
     public void updateMaterializedView(String ownerName, String viewName, String oldCode, String newCode, DBNConnection connection) throws SQLException {
         String objectType = "materialized view";
         String objectQualifier = objectType + " " + ownerName + "." + viewName;

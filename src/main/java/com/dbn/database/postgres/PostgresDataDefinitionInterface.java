@@ -59,6 +59,18 @@ import static com.dbn.object.factory.model.DBObjectAttributeType.TRIGGER_TYPE;
 import static com.dbn.object.type.DBObjectType.ARGUMENT;
 
 public class PostgresDataDefinitionInterface extends DatabaseDataDefinitionInterfaceImpl {
+    @Override
+    public void updateComment(DatabaseObjectTypeId objectType, String ownerName, String objectName, String columnName, String comment, DBNConnection connection) throws SQLException {
+        // Escape backslashes explicitly so the value is independent of standard_conforming_strings.
+        String prefix = comment == null ? "" : "E";
+        String value = comment == null ? null : comment.replace("\\", "\\\\");
+        if (columnName != null) {
+            executeUpdate(connection, "comment-column", ownerName, objectName, columnName, prefix, value);
+        } else {
+            String statement = objectType == DatabaseObjectTypeId.VIEW ? "comment-view" : "comment-table";
+            executeUpdate(connection, statement, ownerName, objectName, prefix, value);
+        }
+    }
     public PostgresDataDefinitionInterface(DatabaseInterfaces provider) {
         super("postgres_ddl_interface.xml", provider);
     }

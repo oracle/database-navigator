@@ -292,6 +292,7 @@ public class OracleCompatibilityInterface extends DatabaseCompatibilityInterface
                 OBJECT_CHANGE_MONITORING,
                 OBJECT_SOURCE_EDITING,
                 OBJECT_DESCRIPTIONS,
+                DatabaseFeature.OBJECT_DESCRIPTION_EDITING,
                 AUTHID_METHOD_EXECUTION,
                 FUNCTION_OUT_ARGUMENTS,
                 DEBUGGING,
@@ -327,6 +328,10 @@ public class OracleCompatibilityInterface extends DatabaseCompatibilityInterface
     @Override
     public boolean supportsFeature(DatabaseFeature feature, DatabaseObjectTypeId objectTypeId) {
         if (!super.supportsFeature(feature, objectTypeId)) return false;
+
+        if (feature == DatabaseFeature.OBJECT_DESCRIPTION_EDITING) {
+            return objectTypeId.isOneOf(DatabaseObjectTypeId.TABLE, DatabaseObjectTypeId.VIEW, DatabaseObjectTypeId.COLUMN);
+        }
 
         if (feature == OBJECT_DDL_EXTRACTION) {
             // TODO create generic object-type to feature mapping solution

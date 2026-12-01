@@ -16,6 +16,15 @@
 
 <!DOCTYPE data-dictionary SYSTEM "../statement-interface.dtd">
 <data-dictionary>
+    <statement-execution-processor id="comment-table" transactional="true">
+        <statement>comment on table {@0}.{@1} is {2}{$3}</statement>
+    </statement-execution-processor>
+    <statement-execution-processor id="comment-view" transactional="true">
+        <statement>comment on view {@0}.{@1} is {2}{$3}</statement>
+    </statement-execution-processor>
+    <statement-execution-processor id="comment-column" transactional="true">
+        <statement>comment on column {@0}.{@1}.{@2} is {3}{$4}</statement>
+    </statement-execution-processor>
     <statement-execution-processor id="rename-table" transactional="true">
         <statement>alter table {@0}.{@1} rename to {@2}</statement>
     </statement-execution-processor>

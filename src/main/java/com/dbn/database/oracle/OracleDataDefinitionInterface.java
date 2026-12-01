@@ -87,6 +87,10 @@ import static com.dbn.object.type.DBObjectType.CONSTRAINT;
 import static com.dbn.object.type.DBObjectType.FUNCTION;
 
 public class OracleDataDefinitionInterface extends DatabaseDataDefinitionInterfaceImpl {
+    @Override
+    public void updateComment(DatabaseObjectTypeId objectType, String ownerName, String objectName, String columnName, String comment, DBNConnection connection) throws SQLException {
+        super.updateComment(objectType, ownerName, objectName, columnName, comment == null ? "" : comment, connection);
+    }
     private static final String DEBUG_COMPILE_PARAMETERS = "PLSCOPE_SETTINGS='IDENTIFIERS:ALL'";
 
     public OracleDataDefinitionInterface(DatabaseInterfaces provider) {

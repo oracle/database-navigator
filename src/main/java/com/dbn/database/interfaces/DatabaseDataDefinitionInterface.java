@@ -90,6 +90,8 @@ public interface DatabaseDataDefinitionInterface extends DatabaseInterface {
 
     void updateObject(String ownerName, String objectName, String objectType, String oldCode, String newCode, DBNConnection connection) throws SQLException;
 
+    void updateComment(DatabaseObjectTypeId objectType, String ownerName, String objectName, String columnName, String comment, DBNConnection connection) throws SQLException;
+
     /*********************************************************
     *                   DROP statements                     *
     *********************************************************/

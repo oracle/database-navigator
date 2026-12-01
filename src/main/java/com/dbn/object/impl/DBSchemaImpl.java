@@ -81,6 +81,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import static com.dbn.common.content.DynamicContentProperty.ERROR;
 import static com.dbn.common.content.DynamicContentProperty.GROUPED;
 import static com.dbn.common.content.DynamicContentProperty.HIDDEN;
 import static com.dbn.common.content.DynamicContentProperty.INTERNAL;
@@ -160,6 +161,13 @@ class DBSchemaImpl extends DBRootObjectImpl<DBSchemaMetadata> implements DBSchem
         if (!OBJECT_DESCRIPTIONS.isSupported(this)) return  null;
 
         return descriptions.getDescription(parentName, childName);
+    }
+
+    @Override
+    public boolean loadObjectDescriptions() {
+        if (isDisposed() || !OBJECT_DESCRIPTIONS.isSupported(this)) return false;
+        descriptions.load();
+        return descriptions.isReady() && descriptions.isNot(ERROR);
     }
 
     @Override

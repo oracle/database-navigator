@@ -37,6 +37,7 @@ import com.dbn.editor.data.ui.table.DatasetEditorTable;
 import com.dbn.object.DBColumn;
 import com.dbn.object.DBDataset;
 import com.dbn.object.action.NavigateToObjectAction;
+import com.dbn.object.action.ObjectEditCommentAction;
 import com.dbn.object.action.ObjectNavigationListActionGroup;
 import com.dbn.object.common.DBObject;
 import com.dbn.object.common.list.DBObjectNavigationList;
@@ -119,6 +120,9 @@ public class DatasetEditorTableActionGroup extends DefaultActionGroup {
 
         DBDataset dataset = table.getDataset();
         DBColumn column = Failsafe.nn(dataset.getColumn(columnInfo.getName()));
+        if (isHeaderAction && ObjectEditCommentAction.isSupported(column)) {
+            add(new ObjectEditCommentAction(column));
+        }
         if (columnValue != null) {
             if (column.isForeignKey()) {
                 DatasetFilterInput filterInput = table.getModel().resolveForeignKeyRecord(cell);
