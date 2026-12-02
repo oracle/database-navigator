@@ -1089,6 +1089,7 @@
         <toolWindow id="DB Diagnostics" anchor="bottom" factoryClass="com.dbn.diagnostics.DiagnosticsToolWindowFactory" canCloseContents="true"/>
         <toolWindow id="DB Execution Console" anchor="bottom" factoryClass="com.dbn.execution.ExecutionConsoleToolWindowFactory" />
         <toolWindow id="DB Assistant" anchor="right" factoryClass="com.dbn.assistant.DatabaseAssistantToolWindowFactory"/>
+        <toolWindow id="DB Scheduler" anchor="bottom" factoryClass="com.dbn.scheduler.DatabaseSchedulerToolWindowFactory"/>
         <toolWindow id="DB Events" anchor="bottom" factoryClass="com.dbn.event.EventMonitorToolWindowFactory" canCloseContents="true"/>
 
         <fileType name="DBN-SQL" language="DBN-SQL" implementationClass="com.dbn.language.sql.SQLFileType" fieldName="INSTANCE" extensions="sql;ddl;vw"/>

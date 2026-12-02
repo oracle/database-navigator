@@ -21,11 +21,13 @@ import com.dbn.connection.jdbc.DBNConnection;
 import com.dbn.database.common.DatabaseInterfaceBase;
 import com.dbn.database.interfaces.DatabaseInterfaces;
 import com.dbn.database.interfaces.DatabaseSchedulerInterface;
+import com.dbn.scheduler.model.ScheduledJobDefinition;
 import com.dbn.scheduler.model.SchedulerJobSnapshot;
 import org.jetbrains.annotations.NotNull;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.List;
 
 public class OracleSchedulerInterface extends DatabaseInterfaceBase implements DatabaseSchedulerInterface {
     public OracleSchedulerInterface(DatabaseInterfaces provider) {
@@ -64,4 +66,42 @@ public class OracleSchedulerInterface extends DatabaseInterfaceBase implements D
     public void dropJob(@NotNull DBNConnection connection, @NotNull String jobName, boolean force) throws SQLException {
         executeUpdate(connection, force ? "force-drop-job" : "drop-job", jobName);
     }
+
+    @NotNull
+    @Override
+    public List<ScheduledJobDefinition> loadJobs(@NotNull DBNConnection connection) throws SQLException {
+        return OracleScheduledJobReader.INSTANCE.consume(() -> executeQuery(connection, "load-jobs"));
+    }
+
+    @Override
+    public void createScheduledJob(@NotNull DBNConnection connection, @NotNull String name,
+                                   @NotNull String action, String startTime, String repeatInterval) throws SQLException {
+        executeUpdate(connection, "create-scheduled-job", name, action, startTime, repeatInterval);
+    }
+
+    @Override
+    public void enableJob(@NotNull DBNConnection connection, @NotNull String owner, @NotNull String name) throws SQLException {
+        executeUpdate(connection, "enable-scheduled-job", owner, name);
+    }
+
+    @Override
+    public void disableJob(@NotNull DBNConnection connection, @NotNull String owner, @NotNull String name) throws SQLException {
+        executeUpdate(connection, "disable-scheduled-job", owner, name);
+    }
+
+    @Override
+    public void runJob(@NotNull DBNConnection connection, @NotNull String owner, @NotNull String name) throws SQLException {
+        executeUpdate(connection, "run-scheduled-job", owner, name);
+    }
+
+    @Override
+    public void stopScheduledJob(@NotNull DBNConnection connection, @NotNull String owner, @NotNull String name) throws SQLException {
+        executeUpdate(connection, "stop-scheduled-job", owner, name);
+    }
+
+    @Override
+    public void dropScheduledJob(@NotNull DBNConnection connection, @NotNull String owner, @NotNull String name) throws SQLException {
+        executeUpdate(connection, "drop-scheduled-job", owner, name);
+    }
+
 }

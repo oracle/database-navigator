@@ -70,4 +70,36 @@
             END;
         </statement>
     </statement-execution-processor>
+    <statement-execution-processor id="load-jobs" timeout="30">
+        <statement>
+            SELECT owner, job_name, enabled, state, job_action, repeat_interval, next_run_date, last_start_date
+            FROM ALL_SCHEDULER_JOBS
+            ORDER BY owner, job_name
+        </statement>
+    </statement-execution-processor>
+    <statement-execution-processor id="create-scheduled-job" timeout="10">
+        <statement>
+            BEGIN
+                DBMS_SCHEDULER.CREATE_JOB(job_name =&gt; {#0}, job_type =&gt; 'PLSQL_BLOCK',
+                    job_action =&gt; {#1},
+                    start_date =&gt; COALESCE(TO_TIMESTAMP_TZ({#2}, 'YYYY-MM-DD"T"HH24:MI:SSTZH:TZM'), SYSTIMESTAMP),
+                    repeat_interval =&gt; {#3}, enabled =&gt; FALSE, auto_drop =&gt; FALSE);
+            END;
+        </statement>
+    </statement-execution-processor>
+    <statement-execution-processor id="enable-scheduled-job" timeout="10">
+        <statement>BEGIN DBMS_SCHEDULER.ENABLE(DBMS_ASSERT.ENQUOTE_NAME({#0}, FALSE) || '.' || DBMS_ASSERT.ENQUOTE_NAME({#1}, FALSE)); END;</statement>
+    </statement-execution-processor>
+    <statement-execution-processor id="disable-scheduled-job" timeout="10">
+        <statement>BEGIN DBMS_SCHEDULER.DISABLE(DBMS_ASSERT.ENQUOTE_NAME({#0}, FALSE) || '.' || DBMS_ASSERT.ENQUOTE_NAME({#1}, FALSE)); END;</statement>
+    </statement-execution-processor>
+    <statement-execution-processor id="run-scheduled-job" timeout="10">
+        <statement>BEGIN DBMS_SCHEDULER.RUN_JOB(DBMS_ASSERT.ENQUOTE_NAME({#0}, FALSE) || '.' || DBMS_ASSERT.ENQUOTE_NAME({#1}, FALSE), use_current_session =&gt; FALSE); END;</statement>
+    </statement-execution-processor>
+    <statement-execution-processor id="stop-scheduled-job" timeout="10">
+        <statement>BEGIN DBMS_SCHEDULER.STOP_JOB(DBMS_ASSERT.ENQUOTE_NAME({#0}, FALSE) || '.' || DBMS_ASSERT.ENQUOTE_NAME({#1}, FALSE), force =&gt; FALSE); END;</statement>
+    </statement-execution-processor>
+    <statement-execution-processor id="drop-scheduled-job" timeout="10">
+        <statement>BEGIN DBMS_SCHEDULER.DROP_JOB(DBMS_ASSERT.ENQUOTE_NAME({#0}, FALSE) || '.' || DBMS_ASSERT.ENQUOTE_NAME({#1}, FALSE), force =&gt; FALSE); END;</statement>
+    </statement-execution-processor>
 </data-dictionary>

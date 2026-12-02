@@ -17,11 +17,13 @@
 package com.dbn.database.interfaces;
 
 import com.dbn.connection.jdbc.DBNConnection;
+import com.dbn.scheduler.model.ScheduledJobDefinition;
 import com.dbn.scheduler.model.SchedulerJobSnapshot;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.sql.SQLException;
+import java.util.List;
 
 import static com.dbn.database.interfaces.DatabaseInterfaceType.SCHEDULER;
 
@@ -42,4 +44,22 @@ public interface DatabaseSchedulerInterface extends DatabaseInterface {
     void stopJob(@NotNull DBNConnection connection, @NotNull String jobName) throws SQLException;
 
     void dropJob(@NotNull DBNConnection connection, @NotNull String jobName, boolean force) throws SQLException;
+
+    /** Lists job definitions visible to the current user. */
+    @NotNull
+    List<ScheduledJobDefinition> loadJobs(@NotNull DBNConnection connection) throws SQLException;
+
+    void createScheduledJob(@NotNull DBNConnection connection, @NotNull String name,
+                            @NotNull String action, @Nullable String startTime, @Nullable String repeatInterval) throws SQLException;
+
+    void enableJob(@NotNull DBNConnection connection, @NotNull String owner, @NotNull String name) throws SQLException;
+
+    void disableJob(@NotNull DBNConnection connection, @NotNull String owner, @NotNull String name) throws SQLException;
+
+    void runJob(@NotNull DBNConnection connection, @NotNull String owner, @NotNull String name) throws SQLException;
+
+    void stopScheduledJob(@NotNull DBNConnection connection, @NotNull String owner, @NotNull String name) throws SQLException;
+
+    void dropScheduledJob(@NotNull DBNConnection connection, @NotNull String owner, @NotNull String name) throws SQLException;
+
 }

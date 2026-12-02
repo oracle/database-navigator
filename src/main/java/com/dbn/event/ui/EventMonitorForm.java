@@ -16,71 +16,35 @@
 
 package com.dbn.event.ui;
 
-import com.dbn.common.dispose.DisposableContainers;
 import com.dbn.common.event.ProjectEvents;
 import com.dbn.common.ui.form.DBNFormBase;
-import com.dbn.common.ui.list.ColoredListCellRenderer;
-import com.dbn.common.ui.util.Splitters;
-import com.dbn.common.ui.util.UserInterface;
 import com.dbn.connection.ConnectionHandler;
 import com.dbn.connection.ConnectionId;
-import com.dbn.connection.ConnectionManager;
 import com.dbn.connection.DatabaseType;
-import com.dbn.connection.config.ConnectionConfigListener;
+import com.dbn.connection.ui.ConnectionDetailsForm;
 import com.dbn.event.notification.ui.EventNotificationsForm;
 import com.dbn.event.registration.EventRegistrationListener;
 import com.dbn.object.DBTable;
 import com.dbn.object.event.ObjectChangeAction;
 import com.intellij.openapi.project.Project;
-import com.intellij.ui.SimpleTextAttributes;
 import lombok.Setter;
 import org.jetbrains.annotations.NotNull;
 
-import javax.swing.DefaultListModel;
-import javax.swing.JList;
 import javax.swing.JPanel;
-import javax.swing.JSplitPane;
-import javax.swing.ListModel;
-import java.util.List;
-import java.util.Map;
-
-import static com.dbn.common.ui.util.Borderless.markBorderless;
+import java.awt.BorderLayout;
 
 public class EventMonitorForm extends DBNFormBase {
-    private JPanel mainPanel;
-    private JPanel detailsPanel;
-    private JList<ConnectionHandler> connectionsList;
-    private JSplitPane splitPane;
-
-    @Setter
-    private int tabSelectionIndex;
-
-    private final Map<ConnectionId, EventMonitorDetailsForm> resourceMonitorForms = DisposableContainers.map(this);
+    private final JPanel mainPanel = new JPanel(new BorderLayout());
+    @Setter private int tabSelectionIndex;
+    private final ConnectionDetailsForm<EventMonitorDetailsForm> details;
 
     public EventMonitorForm(@NotNull Project project) {
         super(null, project);
-
-        connectionsList.addListSelectionListener(e -> {
-            ConnectionHandler connection = connectionsList.getSelectedValue();
-            showDetailsForm(connection);
-        });
-
-        connectionsList.setCellRenderer(new ConnectionListCellRenderer());
-
-        ListModel<ConnectionHandler> model = createModel();
-        connectionsList.setModel(model);
-        connectionsList.setSelectedIndex(0);
-        markBorderless(connectionsList);
-
-        Splitters.setSplitPaneProportion(splitPane, 0.2);
-
-        ProjectEvents.subscribe(project, this,
-                ConnectionConfigListener.TOPIC,
-                ConnectionConfigListener.whenSetupChanged(() -> rebuildModel()));
-
-        ProjectEvents.subscribe(project, this,
-                EventRegistrationListener.TOPIC,
-                createEventRegistrationListener());
+        details = new ConnectionDetailsForm<>(this,
+                c -> c.getDatabaseType() == DatabaseType.ORACLE,
+                c -> new EventMonitorDetailsForm(this, c), f -> f.selectTab(tabSelectionIndex));
+        mainPanel.add(details.getComponent());
+        ProjectEvents.subscribe(project, this, EventRegistrationListener.TOPIC, createEventRegistrationListener());
     }
 
     private EventRegistrationListener createEventRegistrationListener() {
@@ -91,90 +55,31 @@ public class EventMonitorForm extends DBNFormBase {
             if (connection == null) return;
 
             dispatch(() -> {
-                tabSelectionIndex = 0; // registration tab
-                connectionsList.setSelectedValue(connection, true);
+                tabSelectionIndex = 0;
+                details.select(connection);
             });
         };
     }
 
     public void selectContent(ConnectionId connectionId, int index) {
-        if (connectionId == null) return;
-        if (index < 0) return;
+        if (connectionId == null || index < 0) return;
 
         ConnectionHandler connection = ConnectionHandler.get(connectionId);
         if (connection == null) return;
 
-        connectionsList.setSelectedValue(connection, true);
-        EventMonitorDetailsForm detailsForm = ensureDetailsForm(connectionId);
-        detailsForm.selectTab(index);
+        details.select(connection);
+        details.ensureDetails(connection).selectTab(index);
     }
 
     public void showTableNotifications(DBTable table) {
-        ConnectionId connectionId = table.getConnectionId();
-        selectContent(connectionId, 1);
-
-        EventMonitorDetailsForm detailsForm = ensureDetailsForm(connectionId);
-        EventNotificationsForm notificationsForm = detailsForm.getNotificationsForm();
-        notificationsForm.applyTableFilter(table);
-    }
-
-    private void rebuildModel() {
-        ListModel<ConnectionHandler> model = createModel();
-        connectionsList.setModel(model);
-    }
-
-    @NotNull
-    private ListModel<ConnectionHandler> createModel() {
-        DefaultListModel<ConnectionHandler> model = new DefaultListModel<>();
-        ConnectionManager connectionManager = ConnectionManager.getInstance(ensureProject());
-        List<ConnectionHandler> connections = connectionManager.getConnections(c -> c.getDatabaseType() == DatabaseType.ORACLE);
-        for (ConnectionHandler connection : connections) {
-            model.addElement(connection);
-        }
-        return model;
-    }
-
-    private void showDetailsForm(ConnectionHandler connection) {
-        detailsPanel.removeAll();
+        selectContent(table.getConnectionId(), 1);
+        ConnectionHandler connection = ConnectionHandler.get(table.getConnectionId());
         if (connection == null) return;
 
-        ConnectionId connectionId = connection.getConnectionId();
-        EventMonitorDetailsForm detailForm = ensureDetailsForm(connectionId);
-
-        detailsPanel.add(detailForm.getComponent());
-        detailForm.selectTab(tabSelectionIndex);
-
-        UserInterface.repaint(detailsPanel);
+        EventNotificationsForm notifications = details.ensureDetails(connection).getNotificationsForm();
+        notifications.applyTableFilter(table);
     }
 
-    @NotNull
-    private EventMonitorDetailsForm ensureDetailsForm(ConnectionId connectionId) {
-        EventMonitorDetailsForm detailForm = resourceMonitorForms.get(connectionId);
-        if (detailForm == null) {
-            ConnectionHandler connection = ConnectionHandler.ensure(connectionId);
-            detailForm = new EventMonitorDetailsForm(this, connection);
-            resourceMonitorForms.put(connectionId, detailForm);
-        }
-        return detailForm;
-    }
-
-    private static class ConnectionListCellRenderer extends ColoredListCellRenderer<ConnectionHandler> {
-
-        @Override
-        protected void customize(@NotNull JList<? extends ConnectionHandler> list, ConnectionHandler value, int index, boolean selected, boolean hasFocus) {
-            setIcon(value.getIcon());
-/*            if (!selected) {
-                JBColor color = Commons.nvl(value.getEnvironmentType().getColor(), JBColor.WHITE);
-                setBackground(Colors.softer(color, 30));
-            }*/
-            append(value.getName(), SimpleTextAttributes.REGULAR_ATTRIBUTES);
-        }
-    }
-
-
-    @NotNull
-    @Override
-    public JPanel getMainComponent() {
-        return mainPanel;
-    }
+    @NotNull @Override
+    public JPanel getMainComponent() { return mainPanel; }
 }
