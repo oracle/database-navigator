@@ -63,7 +63,7 @@ import com.dbn.object.DBView;
 import com.dbn.object.common.DBObject;
 import com.dbn.object.common.DBRootObjectImpl;
 import com.dbn.object.common.DBSchemaObject;
-import com.dbn.object.comment.DBObjectCommentCache;
+import com.dbn.object.comment.DBObjectComments;
 import com.dbn.object.common.list.DBObjectList;
 import com.dbn.object.common.list.DBObjectListContainer;
 import com.dbn.object.common.list.DBObjectListVisitor;
@@ -81,7 +81,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import static com.dbn.common.content.DynamicContentProperty.ERROR;
 import static com.dbn.common.content.DynamicContentProperty.GROUPED;
 import static com.dbn.common.content.DynamicContentProperty.HIDDEN;
 import static com.dbn.common.content.DynamicContentProperty.INTERNAL;
@@ -89,7 +88,6 @@ import static com.dbn.common.dispose.Failsafe.nd;
 import static com.dbn.common.util.Commons.coalesce;
 import static com.dbn.common.util.Commons.nvl;
 import static com.dbn.common.util.Unsafe.cast;
-import static com.dbn.database.DatabaseFeature.OBJECT_COMMENTS;
 import static com.dbn.object.common.property.DBObjectProperty.DEBUGGABLE;
 import static com.dbn.object.common.property.DBObjectProperty.EMPTY_SCHEMA;
 import static com.dbn.object.common.property.DBObjectProperty.INVALIDABLE;
@@ -147,7 +145,7 @@ import static com.dbn.object.type.DBObjectType.VIEW;
 
 class DBSchemaImpl extends DBRootObjectImpl<DBSchemaMetadata> implements DBSchema {
     @Sticky
-    private final DBObjectCommentCache comments = new DBObjectCommentCache(this);
+    private final DBObjectComments comments = new DBObjectComments(this);
     private Latent<List<DBColumn>> primaryKeyColumns;
     private Latent<List<DBColumn>> foreignKeyColumns;
 
@@ -156,23 +154,8 @@ class DBSchemaImpl extends DBRootObjectImpl<DBSchemaMetadata> implements DBSchem
     }
 
     @Override
-    public String getObjectComment(String parentName, String childName) {
-        if (isDisposed()) return null;
-        if (!OBJECT_COMMENTS.isSupported(this)) return  null;
-
-        return comments.getComment(parentName, childName);
-    }
-
-    @Override
-    public boolean loadObjectComments() {
-        if (isDisposed() || !OBJECT_COMMENTS.isSupported(this)) return false;
-        comments.load();
-        return comments.isReady() && comments.isNot(ERROR);
-    }
-
-    @Override
-    public void refreshObjectComments() {
-        if (!isDisposed()) comments.invalidate();
+    public @NotNull DBObjectComments getObjectComments() {
+        return comments;
     }
 
     @Override

@@ -33,6 +33,7 @@ import com.dbn.object.type.DBTriggerEvent;
 import com.intellij.openapi.project.Project;
 import org.jetbrains.annotations.NonNls;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.sql.SQLException;
 
@@ -59,18 +60,6 @@ import static com.dbn.object.factory.model.DBObjectAttributeType.TRIGGER_TYPE;
 import static com.dbn.object.type.DBObjectType.ARGUMENT;
 
 public class PostgresDataDefinitionInterface extends DatabaseDataDefinitionInterfaceImpl {
-    @Override
-    public void updateComment(DatabaseObjectTypeId objectType, String ownerName, String objectName, String columnName, String comment, DBNConnection connection) throws SQLException {
-        // Escape backslashes explicitly so the value is independent of standard_conforming_strings.
-        String prefix = comment == null ? "" : "E";
-        String value = comment == null ? null : comment.replace("\\", "\\\\");
-        if (columnName != null) {
-            executeUpdate(connection, "comment-column", ownerName, objectName, columnName, prefix, value);
-        } else {
-            String statement = objectType == DatabaseObjectTypeId.VIEW ? "comment-view" : "comment-table";
-            executeUpdate(connection, statement, ownerName, objectName, prefix, value);
-        }
-    }
     public PostgresDataDefinitionInterface(DatabaseInterfaces provider) {
         super("postgres_ddl_interface.xml", provider);
     }
@@ -361,4 +350,32 @@ public class PostgresDataDefinitionInterface extends DatabaseDataDefinitionInter
             setSessionSqlMode(sqlMode, connection);
         }
     }
+
+    /*********************************************************
+     *                   COMMENT statements                  *
+     *********************************************************/
+    @Override
+    public void updateTableComment(String ownerName, String tableName, @Nullable String comment, DBNConnection connection) throws SQLException {
+        executeUpdate(connection, "comment-table", ownerName, tableName, commentLiteralPrefix(comment), formatComment(comment));
+    }
+
+    @Override
+    public void updateViewComment(String ownerName, String viewName, @Nullable String comment, DBNConnection connection) throws SQLException {
+        executeUpdate(connection, "comment-view", ownerName, viewName, commentLiteralPrefix(comment), formatComment(comment));
+    }
+
+    @Override
+    public void updateColumnComment(String ownerName, String datasetName, String columnName, @Nullable String comment, DBNConnection connection) throws SQLException {
+        executeUpdate(connection, "comment-column", ownerName, datasetName, columnName, commentLiteralPrefix(comment), formatComment(comment));
+    }
+
+    private static String commentLiteralPrefix(@Nullable String comment) {
+        return comment == null ? "" : "E";
+    }
+
+    private static @Nullable String formatComment(@Nullable String comment) {
+        // Escape backslashes explicitly so the value is independent of standard_conforming_strings.
+        return comment == null ? null : comment.replace("\\", "\\\\");
+    }
+
 }

@@ -28,6 +28,7 @@ import com.dbn.language.common.quotes.QuotePair;
 import com.dbn.object.factory.model.DBObjectSpec;
 import com.dbn.object.type.DBConstraintType;
 import org.jetbrains.annotations.NonNls;
+import org.jetbrains.annotations.Nullable;
 
 import java.sql.SQLException;
 import java.text.MessageFormat;
@@ -105,13 +106,18 @@ public abstract class DatabaseDataDefinitionInterfaceImpl extends DatabaseInterf
     }
 
     @Override
-    public void updateComment(DatabaseObjectTypeId objectType, String ownerName, String objectName, String columnName, String comment, DBNConnection connection) throws SQLException {
-        if (columnName != null) {
-            executeUpdate(connection, "comment-column", ownerName, objectName, columnName, comment);
-        } else {
-            String statement = objectType == DatabaseObjectTypeId.VIEW ? "comment-view" : "comment-table";
-            executeUpdate(connection, statement, ownerName, objectName, comment);
-        }
+    public void updateTableComment(String ownerName, String tableName, @Nullable String comment, DBNConnection connection) throws SQLException {
+        executeUpdate(connection, "comment-table", ownerName, tableName, comment);
+    }
+
+    @Override
+    public void updateViewComment(String ownerName, String viewName, @Nullable String comment, DBNConnection connection) throws SQLException {
+        executeUpdate(connection, "comment-view", ownerName, viewName, comment);
+    }
+
+    @Override
+    public void updateColumnComment(String ownerName, String datasetName, String columnName, @Nullable String comment, DBNConnection connection) throws SQLException {
+        executeUpdate(connection, "comment-column", ownerName, datasetName, columnName, comment);
     }
 
     @Override

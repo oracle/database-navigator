@@ -19,42 +19,93 @@ package com.dbn.object.comment;
 import com.dbn.common.content.DynamicContentBase;
 import com.dbn.common.content.DynamicContentType;
 import com.dbn.common.content.loader.DynamicContentLoader;
+import com.dbn.common.dispose.Checks;
+import com.dbn.common.thread.Synchronized;
 import com.dbn.object.DBSchema;
 import com.dbn.object.comment.DBObjectComment.Key;
 import com.intellij.openapi.project.Project;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static com.dbn.common.content.DynamicContentProperty.ERROR;
 import static com.dbn.common.content.DynamicContentProperty.INTERNAL;
 import static com.dbn.common.content.DynamicContentProperty.MASTER;
+import static com.dbn.common.dispose.Checks.isNotValid;
+import static com.dbn.database.DatabaseFeature.OBJECT_COMMENTS;
 
 /** Schema-wide comments, loaded independently of the corresponding DB objects. */
-public class DBObjectCommentCache extends DynamicContentBase<DBObjectComment> {
+public class DBObjectComments extends DynamicContentBase<DBObjectComment> {
     private final DBObjectCommentDependencyAdapter revision;
     private final DBObjectCommentLoader loader;
     private volatile Map<Key, String> comments = Map.of();
 
-    public DBObjectCommentCache(DBSchema schema) {
+    public DBObjectComments(DBSchema schema) {
         this(schema, new DBObjectCommentDependencyAdapter());
     }
 
-    private DBObjectCommentCache(DBSchema schema, DBObjectCommentDependencyAdapter revision) {
+    private DBObjectComments(DBSchema schema, DBObjectCommentDependencyAdapter revision) {
         super(schema, revision, INTERNAL, MASTER);
         this.revision = revision;
         this.loader = new DBObjectCommentLoader(revision);
     }
 
     public String getComment(String parentName, String childName) {
+        if (!isAvailable()) return null;
         getElements();
         if (!isReady()) return null;
 
         return comments.get(new Key(parentName, childName));
     }
 
+    public boolean loadComments() {
+        if (!isAvailable()) return false;
+        load();
+        return isReady() && isNot(ERROR);
+    }
+
+    private boolean isAvailable() {
+        if (isDisposed()) return false;
+
+        DBSchema schema = getParentEntity();
+        if (isNotValid(schema)) return false;
+
+        return OBJECT_COMMENTS.isSupported(schema);
+    }
+
+    public void updateComment(String parentName, @Nullable String childName, @Nullable String comment) {
+        Synchronized.on(this, cache -> {
+            if (cache.isDisposed()) return;
+
+            DBSchema schema = cache.getParentEntity();
+            if (schema.isDisposed()) return;
+            if (!cache.isReady()) return;
+            if (cache.is(ERROR)) return;
+
+            Key key = new Key(parentName, childName);
+            List<DBObjectComment> updated = new ArrayList<>(comments.size() + 1);
+            comments.forEach((existingKey, value) -> {
+                if (!existingKey.equals(key)) {
+                    updated.add(new DBObjectComment(existingKey, value));
+                }
+            });
+            if (comment != null) {
+                updated.add(new DBObjectComment(key, comment));
+            }
+            cache.setElements(updated);
+        });
+    }
+
     public void invalidate() {
+        if (isDisposed()) return;
+
+        DBSchema schema = getParentEntity();
+        if (isNotValid(schema)) return;
+
         revision.getCurrent().incrementAndGet();
     }
 

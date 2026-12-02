@@ -37,6 +37,7 @@ import java.util.List;
 import java.util.Map;
 
 import static com.dbn.common.util.Unsafe.cast;
+import static com.dbn.object.event.ObjectChangeAction.COMMENT;
 import static com.dbn.object.event.ObjectChangeAction.CREATE;
 import static com.dbn.object.event.ObjectChangeAction.DELETE;
 import static com.dbn.object.event.ObjectChangeAction.DISABLE;
@@ -51,7 +52,7 @@ import static com.dbn.object.event.ObjectChangeAction.UPDATE;
  * Generic database object management component
  * Exposes CRUD-like actions for the {@link DBObject} entities
  * Internally instantiates the specialized {@link com.dbn.object.management.ObjectManagementAdapter} component,
- * and invokes the MODAL option of the adapter
+ * and invokes the appropriate execution mode of the adapter
  *
  * @author Dan Cioca (Oracle)
  */
@@ -135,6 +136,11 @@ final class ObjectManagementServiceImpl extends ProjectComponentBase implements 
     @Override
     public void changeObject(DBObject object, ObjectChangeAction action, Attributes attributes, OutcomeHandler successHandler) {
         invokeModal(object, action, attributes, successHandler);
+    }
+
+    @Override
+    public void commentObject(DBObject object, Attributes attributes, OutcomeHandler successHandler) {
+        invokeModal(object, COMMENT, attributes, successHandler);
     }
 
     private <T extends DBObject> void invokeModal(T object, ObjectChangeAction action, OutcomeHandler successHandler) {

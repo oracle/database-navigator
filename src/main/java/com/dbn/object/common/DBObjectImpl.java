@@ -47,6 +47,7 @@ import com.dbn.language.common.DBLanguageDialect;
 import com.dbn.language.sql.SQLLanguage;
 import com.dbn.object.DBSchema;
 import com.dbn.object.DBUser;
+import com.dbn.object.comment.DBObjectComments;
 import com.dbn.object.common.list.DBObjectList;
 import com.dbn.object.common.list.DBObjectListContainer;
 import com.dbn.object.common.list.DBObjectListVisitor;
@@ -556,7 +557,10 @@ public abstract class DBObjectImpl<M extends DBObjectMetadata> extends DBObjectT
     private void refreshObjectComments() {
         if (!(this instanceof DBSchema || this instanceof com.dbn.object.DBDataset || this instanceof com.dbn.object.DBColumn)) return;
         DBSchema schema = getSchema();
-        if (schema != null) schema.refreshObjectComments();
+        if (schema != null) {
+            DBObjectComments comments = schema.getObjectComments();
+            comments.invalidate();
+        }
     }
 
     /*********************************************************

@@ -47,7 +47,7 @@ public class ObjectCommentForm extends DBNFormBase {
     }
 
     public String getComment() {
-        return commentEditor.getText();
+        return commentEditor.getText().trim();
     }
 
     @Override

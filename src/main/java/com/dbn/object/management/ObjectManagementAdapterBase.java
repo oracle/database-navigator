@@ -20,6 +20,7 @@ import com.dbn.common.attributes.Attributes;
 import com.dbn.common.exception.Exceptions;
 import com.dbn.object.common.DBObject;
 import com.dbn.object.event.ObjectChangeAction;
+import com.dbn.object.management.adapter.DBObjectCommentAdapter;
 import com.dbn.object.management.adapter.DBObjectCreateAdapter;
 import com.dbn.object.management.adapter.DBObjectDeleteAdapter;
 import com.dbn.object.management.adapter.DBObjectDisableAdapter;
@@ -33,6 +34,7 @@ import com.dbn.object.type.DBObjectType;
 
 import java.sql.SQLException;
 
+import static com.dbn.object.event.ObjectChangeAction.COMMENT;
 import static com.dbn.object.event.ObjectChangeAction.CREATE;
 import static com.dbn.object.event.ObjectChangeAction.DELETE;
 import static com.dbn.object.event.ObjectChangeAction.DISABLE;
@@ -49,6 +51,7 @@ public abstract class ObjectManagementAdapterBase<T extends DBObject> implements
     @Override
     public ObjectManagementAdapter<T> createAdapter(T object, ObjectChangeAction action, Attributes attributes) {
         return switch (action) {
+            case COMMENT -> new DBObjectCommentAdapter<>(object, attributes, r -> commentObject(r));
             case CREATE  -> new DBObjectCreateAdapter<> (object, attributes, r -> createObject(r));
             case UPDATE  -> new DBObjectUpdateAdapter<> (object, attributes, r -> updateObject(r));
             case DELETE  -> new DBObjectDeleteAdapter<> (object, attributes, r -> deleteObject(r));
@@ -60,6 +63,10 @@ public abstract class ObjectManagementAdapterBase<T extends DBObject> implements
             case UNLOCK  -> new DBObjectUnlockAdapter<> (object, attributes, r -> unlockObject(r));
             default -> Exceptions.unsupported(action);
         };
+    }
+
+    protected void commentObject(ObjectManagementRequest<T> request) throws SQLException {
+        Exceptions.unsupported(COMMENT);
     }
 
     protected void renameObject(ObjectManagementRequest<T> request) throws SQLException {

@@ -18,6 +18,7 @@ package com.dbn.object;
 
 import com.dbn.connection.DatabaseEntity;
 import com.dbn.connection.SchemaId;
+import com.dbn.object.comment.DBObjectComments;
 import com.dbn.object.common.DBRootObject;
 import com.dbn.object.lookup.DBObjectRef;
 import com.dbn.object.type.DBObjectType;
@@ -27,9 +28,7 @@ import java.util.List;
 import java.util.Set;
 
 public interface DBSchema extends DBRootObject, com.dbn.api.object.DBSchema {
-    String getObjectComment(String parentName, String childName);
-    boolean loadObjectComments();
-    void refreshObjectComments();
+    @NotNull DBObjectComments getObjectComments();
 
     boolean isPublicSchema();
     boolean isUserSchema();

@@ -26,6 +26,7 @@ import com.dbn.object.DBDataset;
 import com.dbn.object.DBDatasetTrigger;
 import com.dbn.object.DBIndex;
 import com.dbn.object.DBSchema;
+import com.dbn.object.comment.DBObjectComments;
 import com.dbn.object.common.DBSchemaObjectImpl;
 import com.dbn.object.common.list.DBObjectListContainer;
 import lombok.Getter;
@@ -50,7 +51,8 @@ abstract class DBDatasetImpl<M extends DBObjectMetadata> extends DBSchemaObjectI
     @Override
     public String getComments() {
         DBSchema schema = getSchema();
-        return schema.getObjectComment(getName(), null);
+        DBObjectComments comments = schema.getObjectComments();
+        return comments.getComment(getName(), null);
     }
 
     @Override

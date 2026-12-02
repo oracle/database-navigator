@@ -119,7 +119,7 @@ class DBObjectBundleMonitor implements ObjectChangeListener {
         if (schema == null) return;
 
         if (action.isOneOf(CREATE, UPDATE, DELETE, RENAME, UNSPECIFIED)) {
-            schema.refreshObjectComments();
+            schema.getObjectComments().invalidate();
         }
 
         if (action.isOneOf(CREATE, DELETE, RENAME, UNSPECIFIED)) {

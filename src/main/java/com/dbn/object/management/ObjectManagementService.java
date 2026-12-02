@@ -56,5 +56,7 @@ public interface ObjectManagementService extends ProjectComponent {
 
     void renameObject(DBObject object, Attributes attributes, OutcomeHandler successHandler);
 
+    void commentObject(DBObject object, Attributes attributes, OutcomeHandler successHandler);
+
     void changeObject(DBObject object, ObjectChangeAction action, Attributes attributes, OutcomeHandler successHandler);
 }

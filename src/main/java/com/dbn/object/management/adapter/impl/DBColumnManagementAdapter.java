@@ -16,8 +16,10 @@
 
 package com.dbn.object.management.adapter.impl;
 
+import com.dbn.common.attributes.Attributes;
 import com.dbn.database.interfaces.DatabaseDataDefinitionInterface;
 import com.dbn.object.DBColumn;
+import com.dbn.object.DBDataset;
 import com.dbn.object.management.ObjectManagementAdapterBase;
 import com.dbn.object.management.ObjectManagementRequest;
 import com.dbn.object.type.DBObjectType;
@@ -25,6 +27,9 @@ import com.dbn.object.type.DBObjectType;
 import java.sql.SQLException;
 
 import static com.dbn.common.constant.Constant.array;
+import static com.dbn.object.management.ObjectManagementRequest.COMMENT_CHILD_NAME;
+import static com.dbn.object.management.ObjectManagementRequest.COMMENT_PARENT_NAME;
+import static com.dbn.object.management.ObjectManagementRequest.COMMENT_TEXT;
 import static com.dbn.object.management.ObjectManagementRequest.NEW_NAME;
 import static com.dbn.object.type.DBObjectType.COLUMN;
 
@@ -32,6 +37,23 @@ public class DBColumnManagementAdapter extends ObjectManagementAdapterBase<DBCol
     @Override
     public DBObjectType[] getObjectTypes() {
         return array(COLUMN);
+    }
+
+    @Override
+    protected void commentObject(ObjectManagementRequest<DBColumn> request) throws SQLException {
+        DBColumn column = request.object();
+        DBDataset dataset = column.getDataset();
+        Attributes attributes = request.attributes();
+        attributes.set(COMMENT_PARENT_NAME, dataset.getName());
+        attributes.set(COMMENT_CHILD_NAME, column.getName());
+
+        DatabaseDataDefinitionInterface definitionInterface = request.getDataDefinitionInterface();
+        definitionInterface.updateColumnComment(
+                dataset.getSchemaName(),
+                dataset.getName(),
+                column.getName(),
+                request.getAttribute(COMMENT_TEXT),
+                request.conn());
     }
 
     @Override

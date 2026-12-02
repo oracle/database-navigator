@@ -24,6 +24,7 @@ import com.dbn.object.factory.model.DBObjectSpec;
 import com.dbn.object.type.DBConstraintType;
 import com.intellij.openapi.project.Project;
 import org.jetbrains.annotations.NonNls;
+import org.jetbrains.annotations.Nullable;
 
 import java.sql.SQLException;
 
@@ -90,7 +91,11 @@ public interface DatabaseDataDefinitionInterface extends DatabaseInterface {
 
     void updateObject(String ownerName, String objectName, String objectType, String oldCode, String newCode, DBNConnection connection) throws SQLException;
 
-    void updateComment(DatabaseObjectTypeId objectType, String ownerName, String objectName, String columnName, String comment, DBNConnection connection) throws SQLException;
+    void updateTableComment(String ownerName, String tableName, @Nullable String comment, DBNConnection connection) throws SQLException;
+
+    void updateViewComment(String ownerName, String viewName, @Nullable String comment, DBNConnection connection) throws SQLException;
+
+    void updateColumnComment(String ownerName, String datasetName, String columnName, @Nullable String comment, DBNConnection connection) throws SQLException;
 
     /*********************************************************
     *                   DROP statements                     *

@@ -38,6 +38,7 @@ import com.dbn.object.type.DBTriggerTarget;
 import com.intellij.openapi.project.Project;
 import org.jetbrains.annotations.NonNls;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.sql.Clob;
 import java.sql.ResultSet;
@@ -87,10 +88,6 @@ import static com.dbn.object.type.DBObjectType.CONSTRAINT;
 import static com.dbn.object.type.DBObjectType.FUNCTION;
 
 public class OracleDataDefinitionInterface extends DatabaseDataDefinitionInterfaceImpl {
-    @Override
-    public void updateComment(DatabaseObjectTypeId objectType, String ownerName, String objectName, String columnName, String comment, DBNConnection connection) throws SQLException {
-        super.updateComment(objectType, ownerName, objectName, columnName, comment == null ? "" : comment, connection);
-    }
     private static final String DEBUG_COMPILE_PARAMETERS = "PLSCOPE_SETTINGS='IDENTIFIERS:ALL'";
 
     public OracleDataDefinitionInterface(DatabaseInterfaces provider) {
@@ -435,5 +432,28 @@ public class OracleDataDefinitionInterface extends DatabaseDataDefinitionInterfa
         builder.append(")\n");
 
         createObject(builder.toString(), connection);
+    }
+
+
+    /*********************************************************
+     *                   COMMENT statements                  *
+     *********************************************************/
+    @Override
+    public void updateTableComment(String ownerName, String tableName, @Nullable String comment, DBNConnection connection) throws SQLException {
+        super.updateTableComment(ownerName, tableName, formatComment(comment), connection);
+    }
+
+    @Override
+    public void updateViewComment(String ownerName, String viewName, @Nullable String comment, DBNConnection connection) throws SQLException {
+        super.updateViewComment(ownerName, viewName, formatComment(comment), connection);
+    }
+
+    @Override
+    public void updateColumnComment(String ownerName, String datasetName, String columnName, @Nullable String comment, DBNConnection connection) throws SQLException {
+        super.updateColumnComment(ownerName, datasetName, columnName, formatComment(comment), connection);
+    }
+
+    private static @NotNull String formatComment(@Nullable String comment) {
+        return nvl(comment, "");
     }
 }

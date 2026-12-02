@@ -29,6 +29,7 @@ import com.dbn.object.DBIndex;
 import com.dbn.object.DBSchema;
 import com.dbn.object.DBTable;
 import com.dbn.object.DBType;
+import com.dbn.object.comment.DBObjectComments;
 import com.dbn.object.common.DBObject;
 import com.dbn.object.common.DBObjectImpl;
 import com.dbn.object.common.list.DBObjectList;
@@ -97,7 +98,8 @@ class DBColumnImpl extends DBObjectImpl<DBColumnMetadata> implements DBColumn {
         String datasetName = dataset.getName();
         String columnName = getName();
 
-        return schema.getObjectComment(datasetName, columnName);
+        DBObjectComments comments = schema.getObjectComments();
+        return comments.getComment(datasetName, columnName);
     }
 
     @Override

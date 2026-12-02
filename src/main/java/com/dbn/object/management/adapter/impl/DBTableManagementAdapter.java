@@ -16,6 +16,7 @@
 
 package com.dbn.object.management.adapter.impl;
 
+import com.dbn.common.attributes.Attributes;
 import com.dbn.database.interfaces.DatabaseDataDefinitionInterface;
 import com.dbn.object.DBTable;
 import com.dbn.object.management.ObjectManagementAdapterBase;
@@ -25,6 +26,8 @@ import com.dbn.object.type.DBObjectType;
 import java.sql.SQLException;
 
 import static com.dbn.common.constant.Constant.array;
+import static com.dbn.object.management.ObjectManagementRequest.COMMENT_PARENT_NAME;
+import static com.dbn.object.management.ObjectManagementRequest.COMMENT_TEXT;
 import static com.dbn.object.management.ObjectManagementRequest.NEW_NAME;
 import static com.dbn.object.type.DBObjectType.TABLE;
 
@@ -32,6 +35,20 @@ public class DBTableManagementAdapter extends ObjectManagementAdapterBase<DBTabl
     @Override
     public DBObjectType[] getObjectTypes() {
         return array(TABLE);
+    }
+
+    @Override
+    protected void commentObject(ObjectManagementRequest<DBTable> request) throws SQLException {
+        DBTable table = request.object();
+        Attributes attributes = request.attributes();
+        attributes.set(COMMENT_PARENT_NAME, table.getName());
+
+        DatabaseDataDefinitionInterface definitionInterface = request.getDataDefinitionInterface();
+        definitionInterface.updateTableComment(
+                table.getSchemaName(),
+                table.getName(),
+                request.getAttribute(COMMENT_TEXT),
+                request.conn());
     }
 
     @Override

@@ -34,6 +34,9 @@ public record ObjectManagementRequest<T extends DBObject>(
         @NotNull T object,
         @NotNull Attributes attributes) {
     public static final AttributeKey<String> NEW_NAME = new AttributeKey<>("OBJECT_MANAGEMENT_NEW_NAME", String.class);
+    public static final AttributeKey<String> COMMENT_TEXT = new AttributeKey<>("OBJECT_MANAGEMENT_COMMENT_TEXT", String.class);
+    public static final AttributeKey<String> COMMENT_PARENT_NAME = new AttributeKey<>("OBJECT_MANAGEMENT_COMMENT_PARENT_NAME", String.class);
+    public static final AttributeKey<String> COMMENT_CHILD_NAME = new AttributeKey<>("OBJECT_MANAGEMENT_COMMENT_CHILD_NAME", String.class);
 
     @Nullable
     public <V> V getAttribute(AttributeKey<V> key) {

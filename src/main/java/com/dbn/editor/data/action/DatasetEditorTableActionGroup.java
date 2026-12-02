@@ -120,9 +120,12 @@ public class DatasetEditorTableActionGroup extends DefaultActionGroup {
 
         DBDataset dataset = table.getDataset();
         DBColumn column = Failsafe.nn(dataset.getColumn(columnInfo.getName()));
+/*
+        // TODO cleanup? (comment changes on table editor header is a bit misleading)
         if (isHeaderAction && ObjectEditCommentAction.isSupported(column)) {
             add(new ObjectEditCommentAction(column));
         }
+*/
         if (columnValue != null) {
             if (column.isForeignKey()) {
                 DatasetFilterInput filterInput = table.getModel().resolveForeignKeyRecord(cell);
