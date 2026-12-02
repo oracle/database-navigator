@@ -47,6 +47,7 @@ import static com.dbn.database.DatabaseFeature.CHANGE_PASSWORD;
 import static com.dbn.database.DatabaseFeature.CONSTRAINT_MANIPULATION;
 import static com.dbn.database.DatabaseFeature.CURRENT_SCHEMA;
 import static com.dbn.database.DatabaseFeature.OBJECT_CHANGE_MONITORING;
+import static com.dbn.database.DatabaseFeature.OBJECT_COMMENT_EDITING;
 import static com.dbn.database.DatabaseFeature.OBJECT_DDL_EXTRACTION;
 import static com.dbn.database.DatabaseFeature.OBJECT_DISABLING;
 import static com.dbn.database.DatabaseFeature.OBJECT_COMMENTS;
@@ -146,6 +147,7 @@ public class MySqlCompatibilityInterface extends DatabaseCompatibilityInterfaceI
                 OBJECT_DISABLING,
                 OBJECT_SOURCE_EDITING,
                 OBJECT_COMMENTS,
+                OBJECT_COMMENT_EDITING,
                 OBJECT_DDL_EXTRACTION,
                 UPDATABLE_RESULT_SETS,
                 CURRENT_SCHEMA,
@@ -153,6 +155,15 @@ public class MySqlCompatibilityInterface extends DatabaseCompatibilityInterfaceI
                 CHANGE_EXPIRED_PASSWORD,
                 CONSTRAINT_MANIPULATION,
                 READONLY_CONNECTIVITY);
+    }
+
+    @Override
+    public boolean supportsFeature(DatabaseFeature feature, DatabaseObjectTypeId objectTypeId) {
+        if (!super.supportsFeature(feature, objectTypeId)) return false;
+        if (feature == OBJECT_COMMENT_EDITING) {
+            return objectTypeId == DatabaseObjectTypeId.TABLE;
+        }
+        return true;
     }
 
     @Override

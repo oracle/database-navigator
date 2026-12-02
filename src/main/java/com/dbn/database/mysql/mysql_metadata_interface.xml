@@ -81,7 +81,7 @@
     <statement-execution-processor id="object-comments">
         <statement>
             select TABLE_NAME as PARENT_NAME, null as CHILD_NAME, TABLE_COMMENT as COMMENTS
-            from information_schema.TABLES where TABLE_SCHEMA = {#0} and TABLE_COMMENT != ''
+            from information_schema.TABLES where TABLE_SCHEMA = {#0} and TABLE_TYPE = 'BASE TABLE' and TABLE_COMMENT != ''
             union all
             select TABLE_NAME as PARENT_NAME, COLUMN_NAME as CHILD_NAME, COLUMN_COMMENT as COMMENTS
             from information_schema.COLUMNS where TABLE_SCHEMA = {#0} and COLUMN_COMMENT != ''

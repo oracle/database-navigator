@@ -39,9 +39,11 @@ import com.dbn.object.type.DBTriggerEvent;
 import com.intellij.openapi.project.Project;
 import org.jetbrains.annotations.NonNls;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Arrays;
 import java.util.List;
 
 import static com.dbn.common.util.Lists.lastElement;
@@ -127,6 +129,20 @@ public class MySqlDataDefinitionInterface extends DatabaseDataDefinitionInterfac
         if (sqlMode != null) {
             executeCall(connection, null, "set-session-sql-mode", sqlMode);
         }
+    }
+
+    @Override
+    public void updateTableComment(String ownerName, String tableName, @Nullable String comment, DBNConnection connection) throws SQLException {
+        String sqlMode = getSessionSqlMode(connection);
+        if (sqlMode == null) throw new SQLException("Unable to determine MySQL session SQL mode");
+
+        boolean noBackslashEscapes = Arrays.stream(sqlMode.split(","))
+                .map(String::trim)
+                .anyMatch(mode -> mode.equalsIgnoreCase("NO_BACKSLASH_ESCAPES"));
+        String value = comment == null ? "" : comment;
+        // Literal quoting doubles apostrophes; backslashes also need escaping in the default SQL mode.
+        if (!noBackslashEscapes) value = value.replace("\\", "\\\\");
+        super.updateTableComment(ownerName, tableName, value, connection);
     }
 
     @Override
